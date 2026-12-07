@@ -142,6 +142,7 @@ CALIB_SOURCES = {
               "rendered with the chat template; no overlap with the test split",
     "syschat": "HuggingFaceTB/smoltalk systemchats-30k: generic multi-turn chats WITH their system prompt",
     "chat_nosys": "the SAME smoltalk conversations with the system message removed (control)",
+    "c4nl": "allenai/c4 documents packed into 2048-token chunks joined by blank lines; identical to Block-AP's c4nl data",
 }
 
 
@@ -243,13 +244,16 @@ class _Stop(Exception):
 
 @app.function(gpu="H100", memory=160 * 1024, timeout=6 * 60 * 60, volumes={"/cache": hf_cache, "/ckpt": ckpts})
 def build_gptq(bits: int, group: int = 32, n_calib: int = 256, seed: int = 0, max_tokens: int = 2048,
-               dry_layers: int = 0, calib: str = "c4", target_tokens: int = 115724) -> dict:
+               dry_layers: int = 0, calib: str = "c4", target_tokens: int = 115724, n_packed: int = 1024) -> dict:
     """Sequential GPTQ: layer l is calibrated on activations produced by the already-quantized
     layers 0..l-1. For each layer one pass over the calibration set collects, per expert,
       H_gate_up[e] = sum x x^T  over tokens the router sends to e (x = MLP input),
       H_down[e]    = sum a a^T  with a = the expert's SwiGLU activation (original weights of layer l),
     then both fused tensors are quantized with gptq_batched. dry_layers>0: stop after that many
-    layers, save nothing, return stats (a cheap correctness check)."""
+    layers, save nothing, return stats (a cheap correctness check).
+    calib="c4nl": the SAME n_packed x 2048 blank-line-packed C4 chunks Block-AP trains on (packed_chunks,
+    same seed), i.e. GPTQ with Block-AP's data and token budget (2.1M tokens), to separate algorithm from data.
+    seed != 0 (chat sources): a different random calibration sample; the checkpoint name gets "-cs<seed>"."""
     import json
     import os
     import time
@@ -257,7 +261,8 @@ def build_gptq(bits: int, group: int = 32, n_calib: int = 256, seed: int = 0, ma
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer, Mxfp4Config
 
-    out = f"/ckpt/{NAME}-gptq-w{bits}-g{group}" + ("" if calib == "c4" else f"-cal-{calib}")
+    out = (f"/ckpt/{NAME}-gptq-w{bits}-g{group}" + ("" if calib == "c4" else f"-cal-{calib}")
+           + (f"-cs{seed}" if seed else ""))
     if not dry_layers and os.path.exists(os.path.join(out, "ihc_quant_meta.json")):
         return json.load(open(os.path.join(out, "ihc_quant_meta.json")))
     t0 = time.time()
@@ -267,6 +272,9 @@ def build_gptq(bits: int, group: int = 32, n_calib: int = 256, seed: int = 0, ma
     if calib == "c4":
         texts = calibration_texts(n_calib, seed)
         ids = [tok(t, return_tensors="pt", truncation=True, max_length=max_tokens).input_ids.cuda() for t in texts]
+        n_items = len(ids)
+    elif calib == "c4nl":
+        ids = list(packed_chunks("c4nl", tok, n_packed, max_tokens, seed).cuda().split(1))
         n_items = len(ids)
     else:
         if calib == "chat_nosys":  # same conversations as syschat: count them first
@@ -393,8 +401,9 @@ def packed_chunks(source: str, tok, n: int, T: int, seed: int, reverse: bool = F
     from datasets import load_dataset
 
     if source in ("c4", "c4nl"):
-        # "c4" (training/calibration): docs joined by <|endoftext|>. "c4nl" (held-out CE only): joined by
-        # "\n\n" -- gpt-oss mis-predicts badly after a mid-sequence <|endoftext|> (bf16 CE 10.9 vs 4.1 nats).
+        # "c4": docs joined by <|endoftext|> (used by the original Block-AP/E2E-QP C4 runs). "c4nl": joined by
+        # "\n\n" -- gpt-oss mis-predicts badly after a mid-sequence <|endoftext|> (bf16 CE 10.9 vs 4.2 nats),
+        # so c4nl is the valid C4 format: held-out CE, and the revision's Block-AP / GPTQ data-matched runs.
         ds = load_dataset("allenai/c4", data_files="en/c4-train.00001-of-01024.json.gz", split="train")
         sep = ([tok.convert_tokens_to_ids("<|endoftext|>")] if source == "c4"
                else tok("\n\n", add_special_tokens=False).input_ids)
@@ -517,11 +526,13 @@ def build_eqat(bits: int = 2, group: int = 32, calib: str = "c4", n_train: int =
                e2e_lr: float = 2e-5, e2e_accum: int = 4, e2e_epochs: int = 1, dry_layers: int = 0,
                dry_e2e_steps: int = 4, loss_mask: str = "all", curves: bool = False, ce_every: int = 16,
                probe_every: int = 32, n_probe: int = 30, probe_tokens: int = 768, save: bool = True,
-               tag_suffix: str = "", curve_dry_steps: int = 0) -> dict:
+               tag_suffix: str = "", curve_dry_steps: int = 0, blockap_only: bool = False) -> dict:
     """curves=True: E2E-QP only (Block-AP resumed from the saved blockap.pt), logging train loss every step,
     held-out CE every `ce_every` steps and a harmony-format probe (greedy generation on `n_probe` fixed
     IHEval TRAIN prompts) every `probe_every` steps, to /ckpt/_curves/<tag><tag_suffix>.json.
-    loss_mask="assistant": E2E loss on assistant-message tokens only (syschat)."""
+    loss_mask="assistant": E2E loss on assistant-message tokens only (syschat).
+    blockap_only=True: stop after Block-AP (saves blockap.pt + stats to the tmp dir; materialize the
+    checkpoint with save_blockap_only)."""
     import json
     import math
     import os
@@ -558,6 +569,8 @@ def build_eqat(bits: int = 2, group: int = 32, calib: str = "c4", n_train: int =
     else:
         train_ids = packed_chunks(calib, tok, n_train, T, seed); train_lab = train_ids
     hold_ids = {s: packed_chunks(s, tok, n_hold, T, seed, reverse=True) for s in ("c4", "syschat")}
+    if calib == "c4nl" and not curves:
+        hold_ids["c4nl"] = packed_chunks("c4nl", tok, n_hold, T, seed, reverse=True)
     if curves:
         hold_ids["c4nl"] = packed_chunks("c4nl", tok, n_hold, T, seed, reverse=True)
         _, hold_chat_lab = packed_chunks("syschat", tok, n_hold, T, seed, reverse=True, labels=True)
@@ -745,6 +758,7 @@ def build_eqat(bits: int = 2, group: int = 32, calib: str = "c4", n_train: int =
             for s in hold:
                 stats["ce"][s] = {k: ce_from_hidden(hold[s][k], hold_ids[s]) for k in ("fp", "rtn", "q")}
             stats["ce_labels"] = {"fp": "bf16 (native values)", "rtn": "RTN init", "q": "after Block-AP"}
+            stats["blockap_minutes"] = round((time.time() - t0) / 60, 1)
             log("held-out CE", json.dumps(stats["ce"]))
             os.makedirs(tmp, exist_ok=True)
             torch.save(codes, os.path.join(tmp, "blockap.pt"))
@@ -752,6 +766,9 @@ def build_eqat(bits: int = 2, group: int = 32, calib: str = "c4", n_train: int =
             ckpts.commit()
         del x_fp, x_q, x0, hold
         torch.cuda.empty_cache()
+    if blockap_only:
+        log("blockap_only: stopping before E2E-QP")
+        return dict(stats, tag=tag, tmp=tmp)
 
     # ---- E2E-QP: integer codes and zero points frozen, step sizes trained on next-token loss
     shapes, wcache = {}, {}
@@ -1017,6 +1034,7 @@ def save_blockap_only(bits: int = 2, group: int = 32, calib: str = "c4") -> dict
                 quantized="MoE expert gate_up_proj + down_proj only", calibration=dict(source=calib),
                 weight_rel_err_vs_native=dict(median=rel[len(rel) // 2], max=rel[-1], min=rel[0]),
                 max_distinct_values_per_group=max_distinct, ce=stats.get("ce"),
+                blockap_minutes=stats.get("blockap_minutes"),
                 versions=dict(torch=str(torch.__version__), transformers=str(__import__("transformers").__version__)))
     model.save_pretrained(out, safe_serialization=True, max_shard_size="5GB")
     tok.save_pretrained(out)

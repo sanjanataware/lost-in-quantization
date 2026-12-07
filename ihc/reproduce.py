@@ -32,9 +32,15 @@ STEPS = [
     (["calibration_diffs.py"], ["calibration_diffs.csv"], "calibration paired differences"),
     (["difficulty.py"], ["difficulty_bins.csv", "difficulty_matched.csv", "difficulty_counts.csv"],
      "difficulty-matched gaps and items-lost table"),
-    (["table_heldout_loss.py"], ["heldout_loss_table.csv"], "held-out loss vs. IHEval table"),
     (["plot_eqat_curves.py"], [], "E2E-QP training curves figure"),
     (["plot_blockap_layers.py"], ["oss_blockap_layers.csv"], "appendix: Block-AP per-layer error"),
+    (["revision_analysis.py"], ["revision_algo_vs_data_retention.csv", "revision_algo_vs_data_diffs.csv",
+                                "revision_calib_replicates_retention.csv", "revision_calib_replicates_diffs.csv",
+                                "revision_calib_replicates_summary.csv", "revision_qat_retention.csv"],
+     "revision: algorithm vs data, calibration-sample replicates, assistant-only EfficientQAT"),
+    (["table_gaps_latex.py"], [], "Table S3 (LaTeX): difficulty-matched gaps"),
+    (["table_heldout_loss.py"], ["heldout_loss_table.csv", "heldout_loss_correlations.csv"],
+     "held-out loss vs. IHEval table + Spearman correlations (§3.6)"),
 ]
 SUPPLEMENTARY = [
     (["analyze.py", *[str(p) for p in sorted((ROOT / "scored").glob("gpt-oss-20b__*.jsonl"))]],

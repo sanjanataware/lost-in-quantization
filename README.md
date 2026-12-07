@@ -13,7 +13,7 @@ There are three levels. Level 1 is all a reviewer needs to regenerate every tabl
 | Level | Command | Needs | Time |
 |---|---|---|---|
 | 1. Tables + figures from saved per-prompt scores | `make figures` | laptop, Python 3.11 | ~30 min (mostly the `difficulty.py` bootstrap) |
-| 2. Re-score the raw model responses with the IHEval checkers | `make score` | laptop, 66 MB download | ~20 min |
+| 2. Re-score the raw model responses with the IHEval checkers | `make score` | laptop, 84 MB download | ~20 min |
 | 3. Re-run quantization, generation and loss evaluation | see [Full rerun](#level-3-full-rerun) | Modal account, H100 GPUs | ~1 day of GPU time |
 
 ### Setup
@@ -41,7 +41,9 @@ so the numbers match exactly, not approximately. `make all` also writes the supp
 | Tables: RTN dose-response, GPTQ vs RTN, calibration data, EfficientQAT (pass rate and retention, 95% CIs) | `ihc/plot_oss_curve.py` | `results/oss_curve.csv`, `results/figs/oss_{curve,rtn_vs_gptq,calibration,eqat}.png` |
 | Calibration paired differences (chat format, system prompts, in-distribution) | `ihc/calibration_diffs.py` | `results/calibration_diffs.csv` |
 | Difficulty-matched gaps and items-lost table | `ihc/difficulty.py` | `results/difficulty_{matched,counts,bins}.csv` |
-| Held-out loss vs IHEval table | `ihc/table_heldout_loss.py` | `results/heldout_loss_table.csv` |
+| Held-out loss vs IHEval table, and loss-vs-compliance Spearman correlations with permutation p-values (§3.6) | `ihc/table_heldout_loss.py` | `results/heldout_loss_table.csv`, `results/heldout_loss_correlations.csv` |
+| Table S3: difficulty-matched gaps for every intact 2-bit configuration (LaTeX) | `ihc/table_gaps_latex.py` | `results/tables/tab_gaps.tex` |
+| Revision experiments: (1) GPTQ vs Block-AP on identical 2.1M-token C4 data; (2) system-prompt calibration effect on 3 independent calibration samples; (3) EfficientQAT with assistant-token loss, with format checks | `ihc/revision_analysis.py` | `results/revision_*.csv` (format checks need `responses/`, see level 2) |
 | E2E-QP training curves figure (training loss, held-out loss, format probe) | `ihc/plot_eqat_curves.py` | `results/figs/oss_e2e_curves.png` |
 | Appendix: Block-AP per-layer reconstruction error | `ihc/plot_blockap_layers.py` | `results/figs/oss_blockap_layers.png`, `results/oss_blockap_layers.csv` |
 | Quantization cost (GPU minutes), calibration token counts, weight error | (recorded) | `results/meta/*.json` (field `minutes`, `calibration`, `weight_rel_err_vs_native`) |
@@ -52,11 +54,16 @@ the checkpoints (level 3):
   (`modal run ihc/quantize_oss_modal.py --ce <checkpoint paths>`);
 - `results/eqat/_curves/*.json`: per-step E2E-QP training loss, held-out loss and format probe
   (`build_eqat(curves=True)`, launched by `ihc/launch_curves.py`);
-- `results/eqat/blockap_stats_*.json`: per-layer Block-AP statistics.
+- `results/eqat/blockap_stats_*.json`: per-layer Block-AP statistics;
+- `results/chat_loss_breakdown.json`: held-out chat loss split by token type (assistant, user, system,
+  harmony control tokens) for five checkpoints (`modal run ihc/diagnostics/chat_loss_breakdown.py`).
+
+Bootstrap resamples: 1,000 for retention intervals and difficulty-matched gaps, 2,000 for paired
+differences; 95% percentile intervals, clustered by IHEval example group, `default_rng(0)`.
 
 ### Level 2: re-score the raw responses
 
-The raw responses (reasoning trace and final answer for every prompt × seed × checkpoint; 66 MB compressed)
+The raw responses (reasoning trace and final answer for every prompt × seed × checkpoint; 84 MB compressed, release `v1.1`)
 are attached to the GitHub Release as `gpt-oss-20b-responses.tar.gz`.
 
 ```bash
@@ -83,9 +90,14 @@ modal run ihc/quantize_oss_modal.py --gptq --bits 3 --group 192        # GPTQ 3b
 modal run ihc/quantize_oss_modal.py --gptq --bits 2 --calib syschat,chat_nosys,iheval   # calibration-set arms
 modal run ihc/quantize_oss_modal.py --eqat --bits 2 --calib c4,syschat # EfficientQAT: Block-AP (~80 min) + E2E-QP (~60 min)
 modal deploy ihc/quantize_oss_modal.py && python -c "import modal; f=modal.Function.from_name('ihc-quantize-oss','save_blockap_only'); [print(f.remote(calib=c)) for c in ('c4','syschat')]"   # Block-AP-only ablation
+# revision runs: Block-AP and GPTQ on identical blank-line C4 (2.1M tokens; ~78 / ~85 min) and GPTQ on
+# calibration samples 2-3 (seeds 1, 2) of chats with/without system prompts (~6 min each)
+python ihc/launch_revision_quant.py run
+python -c "import modal; print(modal.Function.from_name('ihc-quantize-oss','save_blockap_only').remote(calib='c4nl'))"   # after Block-AP finishes
 # 2. generate (2 seeds per checkpoint, depth 0)
 modal deploy ihc/modal_app.py
 python ihc/launch.py --gpu H100 --input eval_test_d0.jsonl --precisions bf16,rtn_w2,gptq_w2 --seeds 0,1
+#   (every precision tag in ihc/configs/gpt-oss-20b.yaml; ~15-20 min per seed on an H100)
 mkdir -p responses && modal volume get ihc-responses / responses/ --force
 
 # 3. score and analyze
@@ -142,7 +154,9 @@ ihc/
   reproduce.py           level 1 driver + check against committed results
   plot_*.py, table_*.py, calibration_diffs.py, difficulty.py, analyze.py   tables and figures
   launch_curves.py       relaunch the E2E-QP curve-logging runs
-  diagnostics/           the C4 <|endoftext|> separator diagnosis (Modal)
+  launch_revision_quant.py  launch the revision quantization runs
+  revision_analysis.py   revision tables (algorithm vs data, calibration replicates, assistant-only QAT)
+  diagnostics/           C4 <|endoftext|> separator diagnosis; per-token chat-loss breakdown (Modal)
   configs/gpt-oss-20b.yaml
   tests/test_pipeline.py
 scored/                  per-prompt pass/fail for every checkpoint and seed (input to level 1)
@@ -156,7 +170,10 @@ scripts/                 fetch_data.sh, fetch_responses.sh
   same weights, and is the baseline for every quantized level, since all of them are served as dense bf16.
 - An earlier held-out C4 loss joined documents with `<|endoftext|>`, which gpt-oss degenerates after.
   The reported C4 loss uses blank-line separators (`c4nl`). Both are kept in `results/heldout_ce.json`.
-  GPTQ's C4 calibration used single documents (unaffected). Block-AP/EfficientQAT C4 calibration used
-  the `<|endoftext|>`-packed stream (see the report's limitations).
+  GPTQ's original C4 calibration used single documents (unaffected). The original Block-AP/EfficientQAT
+  C4 calibration used the `<|endoftext|>`-packed stream; the revision reruns Block-AP (and GPTQ, with the
+  same 2.1M tokens) on blank-line-packed C4 (`blockap_w2_cal_c4nl`, `gptq_w2_cal_c4nl`).
+- The held-out chat loss scores every token, including system and user text. See
+  `results/chat_loss_breakdown.json` for the assistant-token loss.
 
 Code licence: MIT (`LICENSE`). IHEval and the datasets keep their own licences.

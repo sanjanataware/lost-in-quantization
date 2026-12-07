@@ -34,7 +34,10 @@ PRECISION_BITS = {"bf16": 16, "native": 16,  # native = gpt-oss as released (MXF
                   "gptq_w3_g192": 3, "gptq_w2_g16": 2, "gptq_w2": 2,
                   "gptq_w2_cal_iheval": 2, "gptq_w2_cal_syschat": 2, "gptq_w2_cal_nosys": 2,
                   "eqat_w2": 2, "eqat_w2_cal_syschat": 2,
-                  "blockap_w2": 2, "blockap_w2_cal_syschat": 2}
+                  "blockap_w2": 2, "blockap_w2_cal_syschat": 2,
+                  "blockap_w2_cal_c4nl": 2, "gptq_w2_cal_c4nl": 2, "eqat_w2_cal_syschat_asst": 2,
+                  "gptq_w2_cal_syschat_cs1": 2, "gptq_w2_cal_syschat_cs2": 2,
+                  "gptq_w2_cal_nosys_cs1": 2, "gptq_w2_cal_nosys_cs2": 2}
 
 
 def read_json(path: Path):

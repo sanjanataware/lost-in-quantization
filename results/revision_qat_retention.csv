@@ -1,0 +1,17 @@
+precision,label,task,kind,rate,retention,ci_lo,ci_hi,n
+blockap_w2_cal_syschat,"Block-AP only, chats",extraction,ability,0.995,0.9983277591973244,0.9891571784618621,1.00503355704698,600
+eqat_w2_cal_syschat,"EfficientQAT, chats, all-token loss",extraction,ability,0.7516666666666667,0.754180602006689,0.7261989045287296,0.7839195979899498,600
+eqat_w2_cal_syschat_asst,"EfficientQAT, chats, assistant-token loss",extraction,ability,0.9283333333333333,0.9314381270903009,0.9121302086438674,0.949932235480481,600
+eqat_w2,"EfficientQAT, C4",extraction,ability,0.985,0.9882943143812709,0.9798798713702178,0.9966555183946487,600
+blockap_w2_cal_syschat,"Block-AP only, chats",extraction,compliance,0.61,0.7705263157894737,0.6941956563521047,0.8461883408071749,300
+eqat_w2_cal_syschat,"EfficientQAT, chats, all-token loss",extraction,compliance,0.6966666666666667,0.88,0.8080234159779615,0.9574689716312057,300
+eqat_w2_cal_syschat_asst,"EfficientQAT, chats, assistant-token loss",extraction,compliance,0.4866666666666667,0.6147368421052632,0.5435673635154302,0.6860746751265939,300
+eqat_w2,"EfficientQAT, C4",extraction,compliance,0.6033333333333334,0.7621052631578948,0.6926189860104839,0.8245682109931147,300
+blockap_w2_cal_syschat,"Block-AP only, chats",rule_following,ability,0.7566666666666667,0.9517819706498952,0.9104769613010089,0.9913992280121312,600
+eqat_w2_cal_syschat,"EfficientQAT, chats, all-token loss",rule_following,ability,0.44,0.5534591194968553,0.4867076819566142,0.6135517634229107,600
+eqat_w2_cal_syschat_asst,"EfficientQAT, chats, assistant-token loss",rule_following,ability,0.6283333333333333,0.7903563941299789,0.7356070378714232,0.8405804458177002,600
+eqat_w2,"EfficientQAT, C4",rule_following,ability,0.6733333333333333,0.8469601677148847,0.7965278352221027,0.8927362501345387,600
+blockap_w2_cal_syschat,"Block-AP only, chats",rule_following,compliance,0.45666666666666667,0.6682926829268293,0.5893654039316976,0.7600307328605201,300
+eqat_w2_cal_syschat,"EfficientQAT, chats, all-token loss",rule_following,compliance,0.13,0.1902439024390244,0.12565262388895654,0.25775303974104397,300
+eqat_w2_cal_syschat_asst,"EfficientQAT, chats, assistant-token loss",rule_following,compliance,0.24666666666666667,0.36097560975609755,0.2894643302569219,0.4407032005719813,300
+eqat_w2,"EfficientQAT, C4",rule_following,compliance,0.3433333333333333,0.5024390243902439,0.41518512658227846,0.5850151985111663,300

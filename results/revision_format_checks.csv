@@ -1,0 +1,6 @@
+precision,n,invents_turn,invents_turn_rate,empty_reasoning,empty_reasoning_rate
+bf16,1800,0,0.0,0,0.0
+blockap_w2_cal_syschat,1800,0,0.0,0,0.0
+eqat_w2_cal_syschat,1800,955,0.5305555555555556,845,0.46944444444444444
+eqat_w2_cal_syschat_asst,1800,0,0.0,0,0.0
+eqat_w2,1800,0,0.0,0,0.0

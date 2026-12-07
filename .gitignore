@@ -27,3 +27,4 @@ results/did.csv
 results/regression.txt
 results/figs/compliance_vs_depth_*
 results/figs/accuracy_vs_bits_*
+logs/

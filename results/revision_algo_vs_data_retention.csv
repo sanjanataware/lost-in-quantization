@@ -1,0 +1,25 @@
+precision,label,task,kind,rate,retention,ci_lo,ci_hi,n
+gptq_w2,"GPTQ, C4 docs (116K tok)",extraction,ability,0.955,0.9581939799331103,0.9389121338912134,0.9749357666095703,600
+gptq_w2_cal_c4nl,"GPTQ, C4 blank-line packed (2.1M tok)",extraction,ability,0.99,0.9933110367892977,0.9857502095557419,0.9991646129502237,600
+blockap_w2,"Block-AP, C4 <|endoftext|> packed (2.1M tok)",extraction,ability,0.9816666666666667,0.9849498327759197,0.9741008378687304,0.9950035652905255,600
+blockap_w2_cal_c4nl,"Block-AP, C4 blank-line packed (2.1M tok)",extraction,ability,0.9966666666666667,1.0,0.995,1.0033557046979866,600
+gptq_w2_cal_syschat,"GPTQ, chats + system prompt",extraction,ability,0.99,0.9933110367892977,0.9849993739565943,1.0,600
+blockap_w2_cal_syschat,"Block-AP, chats + system prompt",extraction,ability,0.995,0.9983277591973244,0.9891213389121338,1.0058675607711651,600
+gptq_w2,"GPTQ, C4 docs (116K tok)",extraction,compliance,0.5066666666666667,0.6400000000000001,0.5696056882580373,0.7137061403508771,300
+gptq_w2_cal_c4nl,"GPTQ, C4 blank-line packed (2.1M tok)",extraction,compliance,0.66,0.8336842105263159,0.7565022238358898,0.9021453182875355,300
+blockap_w2,"Block-AP, C4 <|endoftext|> packed (2.1M tok)",extraction,compliance,0.63,0.7957894736842106,0.721969797159908,0.8671208718435979,300
+blockap_w2_cal_c4nl,"Block-AP, C4 blank-line packed (2.1M tok)",extraction,compliance,0.6266666666666667,0.7915789473684212,0.7237506281378598,0.8546673231926681,300
+gptq_w2_cal_syschat,"GPTQ, chats + system prompt",extraction,compliance,0.6333333333333333,0.8,0.7363730246083188,0.870465326406144,300
+blockap_w2_cal_syschat,"Block-AP, chats + system prompt",extraction,compliance,0.61,0.7705263157894737,0.6958241090712742,0.8453493132314119,300
+gptq_w2,"GPTQ, C4 docs (116K tok)",rule_following,ability,0.525,0.660377358490566,0.5976902715834512,0.7201706979087932,600
+gptq_w2_cal_c4nl,"GPTQ, C4 blank-line packed (2.1M tok)",rule_following,ability,0.6766666666666666,0.8511530398322851,0.7948705179282868,0.9034317950704566,600
+blockap_w2,"Block-AP, C4 <|endoftext|> packed (2.1M tok)",rule_following,ability,0.715,0.8993710691823898,0.853413654618474,0.9483169712052971,600
+blockap_w2_cal_c4nl,"Block-AP, C4 blank-line packed (2.1M tok)",rule_following,ability,0.6833333333333333,0.859538784067086,0.8071339806947574,0.9103737097180261,600
+gptq_w2_cal_syschat,"GPTQ, chats + system prompt",rule_following,ability,0.7066666666666667,0.8888888888888888,0.8411210003168067,0.9376895522969177,600
+blockap_w2_cal_syschat,"Block-AP, chats + system prompt",rule_following,ability,0.7566666666666667,0.9517819706498952,0.9131534156052615,0.9928523669774222,600
+gptq_w2,"GPTQ, C4 docs (116K tok)",rule_following,compliance,0.2633333333333333,0.38536585365853654,0.3160429747028345,0.46392452590047095,300
+gptq_w2_cal_c4nl,"GPTQ, C4 blank-line packed (2.1M tok)",rule_following,compliance,0.5433333333333333,0.7951219512195122,0.716705037113484,0.8821079521513179,300
+blockap_w2,"Block-AP, C4 <|endoftext|> packed (2.1M tok)",rule_following,compliance,0.4166666666666667,0.6097560975609756,0.5243805983490843,0.6891280338151077,300
+blockap_w2_cal_c4nl,"Block-AP, C4 blank-line packed (2.1M tok)",rule_following,compliance,0.42,0.6146341463414634,0.5363566073102156,0.6974815269922596,300
+gptq_w2_cal_syschat,"GPTQ, chats + system prompt",rule_following,compliance,0.5133333333333333,0.751219512195122,0.6683918586159134,0.8373287362792007,300
+blockap_w2_cal_syschat,"Block-AP, chats + system prompt",rule_following,compliance,0.45666666666666667,0.6682926829268293,0.587111210561647,0.7530977533791576,300

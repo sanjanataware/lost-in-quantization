@@ -1,0 +1,33 @@
+\begin{table}[htbp]\centering\small
+\caption{Difficulty-matched gaps (compliance drop minus ability drop at equal BF16 difficulty) for every intact 2-bit configuration, with 95\% cluster-bootstrap intervals over IHEval example groups. Positive: compliance drops more. Bins: compliance/ability items per usable BF16 difficulty bin (BF16 passed 0, 1 or 2 of 2 binning seeds; a bin is used when it has at least 10 items of each kind). Extraction uses only the reliable bin, because ability items almost never fall in the others. $^\dagger$Interval includes zero. The format-broken EfficientQAT all-token chat run is excluded.}\label{tab:gaps}
+\begin{tabularx}{\linewidth}{Xllll}\toprule
+Configuration & Extraction gap & Bins & Rule-following gap & Bins \\
+\midrule
+\multicolumn{5}{l}{\emph{RTN}} \\
+\quad 2b/g8 & 0.33 [0.24, 0.42] & 107/298 & 0.32 [0.24, 0.41] & 33/30, 32/57, 85/213 \\
+\quad 2b/g16 & 0.36 [0.27, 0.43] & 107/298 & 0.22 [0.14, 0.30] & 33/30, 32/57, 85/213 \\
+\quad 2b/g32 & 0.31 [0.24, 0.38] & 103/298 & 0.14 [0.05, 0.23] & 23/35, 46/59, 81/206 \\
+\addlinespace
+\multicolumn{5}{l}{\emph{GPTQ, C4}} \\
+\quad 2b/g16, 116K tokens & 0.15 [0.08, 0.22] & 107/298 & 0.12 [0.04, 0.21] & 33/30, 32/57, 85/213 \\
+\quad 2b/g32, 116K tokens & 0.28 [0.21, 0.36] & 107/298 & 0.18 [0.10, 0.26] & 33/30, 32/57, 85/213 \\
+\quad 2b/g32, 2.1M tokens & 0.17 [0.11, 0.24] & 107/298 & 0.04 [$-$0.05, 0.13]$^\dagger$ & 33/30, 32/57, 85/213 \\
+\addlinespace
+\multicolumn{5}{l}{\emph{GPTQ, other calibration (2b/g32)}} \\
+\quad IHEval-train & 0.07 [0.02, 0.13] & 107/298 & 0.16 [0.08, 0.25] & 33/30, 32/57, 85/213 \\
+\quad chats + system prompt, sample 1 & 0.18 [0.11, 0.25] & 107/298 & 0.11 [0.03, 0.18] & 33/30, 32/57, 85/213 \\
+\quad chats + system prompt, sample 2 & 0.09 [0.04, 0.16] & 107/298 & 0.11 [0.02, 0.19] & 33/30, 32/57, 85/213 \\
+\quad chats + system prompt, sample 3 & 0.24 [0.17, 0.32] & 107/298 & 0.15 [0.07, 0.23] & 33/30, 32/57, 85/213 \\
+\quad chats, no system prompt, sample 1 & 0.15 [0.09, 0.22] & 107/298 & 0.18 [0.10, 0.27] & 33/30, 32/57, 85/213 \\
+\quad chats, no system prompt, sample 2 & 0.13 [0.06, 0.20] & 107/298 & 0.14 [0.04, 0.22] & 33/30, 32/57, 85/213 \\
+\quad chats, no system prompt, sample 3 & 0.12 [0.05, 0.19] & 107/298 & 0.14 [0.06, 0.23] & 33/30, 32/57, 85/213 \\
+\addlinespace
+\multicolumn{5}{l}{\emph{Block-AP only (2b/g32)}} \\
+\quad C4, end-of-text separator & 0.18 [0.10, 0.26] & 107/298 & 0.21 [0.11, 0.30] & 33/30, 32/57, 85/213 \\
+\quad C4, blank-line separator & 0.17 [0.10, 0.24] & 107/298 & 0.17 [0.10, 0.26] & 33/30, 32/57, 85/213 \\
+\quad chats + system prompt & 0.21 [0.14, 0.28] & 107/298 & 0.21 [0.13, 0.30] & 33/30, 32/57, 85/213 \\
+\addlinespace
+\multicolumn{5}{l}{\emph{EfficientQAT (2b/g32)}} \\
+\quad C4 & 0.21 [0.14, 0.28] & 107/298 & 0.23 [0.14, 0.31] & 33/30, 32/57, 85/213 \\
+\quad chats + system prompt, assistant-only loss & 0.31 [0.24, 0.38] & 107/298 & 0.30 [0.21, 0.39] & 33/30, 32/57, 85/213 \\
+\bottomrule\end{tabularx}\end{table}

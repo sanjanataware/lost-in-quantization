@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 REPO=${REPO:-sanjanataware/182project}
-TAG=${TAG:-v1.0}
+TAG=${TAG:-v1.1}
 ASSET=gpt-oss-20b-responses.tar.gz
 URL="https://github.com/$REPO/releases/download/$TAG/$ASSET"
 if command -v gh >/dev/null && gh auth status >/dev/null 2>&1; then

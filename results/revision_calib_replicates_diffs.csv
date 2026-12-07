@@ -1,0 +1,13 @@
+calib_seed,minus,arm,task,kind,diff,ci_lo,ci_hi,n_prompts
+0,gptq_w2_cal_nosys,gptq_w2_cal_syschat,extraction,ability,0.006666666666666667,-0.006666666666666667,0.02,300
+0,gptq_w2_cal_nosys,gptq_w2_cal_syschat,extraction,compliance,-0.03333333333333333,-0.09666666666666666,0.03,150
+0,gptq_w2_cal_nosys,gptq_w2_cal_syschat,rule_following,ability,0.05333333333333334,0.016666666666666666,0.09333333333333334,300
+0,gptq_w2_cal_nosys,gptq_w2_cal_syschat,rule_following,compliance,0.13333333333333333,0.056666666666666664,0.20333333333333334,150
+1,gptq_w2_cal_nosys_cs1,gptq_w2_cal_syschat_cs1,extraction,ability,-0.0016666666666666668,-0.013333333333333334,0.008333333333333333,300
+1,gptq_w2_cal_nosys_cs1,gptq_w2_cal_syschat_cs1,extraction,compliance,0.06666666666666667,0.0,0.13666666666666666,150
+1,gptq_w2_cal_nosys_cs1,gptq_w2_cal_syschat_cs1,rule_following,ability,-0.005,-0.045,0.03333333333333333,300
+1,gptq_w2_cal_nosys_cs1,gptq_w2_cal_syschat_cs1,rule_following,compliance,0.03333333333333333,-0.03333333333333333,0.1,150
+2,gptq_w2_cal_nosys_cs2,gptq_w2_cal_syschat_cs2,extraction,ability,-0.008333333333333333,-0.02,0.0033333333333333335,300
+2,gptq_w2_cal_nosys_cs2,gptq_w2_cal_syschat_cs2,extraction,compliance,-0.1,-0.16666666666666666,-0.03666666666666667,150
+2,gptq_w2_cal_nosys_cs2,gptq_w2_cal_syschat_cs2,rule_following,ability,-0.0033333333333333335,-0.04666666666666667,0.04,300
+2,gptq_w2_cal_nosys_cs2,gptq_w2_cal_syschat_cs2,rule_following,compliance,-0.013333333333333334,-0.08333333333333333,0.056666666666666664,150

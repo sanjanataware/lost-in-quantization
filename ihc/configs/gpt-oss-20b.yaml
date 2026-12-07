@@ -98,3 +98,28 @@ precisions:
   blockap_w2_cal_syschat:
     path: /ckpt/gpt-oss-20b-blockap-w2-g32-cal-syschat
     dtype: bfloat16
+  # Revision runs.
+  # (1) algorithm vs data: Block-AP and GPTQ on the SAME 1024 x 2048 blank-line-packed C4 chunks (2.1M tokens)
+  blockap_w2_cal_c4nl:
+    path: /ckpt/gpt-oss-20b-blockap-w2-g32-cal-c4nl
+    dtype: bfloat16
+  gptq_w2_cal_c4nl:
+    path: /ckpt/gpt-oss-20b-gptq-w2-g32-cal-c4nl
+    dtype: bfloat16
+  # (2) calibration-sample replicates: GPTQ 2b g32 on new random chat samples (calibration seeds 1, 2)
+  gptq_w2_cal_syschat_cs1:
+    path: /ckpt/gpt-oss-20b-gptq-w2-g32-cal-syschat-cs1
+    dtype: bfloat16
+  gptq_w2_cal_syschat_cs2:
+    path: /ckpt/gpt-oss-20b-gptq-w2-g32-cal-syschat-cs2
+    dtype: bfloat16
+  gptq_w2_cal_nosys_cs1:
+    path: /ckpt/gpt-oss-20b-gptq-w2-g32-cal-chat_nosys-cs1
+    dtype: bfloat16
+  gptq_w2_cal_nosys_cs2:
+    path: /ckpt/gpt-oss-20b-gptq-w2-g32-cal-chat_nosys-cs2
+    dtype: bfloat16
+  # (3) EfficientQAT on chats with E2E-QP loss on assistant tokens only
+  eqat_w2_cal_syschat_asst:
+    path: /ckpt/gpt-oss-20b-eqat-w2-g32-cal-syschat-asst
+    dtype: bfloat16

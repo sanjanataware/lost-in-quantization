@@ -1,0 +1,252 @@
+{
+ "base": "openai/gpt-oss-20b",
+ "bits": 2,
+ "method": "GPTQ (own implementation, batched over experts), asym min-max grid",
+ "group_size": 32,
+ "act_order": false,
+ "damp": 0.01,
+ "sequential": true,
+ "quantized": "MoE expert gate_up_proj + down_proj only",
+ "calibration": {
+  "source": "syschat",
+  "description": "HuggingFaceTB/smoltalk systemchats-30k: generic multi-turn chats WITH their system prompt",
+  "n_items": 182,
+  "seed": 2,
+  "max_tokens": 2048,
+  "total_tokens": 116131
+ },
+ "weight_rel_err_vs_native": {
+  "median": 0.5832958221435547,
+  "max": 0.6716533303260803,
+  "min": 0.5393509864807129
+ },
+ "out_err_gptq_over_rtn": {
+  "median": 0.6373613262403726,
+  "max": 0.7396563588400791,
+  "min": 0.4501682533698927
+ },
+ "layers_done": 24,
+ "minutes": 5.3,
+ "versions": {
+  "torch": "2.8.0+cu128",
+  "transformers": "4.56.2"
+ },
+ "per_layer": [
+  {
+   "layer": 0,
+   "tokens_per_expert_min": 2622,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.4787497700135489,
+   "gptq_vs_rtn_out_err_down": 0.6407661226830352,
+   "rel_err_gate_up": 0.6402764320373535,
+   "rel_err_down": 0.6716533303260803
+  },
+  {
+   "layer": 1,
+   "tokens_per_expert_min": 323,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.5303043774344306,
+   "gptq_vs_rtn_out_err_down": 0.6884907652216619,
+   "rel_err_gate_up": 0.6011025905609131,
+   "rel_err_down": 0.6450051069259644
+  },
+  {
+   "layer": 2,
+   "tokens_per_expert_min": 166,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.5714817803313154,
+   "gptq_vs_rtn_out_err_down": 0.7303405953302805,
+   "rel_err_gate_up": 0.5943822860717773,
+   "rel_err_down": 0.633609414100647
+  },
+  {
+   "layer": 3,
+   "tokens_per_expert_min": 34,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.5977041158324149,
+   "gptq_vs_rtn_out_err_down": 0.7350159651115346,
+   "rel_err_gate_up": 0.5847411155700684,
+   "rel_err_down": 0.6685304045677185
+  },
+  {
+   "layer": 4,
+   "tokens_per_expert_min": 62,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6102518370259822,
+   "gptq_vs_rtn_out_err_down": 0.7396563588400791,
+   "rel_err_gate_up": 0.5740991830825806,
+   "rel_err_down": 0.6587843298912048
+  },
+  {
+   "layer": 5,
+   "tokens_per_expert_min": 9,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6073940584735932,
+   "gptq_vs_rtn_out_err_down": 0.7205979049601621,
+   "rel_err_gate_up": 0.5633559823036194,
+   "rel_err_down": 0.614352285861969
+  },
+  {
+   "layer": 6,
+   "tokens_per_expert_min": 254,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.5952006953932939,
+   "gptq_vs_rtn_out_err_down": 0.7121461867176342,
+   "rel_err_gate_up": 0.577986478805542,
+   "rel_err_down": 0.6037473678588867
+  },
+  {
+   "layer": 7,
+   "tokens_per_expert_min": 399,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.594014183920132,
+   "gptq_vs_rtn_out_err_down": 0.721940097328814,
+   "rel_err_gate_up": 0.56871497631073,
+   "rel_err_down": 0.6024639010429382
+  },
+  {
+   "layer": 8,
+   "tokens_per_expert_min": 173,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6113522960794648,
+   "gptq_vs_rtn_out_err_down": 0.7198869473786159,
+   "rel_err_gate_up": 0.5430390238761902,
+   "rel_err_down": 0.5741537809371948
+  },
+  {
+   "layer": 9,
+   "tokens_per_expert_min": 41,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6251631468661498,
+   "gptq_vs_rtn_out_err_down": 0.7087847222270676,
+   "rel_err_gate_up": 0.5433762073516846,
+   "rel_err_down": 0.5856334567070007
+  },
+  {
+   "layer": 10,
+   "tokens_per_expert_min": 62,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6307088742092734,
+   "gptq_vs_rtn_out_err_down": 0.713139631297503,
+   "rel_err_gate_up": 0.5693173408508301,
+   "rel_err_down": 0.6131716370582581
+  },
+  {
+   "layer": 11,
+   "tokens_per_expert_min": 12,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6373613262403726,
+   "gptq_vs_rtn_out_err_down": 0.7346356926524322,
+   "rel_err_gate_up": 0.5601144433021545,
+   "rel_err_down": 0.6128242015838623
+  },
+  {
+   "layer": 12,
+   "tokens_per_expert_min": 1,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6244168883144957,
+   "gptq_vs_rtn_out_err_down": 0.7299947302496484,
+   "rel_err_gate_up": 0.5441679358482361,
+   "rel_err_down": 0.5820655226707458
+  },
+  {
+   "layer": 13,
+   "tokens_per_expert_min": 155,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6355871129699044,
+   "gptq_vs_rtn_out_err_down": 0.7350626012345006,
+   "rel_err_gate_up": 0.5459740161895752,
+   "rel_err_down": 0.5821064710617065
+  },
+  {
+   "layer": 14,
+   "tokens_per_expert_min": 137,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6216043710304193,
+   "gptq_vs_rtn_out_err_down": 0.7249199090992192,
+   "rel_err_gate_up": 0.5681514143943787,
+   "rel_err_down": 0.6040429472923279
+  },
+  {
+   "layer": 15,
+   "tokens_per_expert_min": 56,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6138377766478832,
+   "gptq_vs_rtn_out_err_down": 0.7098125948039855,
+   "rel_err_gate_up": 0.5482649803161621,
+   "rel_err_down": 0.5832958221435547
+  },
+  {
+   "layer": 16,
+   "tokens_per_expert_min": 131,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6018986764771351,
+   "gptq_vs_rtn_out_err_down": 0.7027186418052176,
+   "rel_err_gate_up": 0.5393509864807129,
+   "rel_err_down": 0.572420060634613
+  },
+  {
+   "layer": 17,
+   "tokens_per_expert_min": 23,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.5985692872435892,
+   "gptq_vs_rtn_out_err_down": 0.6873968074572175,
+   "rel_err_gate_up": 0.5585933923721313,
+   "rel_err_down": 0.62396639585495
+  },
+  {
+   "layer": 18,
+   "tokens_per_expert_min": 313,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.5720881541246671,
+   "gptq_vs_rtn_out_err_down": 0.6720579528953833,
+   "rel_err_gate_up": 0.5517928600311279,
+   "rel_err_down": 0.5963540077209473
+  },
+  {
+   "layer": 19,
+   "tokens_per_expert_min": 88,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.5702656269985011,
+   "gptq_vs_rtn_out_err_down": 0.6655564330272702,
+   "rel_err_gate_up": 0.5569010376930237,
+   "rel_err_down": 0.6337097883224487
+  },
+  {
+   "layer": 20,
+   "tokens_per_expert_min": 263,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.5721694919431012,
+   "gptq_vs_rtn_out_err_down": 0.6872920754259364,
+   "rel_err_gate_up": 0.5546245574951172,
+   "rel_err_down": 0.6142443418502808
+  },
+  {
+   "layer": 21,
+   "tokens_per_expert_min": 393,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.5597247151924268,
+   "gptq_vs_rtn_out_err_down": 0.6519590538832661,
+   "rel_err_gate_up": 0.5673314332962036,
+   "rel_err_down": 0.6266992092132568
+  },
+  {
+   "layer": 22,
+   "tokens_per_expert_min": 120,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.5505355930296565,
+   "gptq_vs_rtn_out_err_down": 0.6546595971200284,
+   "rel_err_gate_up": 0.5747045278549194,
+   "rel_err_down": 0.6284855008125305
+  },
+  {
+   "layer": 23,
+   "tokens_per_expert_min": 358,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.4501682533698927,
+   "gptq_vs_rtn_out_err_down": 0.5816444324534173,
+   "rel_err_gate_up": 0.5724204778671265,
+   "rel_err_down": 0.6198827028274536
+  }
+ ]
+}

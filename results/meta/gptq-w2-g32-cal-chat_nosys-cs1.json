@@ -1,0 +1,252 @@
+{
+ "base": "openai/gpt-oss-20b",
+ "bits": 2,
+ "method": "GPTQ (own implementation, batched over experts), asym min-max grid",
+ "group_size": 32,
+ "act_order": false,
+ "damp": 0.01,
+ "sequential": true,
+ "quantized": "MoE expert gate_up_proj + down_proj only",
+ "calibration": {
+  "source": "chat_nosys",
+  "description": "the SAME smoltalk conversations with the system message removed (control)",
+  "n_items": 187,
+  "seed": 1,
+  "max_tokens": 2048,
+  "total_tokens": 111217
+ },
+ "weight_rel_err_vs_native": {
+  "median": 0.5968939661979675,
+  "max": 0.6960701942443848,
+  "min": 0.5514034628868103
+ },
+ "out_err_gptq_over_rtn": {
+  "median": 0.6427668632676202,
+  "max": 0.7432622611536865,
+  "min": 0.45348496042343295
+ },
+ "layers_done": 24,
+ "minutes": 5.3,
+ "versions": {
+  "torch": "2.8.0+cu128",
+  "transformers": "4.56.2"
+ },
+ "per_layer": [
+  {
+   "layer": 0,
+   "tokens_per_expert_min": 3064,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.48107330492457356,
+   "gptq_vs_rtn_out_err_down": 0.6459682019518614,
+   "rel_err_gate_up": 0.6406069397926331,
+   "rel_err_down": 0.6730462312698364
+  },
+  {
+   "layer": 1,
+   "tokens_per_expert_min": 322,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.5331906572486115,
+   "gptq_vs_rtn_out_err_down": 0.6943706764502462,
+   "rel_err_gate_up": 0.6020762920379639,
+   "rel_err_down": 0.6459920406341553
+  },
+  {
+   "layer": 2,
+   "tokens_per_expert_min": 829,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.5745813715147108,
+   "gptq_vs_rtn_out_err_down": 0.7326885729629681,
+   "rel_err_gate_up": 0.6007626056671143,
+   "rel_err_down": 0.6446914672851562
+  },
+  {
+   "layer": 3,
+   "tokens_per_expert_min": 499,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.598787939939567,
+   "gptq_vs_rtn_out_err_down": 0.7379992507778975,
+   "rel_err_gate_up": 0.5949065089225769,
+   "rel_err_down": 0.6960701942443848
+  },
+  {
+   "layer": 4,
+   "tokens_per_expert_min": 218,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6135643972635549,
+   "gptq_vs_rtn_out_err_down": 0.7425990585543846,
+   "rel_err_gate_up": 0.5760899186134338,
+   "rel_err_down": 0.6656605005264282
+  },
+  {
+   "layer": 5,
+   "tokens_per_expert_min": 704,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6107092273321377,
+   "gptq_vs_rtn_out_err_down": 0.724714606924162,
+   "rel_err_gate_up": 0.5741729736328125,
+   "rel_err_down": 0.6322959661483765
+  },
+  {
+   "layer": 6,
+   "tokens_per_expert_min": 913,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6011510649205342,
+   "gptq_vs_rtn_out_err_down": 0.7187448483403912,
+   "rel_err_gate_up": 0.585249662399292,
+   "rel_err_down": 0.6176658868789673
+  },
+  {
+   "layer": 7,
+   "tokens_per_expert_min": 860,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6012042454776192,
+   "gptq_vs_rtn_out_err_down": 0.7302534182286814,
+   "rel_err_gate_up": 0.5730000734329224,
+   "rel_err_down": 0.6112222671508789
+  },
+  {
+   "layer": 8,
+   "tokens_per_expert_min": 376,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6199292036626818,
+   "gptq_vs_rtn_out_err_down": 0.7290180166104276,
+   "rel_err_gate_up": 0.5514034628868103,
+   "rel_err_down": 0.5880799889564514
+  },
+  {
+   "layer": 9,
+   "tokens_per_expert_min": 88,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6298756737903193,
+   "gptq_vs_rtn_out_err_down": 0.7164636223617517,
+   "rel_err_gate_up": 0.5575004816055298,
+   "rel_err_down": 0.6041033267974854
+  },
+  {
+   "layer": 10,
+   "tokens_per_expert_min": 133,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6358038202013451,
+   "gptq_vs_rtn_out_err_down": 0.7175817484296643,
+   "rel_err_gate_up": 0.5796812772750854,
+   "rel_err_down": 0.6284245848655701
+  },
+  {
+   "layer": 11,
+   "tokens_per_expert_min": 1,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6421189592377796,
+   "gptq_vs_rtn_out_err_down": 0.7401902376150521,
+   "rel_err_gate_up": 0.568972110748291,
+   "rel_err_down": 0.623733639717102
+  },
+  {
+   "layer": 12,
+   "tokens_per_expert_min": 0,
+   "empty_experts": 1,
+   "gptq_vs_rtn_out_err_gate_up": 0.6316180356903328,
+   "gptq_vs_rtn_out_err_down": 0.7365064552383215,
+   "rel_err_gate_up": 0.5572408437728882,
+   "rel_err_down": 0.5982576608657837
+  },
+  {
+   "layer": 13,
+   "tokens_per_expert_min": 295,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6427668632676202,
+   "gptq_vs_rtn_out_err_down": 0.7432622611536865,
+   "rel_err_gate_up": 0.5594877004623413,
+   "rel_err_down": 0.5968939661979675
+  },
+  {
+   "layer": 14,
+   "tokens_per_expert_min": 498,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6333893666842413,
+   "gptq_vs_rtn_out_err_down": 0.7368213542268139,
+   "rel_err_gate_up": 0.575315535068512,
+   "rel_err_down": 0.6154001355171204
+  },
+  {
+   "layer": 15,
+   "tokens_per_expert_min": 16,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6245694341729051,
+   "gptq_vs_rtn_out_err_down": 0.718987269388633,
+   "rel_err_gate_up": 0.5539836883544922,
+   "rel_err_down": 0.5907003879547119
+  },
+  {
+   "layer": 16,
+   "tokens_per_expert_min": 92,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6109898042299045,
+   "gptq_vs_rtn_out_err_down": 0.709105887502976,
+   "rel_err_gate_up": 0.5514690279960632,
+   "rel_err_down": 0.589972972869873
+  },
+  {
+   "layer": 17,
+   "tokens_per_expert_min": 172,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.6053803917222413,
+   "gptq_vs_rtn_out_err_down": 0.6956564309875238,
+   "rel_err_gate_up": 0.5731797218322754,
+   "rel_err_down": 0.645845353603363
+  },
+  {
+   "layer": 18,
+   "tokens_per_expert_min": 708,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.5776142605258957,
+   "gptq_vs_rtn_out_err_down": 0.6761435433022212,
+   "rel_err_gate_up": 0.5576080083847046,
+   "rel_err_down": 0.6042534708976746
+  },
+  {
+   "layer": 19,
+   "tokens_per_expert_min": 52,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.5739598439633539,
+   "gptq_vs_rtn_out_err_down": 0.6681630154519653,
+   "rel_err_gate_up": 0.5668781995773315,
+   "rel_err_down": 0.6400619149208069
+  },
+  {
+   "layer": 20,
+   "tokens_per_expert_min": 707,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.5759587452329286,
+   "gptq_vs_rtn_out_err_down": 0.6914092908091287,
+   "rel_err_gate_up": 0.5654635429382324,
+   "rel_err_down": 0.6318891048431396
+  },
+  {
+   "layer": 21,
+   "tokens_per_expert_min": 562,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.5620421916552099,
+   "gptq_vs_rtn_out_err_down": 0.6538549357563352,
+   "rel_err_gate_up": 0.5793060660362244,
+   "rel_err_down": 0.6452261805534363
+  },
+  {
+   "layer": 22,
+   "tokens_per_expert_min": 721,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.5522755442944267,
+   "gptq_vs_rtn_out_err_down": 0.6550725455464346,
+   "rel_err_gate_up": 0.581333339214325,
+   "rel_err_down": 0.6377322673797607
+  },
+  {
+   "layer": 23,
+   "tokens_per_expert_min": 991,
+   "empty_experts": 0,
+   "gptq_vs_rtn_out_err_gate_up": 0.45348496042343295,
+   "gptq_vs_rtn_out_err_down": 0.5811408542522153,
+   "rel_err_gate_up": 0.5779242515563965,
+   "rel_err_down": 0.6245348453521729
+  }
+ ]
+}

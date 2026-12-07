@@ -51,6 +51,16 @@
    "c4nl": 3.3642905950546265,
    "syschat": 1.3298323228955269,
    "note": "from build_eqat(curves=True) final held-out eval (same eval_ce code path); not IHEval-evaluated"
+  },
+  "/ckpt/gpt-oss-20b-gptq-w2-g32-cal-c4nl": {
+   "c4": 8.516418486833572,
+   "c4nl": 4.429072454571724,
+   "syschat": 1.997145526111126
+  },
+  "/ckpt/gpt-oss-20b-blockap-w2-g32-cal-c4nl": {
+   "c4": 7.3094243705272675,
+   "c4nl": 4.372444704174995,
+   "syschat": 2.135192558169365
   }
  }
 }

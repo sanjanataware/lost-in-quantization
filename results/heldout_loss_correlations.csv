@@ -1,0 +1,13 @@
+subset,n,loss,measure,spearman_rho,perm_p_two_sided
+all 10,10,chats_loss,ext_compliance_retention,0.10303030303030303,0.7863106844657767
+all 10,10,chats_loss,rf_compliance_retention,-0.05454545454545454,0.8896555172241388
+all 10,10,c4_loss,ext_compliance_retention,0.35757575757575755,0.31248437578121097
+all 10,10,c4_loss,rf_compliance_retention,0.29696969696969694,0.4015799210039498
+"8, no EfficientQAT",8,chats_loss,ext_compliance_retention,-0.30952380952380953,0.45952702364881753
+"8, no EfficientQAT",8,chats_loss,rf_compliance_retention,-0.6190476190476191,0.11669416529173542
+"8, no EfficientQAT",8,c4_loss,ext_compliance_retention,0.07142857142857144,0.8836058197090145
+"8, no EfficientQAT",8,c4_loss,rf_compliance_retention,-0.04761904761904763,0.935803209839508
+"7, no EfficientQAT, no GPTQ C4 2.1M",7,chats_loss,ext_compliance_retention,-0.1785714285714286,0.7086145692715364
+"7, no EfficientQAT, no GPTQ C4 2.1M",7,chats_loss,rf_compliance_retention,-0.42857142857142866,0.35313234338283084
+"7, no EfficientQAT, no GPTQ C4 2.1M",7,c4_loss,ext_compliance_retention,0.3214285714285715,0.4988250587470626
+"7, no EfficientQAT, no GPTQ C4 2.1M",7,c4_loss,rf_compliance_retention,0.3214285714285715,0.49792510374481275

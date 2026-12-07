@@ -36,6 +36,12 @@ import pandas as pd
 from common import RESULTS, SCORED
 
 MIN_ITEMS = 10
+LEVEL_ORDER = ["blockap_w2", "blockap_w2_cal_syschat", "eqat_w2", "eqat_w2_cal_syschat", "gptq_w2",
+               "gptq_w2_cal_iheval", "gptq_w2_cal_nosys", "gptq_w2_cal_syschat", "gptq_w2_g16", "gptq_w3",
+               "gptq_w3_g192", "rtn_w2", "rtn_w2_g16", "rtn_w2_g8", "rtn_w3", "rtn_w3_g192", "rtn_w4",
+               # revision runs
+               "blockap_w2_cal_c4nl", "gptq_w2_cal_c4nl", "gptq_w2_cal_syschat_cs1", "gptq_w2_cal_syschat_cs2",
+               "gptq_w2_cal_nosys_cs1", "gptq_w2_cal_nosys_cs2", "eqat_w2_cal_syschat_asst"]
 
 
 def load(model):
@@ -122,7 +128,10 @@ def main():
     args = ap.parse_args()
     rng = np.random.default_rng(0)
     d = load(args.model)
-    levels = [p for p in sorted(d.precision.unique()) if p not in ("bf16", "native")]
+    # levels in a FIXED order (the original sorted set first, newer levels appended) so adding a checkpoint
+    # never shifts the shared random stream, and so never changes the CIs already reported for older levels
+    found = [p for p in sorted(d.precision.unique()) if p not in ("bf16", "native")]
+    levels = [p for p in LEVEL_ORDER if p in found] + [p for p in found if p not in LEVEL_ORDER]
     bins, matched, counts = [], [], []
     for prec in levels:
         t = level_table(d, prec)

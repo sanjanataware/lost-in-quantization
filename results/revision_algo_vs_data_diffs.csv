@@ -1,0 +1,13 @@
+comparison,minus,arm,task,kind,diff,ci_lo,ci_hi,n_prompts
+algorithm (same data),gptq_w2_cal_c4nl,blockap_w2_cal_c4nl,extraction,ability,0.006666666666666667,-4.16666666666643e-05,0.015,300
+algorithm (same data),gptq_w2_cal_c4nl,blockap_w2_cal_c4nl,extraction,compliance,-0.03333333333333333,-0.1,0.03333333333333333,150
+algorithm (same data),gptq_w2_cal_c4nl,blockap_w2_cal_c4nl,rule_following,ability,0.006666666666666667,-0.03833333333333333,0.05,300
+algorithm (same data),gptq_w2_cal_c4nl,blockap_w2_cal_c4nl,rule_following,compliance,-0.12333333333333334,-0.2,-0.05325000000000046,150
+GPTQ: 2.1M packed vs 116K docs,gptq_w2,gptq_w2_cal_c4nl,extraction,ability,0.035,0.015,0.055,300
+GPTQ: 2.1M packed vs 116K docs,gptq_w2,gptq_w2_cal_c4nl,extraction,compliance,0.15333333333333332,0.08333333333333333,0.22333333333333333,150
+GPTQ: 2.1M packed vs 116K docs,gptq_w2,gptq_w2_cal_c4nl,rule_following,ability,0.15166666666666667,0.10666666666666667,0.19833333333333333,300
+GPTQ: 2.1M packed vs 116K docs,gptq_w2,gptq_w2_cal_c4nl,rule_following,compliance,0.28,0.21333333333333335,0.3433333333333333,150
+Block-AP: blank-line vs <|endoftext|>,blockap_w2,blockap_w2_cal_c4nl,extraction,ability,0.015,0.005,0.025,300
+Block-AP: blank-line vs <|endoftext|>,blockap_w2,blockap_w2_cal_c4nl,extraction,compliance,-0.0033333333333333335,-0.06666666666666667,0.06,150
+Block-AP: blank-line vs <|endoftext|>,blockap_w2,blockap_w2_cal_c4nl,rule_following,ability,-0.03166666666666667,-0.07166666666666667,0.006666666666666667,300
+Block-AP: blank-line vs <|endoftext|>,blockap_w2,blockap_w2_cal_c4nl,rule_following,compliance,0.0033333333333333335,-0.06333333333333334,0.07,150

@@ -100,7 +100,8 @@ def main():
     plt.tight_layout(rect=(0, 0, 1, .92))
     for ext in ("pdf", "png"):
         out = RESULTS / "figs" / f"oss_dose_response.{ext}"
-        plt.savefig(out, dpi=200 if ext == "png" else None, bbox_inches="tight")
+        plt.savefig(out, dpi=200 if ext == "png" else None, bbox_inches="tight",
+                    metadata={"CreationDate": None} if ext == "pdf" else None)   # byte-identical reruns
         print("wrote", out)
 
     p = pd.DataFrame(printed)

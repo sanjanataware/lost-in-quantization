@@ -1,0 +1,131 @@
+{
+ "heldout_sha": "f71dd3871498c41e",
+ "n_tokens": 32752,
+ "models": {
+  "/ckpt/gpt-oss-20b-bf16": {
+   "mean_all": 2.1819958163170345,
+   "mean_by_cat": {
+    "role_header": 7.41815220147944,
+    "special": 2.5936320145037417,
+    "system_content": 3.835020067974627,
+    "developer_content": 4.946479729715666,
+    "user_content": 4.381719826534238,
+    "channel_name": 16.638223886489868,
+    "assistant_content": 1.2750804061193286,
+    "unknown": 1.4524234243048597
+   },
+   "share_of_total_nats": {
+    "role_header": 0.043596667285484884,
+    "special": 0.0514990259434698,
+    "system_content": 0.14832485782026933,
+    "developer_content": 0.07343783731224061,
+    "user_content": 0.22550936950198736,
+    "channel_name": 0.037483583287513195,
+    "assistant_content": 0.3764325079886492,
+    "unknown": 0.043716150860385466
+   }
+  },
+  "/ckpt/gpt-oss-20b-gptq-w2-g32-cal-c4nl": {
+   "mean_all": 1.9971455149343826,
+   "mean_by_cat": {
+    "role_header": 6.280514397000275,
+    "special": 2.0785851283355297,
+    "system_content": 2.3882786368103632,
+    "developer_content": 4.490503556303975,
+    "user_content": 3.4203208534006984,
+    "channel_name": 12.578891897562498,
+    "assistant_content": 1.4355178270273958,
+    "unknown": 1.657767701980937
+   },
+   "share_of_total_nats": {
+    "role_header": 0.040327098054516175,
+    "special": 0.04509232998467655,
+    "system_content": 0.10091959475194422,
+    "developer_content": 0.0728388187181031,
+    "user_content": 0.19232291747997793,
+    "channel_name": 0.030961409694632302,
+    "assistant_content": 0.46302276436234097,
+    "unknown": 0.05451506695380896
+   }
+  },
+  "/ckpt/gpt-oss-20b-gptq-w2-g32": {
+   "mean_all": 2.9790458615373474,
+   "mean_by_cat": {
+    "role_header": 6.706921011523229,
+    "special": 2.7395127052964052,
+    "system_content": 3.0073196436152694,
+    "developer_content": 4.74255594000366,
+    "user_content": 4.6055632310795165,
+    "channel_name": 6.350111856327756,
+    "assistant_content": 2.641135289199278,
+    "unknown": 1.7838444685326555
+   },
+   "share_of_total_nats": {
+    "role_header": 0.028870710215209924,
+    "special": 0.03984196044593932,
+    "system_content": 0.0851927456798893,
+    "developer_content": 0.05157186435627015,
+    "user_content": 0.1736118878902297,
+    "channel_name": 0.010478333985729359,
+    "assistant_content": 0.5711062613482467,
+    "unknown": 0.03932623607848528
+   }
+  },
+  "/ckpt/gpt-oss-20b-rtn-w2-g32": {
+   "mean_all": 2.2258787520688785,
+   "mean_by_cat": {
+    "role_header": 5.009540001722565,
+    "special": 2.3022258828969577,
+    "system_content": 1.6647003010841979,
+    "developer_content": 4.322231069509147,
+    "user_content": 4.212406435499273,
+    "channel_name": 7.226985774454169,
+    "assistant_content": 1.762374950216922,
+    "unknown": 2.0942047806274298
+   },
+   "share_of_total_nats": {
+    "role_header": 0.028860763110988875,
+    "special": 0.04481165652906534,
+    "system_content": 0.06311531697994313,
+    "developer_content": 0.06290483617735504,
+    "user_content": 0.212521397650631,
+    "channel_name": 0.01596039909366136,
+    "assistant_content": 0.5100353412470785,
+    "unknown": 0.06179028921127601
+   }
+  },
+  "/ckpt/gpt-oss-20b-blockap-w2-g32-cal-c4nl": {
+   "mean_all": 2.135192536061567,
+   "mean_by_cat": {
+    "role_header": 5.108956588401744,
+    "special": 2.13052957586156,
+    "system_content": 2.8413608153398076,
+    "developer_content": 4.753426770151669,
+    "user_content": 4.498795716989541,
+    "channel_name": 11.591071049619165,
+    "assistant_content": 1.4190758114062365,
+    "unknown": 1.6334453993291156
+   },
+   "share_of_total_nats": {
+    "role_header": 0.030683622774791443,
+    "special": 0.04323098142317001,
+    "system_content": 0.11230253447429135,
+    "developer_content": 0.07211860601751682,
+    "user_content": 0.23661001874921145,
+    "channel_name": 0.02668545278026584,
+    "assistant_content": 0.4281264083433252,
+    "unknown": 0.0502423754374265
+   }
+  }
+ },
+ "token_counts": {
+  "role_header": 420,
+  "special": 1419,
+  "system_content": 2764,
+  "developer_content": 1061,
+  "user_content": 3678,
+  "channel_name": 161,
+  "assistant_content": 21098,
+  "unknown": 2151
+ }
+}

@@ -66,6 +66,7 @@ def _generate(precision, seeds, limit, config, input):
     import threading
 
     responses.reload()  # see files from earlier (possibly interrupted) runs, so resume works
+    ckpts.reload()      # see checkpoints committed by quantization jobs after this container mounted the volume
     stop = threading.Event()
 
     def autosave():  # persist finished chunks every 5 min, so preemption/timeouts lose little
