@@ -94,3 +94,21 @@ Running total, Phase 2 smoke: **<= 6 of 60 H100-min**.
   container (ta-01M9GJ5G92BEB121GJ4CRRQTKR, at layer 2, about 8 H100-min) was stopped before it wrote anything. The
   Task 4 build is the only artifact used by both tasks. If needed, the Task 10 c4nl generation is relaunched with
   `--gen-only gptq_w2_cal_c4nl --stage task10`.
+
+## 2026-12-10 ~20:45Z: launch failure and relaunch
+- **Cause.** Both `modal run --detach` launches were cancelled when the local client disconnected: Task 4 at 17:39Z,
+  Task 10 at about 18:28Z. Modal keeps only the *last triggered* function of a detached local entrypoint alive, and here
+  that was not the orchestrator's children. This was my launch error.
+- **Completed and kept:**
+  - Task 4: bf16 s0-7 and rtn_w2 s0-1.
+  - Task 10: bf16 s0-3, rtn_w2 s0-1 and gptq_w2 s0-1.
+  - Checkpoints: bf16, rtn_w2, gptq_w2, gptq_w2_cal_c4nl (rebuilt weight error 0.5204859, identical to the original;
+    24 layers, 85 min) and gptq_w3 (0.24475).
+- **Cancelled, wasted about 1.5-2 H100-h:** Task 4 gptq_w2 s0-1 (empty files), Task 10 gptq_w3 s0-1 (empty), and the
+  Block-AP c4nl and E2E-QP asst builds (about 22 min each).
+- **Fix.** The app is now deployed (`modal deploy`) and the orchestrators are spawned on it with
+  `ihc/revision2/launch_deployed.py`, which does not depend on any client. The orchestrator skips output files that are
+  already complete. Relaunched 20:48Z: function calls fc-01M9GVDWRB9C03XHAQJKT9TZW6 (task4) and
+  fc-01M9GVDWW9F4QG7FRMBZ8YH1RQ (task10).
+- **Approximate GPU spent so far** (pre-relaunch, from container timings): about 6-7 H100-h. Verify on the Modal billing
+  page.

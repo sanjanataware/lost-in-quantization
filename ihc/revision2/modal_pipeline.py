@@ -1,9 +1,11 @@
 """Revision-2 detached pipeline: rebuild checkpoints, then generate, orchestrated entirely on Modal.
 
   modal run ihc/revision2/modal_pipeline.py --selftest-only         # CPU only: imports + volume wiring
-  modal run --detach ihc/revision2/modal_pipeline.py --stage task4  # safe to close the laptop afterwards
+  modal deploy ihc/revision2/modal_pipeline.py && python ihc/revision2/launch_deployed.py task4 task10
 
-The orchestrator runs in a Modal container, so once launched with --detach nothing depends on this machine.
+The orchestrator is SPAWNED on the deployed app, so nothing depends on this machine afterwards. (`modal run --detach`
+is NOT enough: a detached local entrypoint keeps only the last triggered function alive when the client disconnects,
+which cancelled the first launch.)
 Progress is appended to /task4/_status.log on the volume `ihc-revision2-responses`:
   modal volume get ihc-revision2-responses /task4/_status.log -
 
@@ -37,7 +39,8 @@ gen_image = (
     .add_local_dir(ROOT / "ihc", "/app/ihc", ignore=IGN)
     .add_local_dir(ROOT / "data" / "revision2", "/app/data/revision2", ignore=["*.md", "bench_src"])
 )
-orch_image = modal.Image.debian_slim(python_version="3.11").add_local_dir(ROOT / "ihc", "/app/ihc", ignore=IGN)
+orch_image = (modal.Image.debian_slim(python_version="3.11").add_local_dir(ROOT / "ihc", "/app/ihc", ignore=IGN)
+              .add_local_dir(ROOT / "data" / "revision2", "/app/data/revision2", ignore=["*.md", "bench_src"]))
 
 app = modal.App("ihc-revision2-pipeline")
 ckpts = modal.Volume.from_name("ihc-revision2-checkpoints", create_if_missing=True)
@@ -175,8 +178,19 @@ def orchestrate(stage: str = "task4") -> dict:
             except Exception as e:  # noqa: BLE001
                 log(f"BUILD FAILED {prec}: {type(e).__name__}: {e}"); failed.append(f"build {prec}"); return []
         seeds, inp = cfg["runs"][prec]
-        calls = [(prec, s, generate.spawn(prec, s, inp, cfg["subdir"])) for s in seeds]
-        log(f"generation spawned {prec} seeds {seeds} input {inp}")
+        n_in = sum(1 for _ in open(f"/app/data/revision2/{inp}"))
+        responses.reload()
+        todo = []
+        for s in seeds:
+            fp = f"/out/{cfg['subdir']}/gpt-oss-20b__{prec}__s{s}.jsonl"
+            n_have = sum(1 for _ in open(fp)) if os.path.exists(fp) else 0
+            if n_have >= n_in:
+                log(f"generation complete already {prec} s{s} ({n_have}/{n_in})")
+            else:
+                todo.append(s)
+        calls = [(prec, s, generate.spawn(prec, s, inp, cfg["subdir"])) for s in todo]
+        if todo:
+            log(f"generation spawned {prec} seeds {todo} input {inp}")
         return calls
 
     with ThreadPoolExecutor(len(cfg["runs"])) as ex:
