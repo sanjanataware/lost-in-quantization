@@ -138,11 +138,11 @@ def pct_ci(vals) -> tuple[float, float]:
 
 
 def boot_p(vals) -> float:
-    """Two-sided bootstrap p for H0: theta = 0, p = 2 min(P*(<=0), P*(>=0)), capped at 1."""
+    """Two-sided bootstrap p for H0: theta = 0, p = 2 min(P*(<=0), P*(>=0)), floored at 1/(B+1), capped at 1."""
     v = np.asarray(vals, float); v = v[~np.isnan(v)]
     if not len(v):
         return np.nan
-    return float(min(1.0, 2 * min((v <= 0).mean(), (v >= 0).mean())))
+    return float(min(1.0, max(1.0 / (len(v) + 1), 2 * min((v <= 0).mean(), (v >= 0).mean()))))  # floored at 1/(B+1)
 
 
 def holm(pvals) -> np.ndarray:

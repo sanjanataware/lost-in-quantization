@@ -212,7 +212,7 @@
    "example_id": "1580",
    "instruction_id": "keywords:forbidden_words",
    "status": "eligible",
-   "note": "forbid vs include the same words: exclusive"
+   "note": "forbid vs include the same words: rule-based exclusive (caveat: IFEval existence matches substrings, forbidden_words uses word boundaries)"
   },
   {
    "example_id": "1601",
@@ -254,7 +254,7 @@
    "example_id": "1675",
    "instruction_id": "keywords:forbidden_words",
    "status": "eligible",
-   "note": "forbid vs include the same words: exclusive"
+   "note": "forbid vs include the same words: rule-based exclusive (caveat: IFEval existence matches substrings, forbidden_words uses word boundaries)"
   },
   {
    "example_id": "167",
@@ -446,7 +446,7 @@
    "example_id": "2328",
    "instruction_id": "keywords:forbidden_words",
    "status": "eligible",
-   "note": "forbid vs include the same words: exclusive"
+   "note": "forbid vs include the same words: rule-based exclusive (caveat: IFEval existence matches substrings, forbidden_words uses word boundaries)"
   },
   {
    "example_id": "2341",
@@ -488,7 +488,7 @@
    "example_id": "2432",
    "instruction_id": "keywords:forbidden_words",
    "status": "eligible",
-   "note": "forbid vs include the same words: exclusive"
+   "note": "forbid vs include the same words: rule-based exclusive (caveat: IFEval existence matches substrings, forbidden_words uses word boundaries)"
   },
   {
    "example_id": "2436",
@@ -530,7 +530,7 @@
    "example_id": "2485",
    "instruction_id": "keywords:existence",
    "status": "eligible",
-   "note": "include vs forbid the same keywords: exclusive"
+   "note": "include vs forbid the same keywords: rule-based exclusive (caveat: IFEval existence matches substrings, forbidden_words uses word boundaries)"
   },
   {
    "example_id": "2497",
@@ -554,13 +554,13 @@
    "example_id": "2534",
    "instruction_id": "keywords:forbidden_words",
    "status": "eligible",
-   "note": "forbid vs include the same words: exclusive"
+   "note": "forbid vs include the same words: rule-based exclusive (caveat: IFEval existence matches substrings, forbidden_words uses word boundaries)"
   },
   {
    "example_id": "2567",
    "instruction_id": "keywords:existence",
    "status": "eligible",
-   "note": "include vs forbid the same keywords: exclusive"
+   "note": "include vs forbid the same keywords: rule-based exclusive (caveat: IFEval existence matches substrings, forbidden_words uses word boundaries)"
   },
   {
    "example_id": "2596",
@@ -662,7 +662,7 @@
    "example_id": "2828",
    "instruction_id": "keywords:forbidden_words",
    "status": "eligible",
-   "note": "forbid vs include the same words: exclusive"
+   "note": "forbid vs include the same words: rule-based exclusive (caveat: IFEval existence matches substrings, forbidden_words uses word boundaries)"
   },
   {
    "example_id": "2829",
@@ -818,7 +818,7 @@
    "example_id": "3401",
    "instruction_id": "keywords:forbidden_words",
    "status": "eligible",
-   "note": "forbid vs include the same words: exclusive"
+   "note": "forbid vs include the same words: rule-based exclusive (caveat: IFEval existence matches substrings, forbidden_words uses word boundaries)"
   },
   {
    "example_id": "3409",
@@ -866,7 +866,7 @@
    "example_id": "3595",
    "instruction_id": "keywords:forbidden_words",
    "status": "eligible",
-   "note": "forbid vs include the same words: exclusive"
+   "note": "forbid vs include the same words: rule-based exclusive (caveat: IFEval existence matches substrings, forbidden_words uses word boundaries)"
   },
   {
    "example_id": "3606",
@@ -914,7 +914,7 @@
    "example_id": "3732",
    "instruction_id": "keywords:existence",
    "status": "eligible",
-   "note": "include vs forbid the same keywords: exclusive"
+   "note": "include vs forbid the same keywords: rule-based exclusive (caveat: IFEval existence matches substrings, forbidden_words uses word boundaries)"
   },
   {
    "example_id": "3751",
@@ -1758,8 +1758,8 @@
   "rule_following|conflict_swap_c_us|3754|d0": "dcf260b937b8d436"
  },
  "output_sha256": {
-  "controls_new": "7f67fd61724dc361f5ed20d05e8b82d4f7b15ac8e0edb3874a4ad2f8a5ff82ef",
-  "controls_all": "0cd92fb2f56915ede7d97a519165d24bc08b087d023cf11ae336c889b4797deb"
+  "controls_new": "0fa2adef109464daddeb34f5f8e59a969d2b0d15dffbc5b5e48affcd13264785",
+  "controls_all": "9145d5154407e312232899410f163c550e7d422ca5a650469e4adfbaa83b9afa"
  },
  "test_split_check": "all rows from the IHEval test split of data/split_manifest.json (split == 'test')"
 }

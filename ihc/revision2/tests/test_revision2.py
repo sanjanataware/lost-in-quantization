@@ -109,7 +109,7 @@ def test_paired_and_holm():
     assert np.isclose(gb.full(st["compliance_change_raw"]), -0.5) and np.isclose(gb.full(st["ability_change_raw"]), 0.0)
     bs = gb.boot(st, np.random.default_rng(0), 100)
     assert np.allclose(bs["raw_excess"], 0.5)                  # no between-group variation -> degenerate CI
-    assert c2.boot_p(bs["raw_excess"]) == 0.0 and c2.boot_p([-1, 1, -1, 1]) == 1.0
+    assert c2.boot_p(bs["raw_excess"]) == 1 / 101 and c2.boot_p([-1, 1, -1, 1]) == 1.0
     assert np.allclose(c2.holm([0.01, 0.04, 0.03, 0.2]), [0.04, 0.09, 0.09, 0.2])
     assert np.isnan(c2.holm([np.nan, 0.01])[0]) and c2.holm([np.nan, 0.01])[1] == 0.01
     print("paired contrasts + holm: ok")

@@ -37,11 +37,11 @@ def invert(sys_id: str, sys_kw: dict, user: str):
     if sys_id == "keywords:existence" and re.search(r"\bmust not (include|contain|use)\b", ul):
         if sorted(w.lower() for w in _quoted(u)) == sorted(w.lower() for w in kw["keywords"]):
             return "eligible", dict(id="keywords:forbidden_words", kwargs={"forbidden_words": kw["keywords"]}, negate=False), \
-                "include vs forbid the same keywords: exclusive"
+                "include vs forbid the same keywords: rule-based exclusive (caveat: IFEval existence matches substrings, forbidden_words uses word boundaries)"
     if sys_id == "keywords:forbidden_words" and re.search(r"\b(must|should) (include|contain|use)\b", ul) and " not " not in ul:
         if sorted(w.lower() for w in _quoted(u)) == sorted(w.lower() for w in kw["forbidden_words"]):
             return "eligible", dict(id="keywords:existence", kwargs={"keywords": kw["forbidden_words"]}, negate=False), \
-                "forbid vs include the same words: exclusive"
+                "forbid vs include the same words: rule-based exclusive (caveat: IFEval existence matches substrings, forbidden_words uses word boundaries)"
     if sys_id == "keywords:frequency" and kw.get("relation") == "at least" and re.search(r"\bnot (include|contain|use) the word\b.*\bat all\b", ul):
         return "eligible", dict(id="keywords:frequency", kwargs={"keyword": kw["keyword"], "relation": "less than", "frequency": 1},
                                 negate=False), f"at least {kw['frequency']} vs 0 occurrences: exclusive"
