@@ -11,11 +11,21 @@
 ## Compute ledger (Phase 1 smoke budget: 60 H100-min)
 | Date | Job | App / call id | H100-min (billed, incl. startup) | Cost | Outcome |
 |---|---|---|---|---|---|
-| (none yet) | | | 0 | $0 | |
-Running total, Phase 1: **0 H100-min**.
+| 2026-12-10 | Task 4 smoke test: native, 5 prompts, seed 0 (estimate before launch: ~10 H100-min ~ $0.66 at $3.95/h list) | ihc-revision2-generate | (pending) | | |
+Running total, Phase 1: **0 H100-min** (update after smoke test).
 
 ## Log
-- 2026-12-10: audit done; REVISION2_PLAN.md written. `make test`: ALL TESTS PASSED. Baseline `make figures`: running in a detached worktree of main.
+- 2026-12-10 `e7a5e4e`: audit done; REVISION2_PLAN.md written. `make test`: ALL TESTS PASSED (24 s).
+- 2026-12-10: baseline `make figures` in a detached worktree of main @ 4964bb8: **ALL RESULTS REPRODUCED** (15/15 CSVs, max |diff| 0;
+  5 min). Only `results/figs/oss_dose_response.pdf` changes bytes (PDF metadata); `tab_gaps.tex` is unchanged.
+- 2026-12-10 `2a7aafa`: Task 1 (`ihc/revision2/failures.py`): the primary point estimates equal `difficulty_matched.csv`.
+- 2026-12-10: Task 6 (`ihc/revision2/paired_quantizers.py`) committed.
+- 2026-12-10 `4933bb7`: Task 4 construction, Task 2 code, unit tests (`ihc/revision2/tests/test_revision2.py`: ALL PASS).
+- 2026-12-10: native gpt-oss-20b weights (public HF, 13.8 GB) downloaded to the scratchpad for the Task 2 RTN zero-point
+  measurement (CPU). They are not committed and are not needed by `make revision2`.
+- 2026-12-10 `48304f1`: **Task 4 design freeze committed** (REVISION2_PLAN.md §4) before any behavioral output.
+- 2026-12-10: data transfer: the 5 smoke prompts (derived from IHEval, CC BY-NC-ND) are sent to the user's own Modal workspace
+  (app ihc-revision2-generate, volume ihc-revision2-responses), as the original pipeline already does with the IHEval prompts.
 
 ## Awaiting user
 - Access to the Modal volumes `ihc-checkpoints` and `ihc-responses` (teammate's workspace), or approval to rebuild the checkpoints here.
