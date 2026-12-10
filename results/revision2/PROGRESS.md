@@ -87,3 +87,5 @@ Running total, Phase 2 smoke: **<= 6 of 60 H100-min**.
   rtn_w2 0.4217882 = 0.4217882 (identical); gptq_w2 0.594855 vs 0.594982 (within 0.02%, GPU nondeterminism).
 - Task 10: item selection frozen (`3672092`), scorer and tests added, smoke passed. The `task10` stage is defined in
   modal_pipeline.py but **not launched** (needs approval).
+
+- 2026-12-10: **user approved the Task 10 full run** (rebuild gptq_w3, blockap_w2_cal_c4nl, eqat_w2_cal_syschat_asst; estimate about 14-18 H100-h, about $54-71). Launched detached as `modal run --detach ihc/revision2/modal_pipeline.py --stage task10`.
