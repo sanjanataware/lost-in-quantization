@@ -154,19 +154,25 @@ def orchestrate(stage: str = "task4") -> dict:
     os.makedirs(f"/out/{cfg['subdir']}", exist_ok=True)
     status_path = f"/out/{cfg['subdir']}/_status.log"
 
+    import threading
+    lock = threading.Lock()  # one thread at a time touches the volume (reload/commit fail while files are open)
+    responses.reload()
+
     def log(msg):
         line = f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} {msg}"
         print(line, flush=True)
-        with open(status_path, "a") as f:
-            f.write(line + "\n")
-        responses.commit()
+        with lock:
+            with open(status_path, "a") as f:
+                f.write(line + "\n")
+            responses.commit()
 
     log(f"start stage={stage} runs={cfg['runs']}")
     failed, gens = [], []
 
     def ensure_and_generate(prec):
         ckdir, (kind, kw) = CK[prec]
-        ckpts.reload()
+        with lock:
+            ckpts.reload()
         if os.path.exists(f"/ckpt/{ckdir}/ihc_quant_meta.json"):
             log(f"checkpoint present {prec}")
         else:
@@ -178,12 +184,17 @@ def orchestrate(stage: str = "task4") -> dict:
             except Exception as e:  # noqa: BLE001
                 log(f"BUILD FAILED {prec}: {type(e).__name__}: {e}"); failed.append(f"build {prec}"); return []
         seeds, inp = cfg["runs"][prec]
-        n_in = sum(1 for _ in open(f"/app/data/revision2/{inp}"))
-        responses.reload()
+        with open(f"/app/data/revision2/{inp}") as fh:
+            n_in = sum(1 for _ in fh)
         todo = []
         for s in seeds:
             fp = f"/out/{cfg['subdir']}/gpt-oss-20b__{prec}__s{s}.jsonl"
-            n_have = sum(1 for _ in open(fp)) if os.path.exists(fp) else 0
+            with lock:
+                if os.path.exists(fp):
+                    with open(fp) as fh:
+                        n_have = sum(1 for _ in fh)
+                else:
+                    n_have = 0
             if n_have >= n_in:
                 log(f"generation complete already {prec} s{s} ({n_have}/{n_in})")
             else:
@@ -193,8 +204,14 @@ def orchestrate(stage: str = "task4") -> dict:
             log(f"generation spawned {prec} seeds {todo} input {inp}")
         return calls
 
+    def safe(prec):
+        try:
+            return ensure_and_generate(prec)
+        except Exception as e:  # noqa: BLE001
+            log(f"ORCHESTRATION ERROR {prec}: {type(e).__name__}: {e}"); failed.append(f"orchestrate {prec}"); return []
+
     with ThreadPoolExecutor(len(cfg["runs"])) as ex:
-        for calls in ex.map(ensure_and_generate, list(cfg["runs"])):
+        for calls in ex.map(safe, list(cfg["runs"])):
             gens += calls
     for prec, s, call in gens:
         try:

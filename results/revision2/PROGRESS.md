@@ -112,3 +112,12 @@ Running total, Phase 2 smoke: **<= 6 of 60 H100-min**.
   fc-01M9GVDWW9F4QG7FRMBZ8YH1RQ (task10).
 - **Approximate GPU spent so far** (pre-relaunch, from container timings): about 6-7 H100-h. Verify on the Modal billing
   page.
+- 20:49Z: the task4 orchestrator crashed (`responses.reload()` in one thread while another thread had an output file
+  open). Its spawned c4nl generations survived and kept running. Fixed by doing one reload before the threads, a lock
+  around volume access, and logging per-thread errors without aborting. The task10 call was cancelled, and its
+  orchestrator and both builds were confirmed terminated before the relaunch.
+- 20:54Z, on the redeployed app:
+  - task10 orchestrator relaunched (fc-01M9GVS5D65SRA0WZX5FDZDXQK): builds blockap c4nl and eqat asst; generates c4nl
+    and gptq_w3.
+  - task4 gptq_w2 s0-1 spawned directly (fc-01M9GVS50C8HSZ54F6DDE3Y3DK, fc-01M9GVS555V04JDSRX5MCJK77H).
+  - task4 c4nl s0-1 are still running from 20:48Z.
