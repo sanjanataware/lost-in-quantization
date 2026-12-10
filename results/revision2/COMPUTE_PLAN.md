@@ -48,10 +48,10 @@ python ihc/revision2/controls_analysis.py
 | rtn_w2, 2 seeds | 1,640 | 6.3M | 2.4–3.2 |
 | gptq_w2, 2 seeds | 1,640 | 3.9M | 1.5–2.0 |
 | gptq_w2_cal_c4nl, 2 seeds | 1,640 | 2.6M | 1.0–1.3 |
-| Container start overhead, 14 containers | | | about 1.2–2.3 (from the smoke test) |
-| **Total** | **13,280** | **22.8M** | **about 10–14 H100-h, ≈ $40–55** |
+| Container start overhead, 14 containers (2–3 min each measured for 13.8 GB native; dense 42 GB BF16 checkpoints assumed 3–6 min) | | | about 0.7–1.4 |
+| **Total** | **13,280** | **22.8M** | **about 9.5–13 H100-h, ≈ $38–52** |
 
-**Cheaper scope.** Dropping the swaps (secondary) cuts the volume by about 27%, to roughly 7.5–10 H100-h ($30–40).
+**Cheaper scope.** Dropping the swaps (secondary) cuts the volume by about 27%, to roughly 7–10 H100-h ($28–40).
 
 **Storage.** The responses take about 0.3 GB.
 
@@ -99,11 +99,12 @@ python ihc/revision2/controls_analysis.py
 | Test | Outcome | H100-min | Measured |
 |---|---|---|---|
 | Task 4 generation, attempt 1 (native, 5 prompts) | FAILED at container import (path bug), stopped | ≤ 11 (upper bound) | n/a |
-| Task 4 generation, attempt 2 | see PROGRESS.md | | |
+| Task 4 generation, attempt 2 (native, 5 prompts) | PASSED: 5/5 clean, hashes match, scoring verified | ≤ 4 | 192 s in function |
+| **Phase 1 total** | | **≤ 15 of 60** | |
 
 ## Prioritized recommendation (value relative to cost)
 1. **Restore artifact access** (teammate's workspace or responses release). This costs $0 and unblocks Tasks 1, 3, 4 and 5.
-2. **Task 4 full generation**, about $40–55; drop the swaps for about $30–40. It addresses the central confound directly.
+2. **Task 4 full generation**, about $38–52; drop the swaps for about $28–40. It addresses the central confound directly.
 3. **Task 3 Tier 1 KL**, about $2–3. It is cheap and tests whether a better metric tracks compliance.
 4. **Task 8 stages 1–2**, about $10. It is the generalization pilot and decides whether stage 3 is worthwhile.
 5. **Task 5 open-weight judge on Modal**, about $6–12 plus annotation effort, once the rubric document is supplied.
