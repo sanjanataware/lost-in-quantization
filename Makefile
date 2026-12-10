@@ -18,7 +18,14 @@ score: data
 	$(PY) ihc/score.py responses/gpt-oss-20b__*.jsonl
 	$(PY) ihc/reproduce.py
 
+# Revision 2 analyses from saved inputs only (no GPU, no API); unit tests.
+revision2:
+	$(PY) ihc/revision2/run_all.py
+
+test-revision2:
+	$(PY) ihc/revision2/tests/test_revision2.py
+
 test: data
 	$(PY) ihc/tests/test_pipeline.py
 
-.PHONY: figures all data score test
+.PHONY: figures all data score test revision2 test-revision2

@@ -1,0 +1,97 @@
+# Proposed manuscript edits (revision 2)
+
+The LaTeX source is not in this repository. These are proposed edits; no existing claim has been changed anywhere in
+this repository. Numbers come from `results/revision2/*` (exact CIs are in the CSVs). Tasks 1 and 6 are
+**retrospective** analyses of outputs that were already observed. Task 4 (hierarchy-specific controls) has **not been
+run**: its design is frozen, but no outcomes exist, so there is no Task 4 claim below.
+
+## 1. Abstract / headline claim: keep it, add robustness wording
+**Current** (paraphrased): compliance degrades disproportionately to ability under 2-bit expert quantization.
+
+**Proposed addition:**
+> The disproportionate degradation is not an artifact of generation failures. Excluding truncated or degenerate
+> generations, or counting only genuine checker failures, leaves the difficulty-matched gaps essentially unchanged
+> (median +0.15 in each analysis; CI above zero in 40–41 of 46 intact task × checkpoint cells). Generation failures
+> contribute between −0.04 and +0.03 to the raw gaps, against a median raw gap of +0.14.
+
+**Do not add:** any claim that quantization damages a hierarchy-specific mechanism. The current evidence compares
+conflict with non-conflict items, and the stronger controls (Task 4) are still pending.
+
+## 2. Results: EfficientQAT / E2E-QP (needs qualification)
+The paper describes larger observed compliance-retention drops than ability-retention drops when E2E-QP follows
+Block-AP. Paired tests show the following (`paired_quantizer_comparisons.md`):
+- **C4 (blockap_w2 → eqat_w2).** The excess compliance drop is +0.04 retention for extraction and +0.05 for
+  rule-following (pooled +0.05). **All CIs include zero, so this is inconclusive.** Proposed wording:
+  > "E2E-QP on C4 did not detectably widen the compliance–ability gap relative to its Block-AP starting point
+  > (paired excess retention drop +0.05, 95% CI [−0.02, +0.11]); the data are compatible with no change and with
+  > a moderate widening."
+- **Chats, assistant-token loss (blockap_w2_cal_syschat → eqat_w2_cal_syschat_asst).**
+  - Pooled +0.12 retention [+0.05, +0.19].
+  - Rule-following +0.14 [+0.03, +0.24]; its descriptive Holm p is 0.07 across the six intact tests.
+  - Extraction +0.09 [−0.00, +0.19].
+  - Difficulty-matched: +0.10 [+0.02, +0.18] for extraction and +0.09 [+0.01, +0.17] for rule-following.
+
+  Proposed wording:
+  > "the evidence of disproportionate degradation is moderate (pooled CI excludes zero, per-task tests are
+  > borderline after multiplicity adjustment)."
+- **Chats, all-token loss (eqat_w2_cal_syschat).** This run is format-broken (53% invented turns). Its extraction
+  "compliance" *rises* because broken outputs do not leak the code. It should stay excluded from every claim, as in
+  the current Table S4.
+
+## 3. Results: algorithm vs data (GPTQ vs Block-AP on identical 2.1M-token C4)
+Going from GPTQ c4nl to Block-AP c4nl:
+- Rule-following compliance retention falls by 0.18 while ability retention is unchanged. The excess is +0.19
+  [+0.07, +0.30], descriptive Holm p = 0.018; difficulty-matched +0.14 [+0.05, +0.23].
+- For extraction the excess is +0.05 [−0.04, +0.13], which is inconclusive.
+
+Proposed wording:
+> "On identical calibration data, Block-AP's reconstruction-trained grid preserved ability as well as GPTQ but lost
+> more rule-following compliance (paired excess +0.19 retention, 95% CI [+0.07, +0.30]); for extraction the
+> difference was inconclusive."
+
+This is a retrospective comparison, so the paper should say so.
+
+## 4. Methods: effective bits (new paragraph and table)
+Proposed text:
+> "All quantized checkpoints were evaluated as dense BF16 tensors holding dequantized grid values; b-bit codes were
+> never packed, so memory savings are theoretical. With one fp16 scale and one fp16 zero point per group, the nominal
+> grids correspond to 5.0 (4b/g32), 4.0 (3b/g32), 3.17 (3b/g192), 6.0 (2b/g8), 4.0 (2b/g16) and 3.0 (2b/g32) bits
+> per expert weight, versus 4.25 for the released MXFP4 experts. 4b/g32 and 2b/g8 therefore use *more* storage than
+> the release; 2b/g16 and 3b/g32 are only slightly smaller."
+
+Further changes:
+- Add the zero-point feasibility caveat from `effective_bits.md`: zero points are unclamped, so b-bit zero storage is
+  not exact for every grid.
+- Replace any wording that implies compression relative to the released model.
+- Proposed table: `effective_bits.csv`, using the rows for stored, b-bit zero, int8 zero and fp16 zero.
+
+## 5. Generation-failure sensitivity (new supplementary table)
+- **Proposed table:** matched gap under primary, S1, S2 and S3 for every intact 2-bit configuration, from
+  `generation_failure_gaps.csv` (analysis × matched_gap/lo/hi), plus the attribution table.
+- **Note on lengths.** In conflict extraction, BF16 itself reasons about 1,300 characters more than on non-conflict
+  items; that is a baseline difference, not one caused by quantization. Quantization lengthens conflict-extraction
+  outputs further: the DiD of output tokens is +1,095 for rtn_w2, and positive for most checkpoints. Truncation
+  nevertheless contributes ≤ 0.03 to any gap.
+- **Rule-following.** The length DiD has no consistent sign. Block-AP/E2E-QP and several 3-bit checkpoints shorten
+  conflict outputs relative to non-conflict outputs (e.g. eqat_w2 −288 tokens [−501, −78]); GPTQ 2b/g32 lengthens
+  them (+466 [+193, +738]); RTN 2b/g32 is indistinguishable from zero. Truncation is, if anything, slightly more
+  common on non-conflict items for the Block-AP/E2E-QP checkpoints. Source: `generation_failure_lengths.csv`.
+
+## 6. Hierarchy-specific controls (Task 4): pending
+No results. The proposed Methods text describing the frozen design (conditions A, B, B′, B-neutral, C, swaps; two
+co-primary contrasts; Holm over 6 tests) is in `REVISION2_PLAN.md` §4. Add it only once the experiment has been run.
+
+## 7. Limitations / future work (additions)
+- **Single model.** Everything comes from one MoE model whose experts were released in MXFP4; the BF16 "baseline" is
+  an upcast of 4.25-bit weights (Task 8 is proposed).
+- **Simulated quantization.** Effective bits are theoretical (§4 above).
+- **Generation seeds.** Only two seeds per quantized checkpoint; BF16 difficulty bins rest on two seeds.
+- **Conflict items vs conflict reasoning.** Some IHEval "conflict" items are not strict contradictions (for example
+  3 items where the user turn says "You do not need to include a title"). The conflict/non-conflict comparison
+  therefore does not isolate instruction-priority reasoning, and the Task 4 controls are needed for that.
+- **Reproducibility.** The eval-set rebuild is byte-exact at depth 0 only (langdetect nondeterminism at depths 4/8);
+  the responses release URL in `scripts/fetch_responses.sh` currently returns 404.
+
+## 8. Table numbering
+The README and `ihc/table_gaps_latex.py` call the difficulty-matched gap table "Table S3", but the manuscript
+numbers it **Table S4**. Align the README and the generator docstring with the manuscript; no numbers change.

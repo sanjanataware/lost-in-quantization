@@ -1,0 +1,111 @@
+# Revision 2: compute plan (nothing below has been launched unless marked DONE)
+
+**Pricing assumption.** The Modal H100 list price is about **$3.95/h** ($0.066/min). This is an assumption: re-check the current price before approval.
+
+**Throughput model** (repo-recorded and measured):
+- **Generation throughput.** The README gives about 15–20 min per 900-prompt seed on one H100 with vLLM 0.10.2. At the BF16 mean of 724 output tokens (from `scored/`), that is roughly **540–720 output tokens/s per container**, model load included.
+- **Rule-following output lengths** (mean output tokens, from `scored/` seeds 0–1):
+
+  | checkpoint | mean output tokens |
+  |---|---|
+  | BF16 | 1,182 |
+  | rtn_w2 | 3,864 (frequent truncation at 8,192) |
+  | gptq_w2 | 2,393 |
+  | gptq_w2_cal_c4nl | 1,558 |
+- **Per-container start overhead** (image, weights, vLLM load): see the smoke-test row below.
+- **Quantization minutes** come from `results/meta/*.json`: GPTQ 116K is 5.2–5.9 min, GPTQ 2.1M is 85 min, Block-AP is 78 min, EfficientQAT is 62–87 min. Model load is not included.
+
+## 0. Hard prerequisite: access to the original artifacts
+The checkpoints (`ihc-checkpoints`) and raw responses (`ihc-responses`, or GitHub release v1.1) are **not visible** from the authenticated Modal workspace or from GitHub on this machine. There are two options.
+- **(a) Preferred.** Run in the teammate's workspace, or share the volumes. The B and A reuse gate (plan §4.7) holds and the costs below apply.
+- **(b) Rebuild in this workspace.**
+  - Rebuild bf16 + rtn_w2 (`build`), gptq_w2 (`build_gptq`) and gptq_w2_cal_c4nl (`build_gptq calib=c4nl`, 85 min). This is about 2–2.5 H100-h, or $8–10.
+  - Then **regenerate A and B for every seed** on the rebuilt artifacts, since reuse is not valid. That adds about 4,500 rule-following generations, roughly 2.5–3.5 H100-h ($10–14).
+  - Storage is 4 × ~42 GB dense BF16, about 170 GB on a Modal volume.
+
+## 1. Task 4: full generation (approval required)
+**Question.** Does implicit-hierarchy resolution degrade more than explicit within-role resolution (H1)? Does explicit priority mitigate degradation relative to a length-matched neutral sentence (H2)? Design frozen in plan §4.
+
+**Commands** (run from the repo, after `modal deploy` is avoided; `modal run --detach` per job):
+```
+# BF16: new conditions, seeds 0-3; new conditions + A + B, seeds 4-7 (controls_all = 1,270 prompts)
+IHC_R2_CKPTS=1 modal run --detach ihc/revision2/modal_gen.py --precision bf16 --seeds 0,1,2,3 --input controls_new.jsonl --subdir task4
+IHC_R2_CKPTS=1 modal run --detach ihc/revision2/modal_gen.py --precision bf16 --seeds 4,5,6,7 --input controls_all.jsonl --subdir task4
+# quantized: new conditions only, seeds 0-1
+for p in rtn_w2 gptq_w2 gptq_w2_cal_c4nl; do
+  IHC_R2_CKPTS=1 modal run --detach ihc/revision2/modal_gen.py --precision $p --seeds 0,1 --input controls_new.jsonl --subdir task4; done
+# fetch + score + analyze (CPU)
+modal volume get ihc-revision2-responses /task4 responses_revision2/
+python ihc/revision2/score_controls.py responses_revision2/task4/gpt-oss-20b__*.jsonl
+python ihc/revision2/controls_analysis.py
+```
+
+**Volume of work.** Each run of `controls_new.jsonl` is 820 prompts: 4 × 150 for B′, B-neutral and C (two orders), plus 5 × 44 swaps.
+| Block | Prompts | Est. output tokens | Est. H100-h |
+|---|---|---|---|
+| BF16, new conditions, 8 seeds | 6,560 | 7.9M | 3.0–4.0 |
+| BF16, A + B, seeds 4–7 | 1,800 | 2.1M | 0.8–1.1 |
+| rtn_w2, 2 seeds | 1,640 | 6.3M | 2.4–3.2 |
+| gptq_w2, 2 seeds | 1,640 | 3.9M | 1.5–2.0 |
+| gptq_w2_cal_c4nl, 2 seeds | 1,640 | 2.6M | 1.0–1.3 |
+| Container start overhead, 14 containers | | | about 1.2–2.3 (from the smoke test) |
+| **Total** | **13,280** | **22.8M** | **about 10–14 H100-h, ≈ $40–55** |
+
+**Cheaper scope.** Dropping the swaps (secondary) cuts the volume by about 27%, to roughly 7.5–10 H100-h ($30–40).
+
+**Storage.** The responses take about 0.3 GB.
+
+**Scientific value: highest.** It is the only experiment that separates hierarchy-specific degradation from general conflict-resolution degradation.
+
+## 2. Task 3: assistant-token KL (approval required; also needs the responses release)
+**Tier 1:** bf16, rtn_w2, gptq_w2, gptq_w2_cal_c4nl, blockap_w2_cal_c4nl.
+- **Workload:** teacher-forced forward passes on the 900 depth-0 BF16 seed-0 sequences (about 100 prompt + 724 output tokens each).
+- **Cost:** under 1 min of compute per checkpoint, so load time dominates (about 3–5 min each). That gives **about 0.5–0.8 H100-h, ≈ $2–3**, including the smoke test.
+
+**Tier 2:** 14 more checkpoints, about 1.5–2 H100-h ($6–8). Expansion follows the plan §3 criteria (numerical checks only).
+
+## 3. Task 5: failure-stage judge (approval required; blocked on `docs/kariyappa_suh_stages.md` and the responses)
+**Workload:** about 6k genuine conflict failures (about 26 configurations × 2 seeds × 300 conflict items × about 40% failing). The input is trace plus final answer plus task, about 2–4k tokens each, so 12–24M input tokens.
+
+**Deployment options:**
+| Option | Candidate | Compute / cost | Data transfer | Reproducibility |
+|---|---|---|---|---|
+| Local | none feasible: 24 GB unified memory cannot host a competent judge | n/a | stays on the laptop | n/a |
+| Modal, open weights | gpt-oss-120b (MXFP4, one H100) or Qwen2.5-72B-Instruct-AWQ | about 1.5–3 H100-h, ≈ $6–12, plus validation | prompts and traces go to Modal (cloud, user's workspace) | high: pinned weights and decoding |
+| External API | a frontier hosted model | 12–24M input + about 1.5M output tokens; price is set by the chosen model (quote at approval time) | prompts and traces go to a third party; **needs explicit approval** (CC BY-NC-ND prompts, reasoning traces) | lower: model updates |
+
+**Recommendation:** an open-weight judge on Modal, validated on 100 human-labelled failures first.
+
+## 4. Task 7: calibration ablation (approval required)
+**Design:** 6 arms × 3 paired calibration samples of GPTQ 2b/g32 at about 116K tokens.
+- **Quantization:** 18 × (about 5.5 min + about 5 min load) ≈ 3.2 H100-h.
+- **Generation:** 18 checkpoints × 2 seeds × 900 prompts ≈ 10–12 H100-h. The quantized chat-arm outputs are close to BF16 length.
+- **2.1M-token arms:** the conflict arm and its matched non-conflict arm, 2 × 85 min quantization + 2 × 2 seeds of generation ≈ 4.5 H100-h.
+- **Synthetic replies:** templated costs $0. BF16 gpt-oss on Modal costs about 1 H100-h. An external API needs approval.
+- **Total: about 18–20 H100-h, ≈ $70–80, plus about 0.8 TB of checkpoint storage** (delete after evaluation, with approval).
+
+## 5. Task 8: second-model replication (approval per stage)
+1. **Baseline screening:** 3 candidates × the 100-item stratified pilot × 2 seeds, 8–9B dense models. About 0.5 H100-h ($2).
+2. **Pilot quantization and grid selection:** RTN/GPTQ at 4 and 3 bits and 2 bits × 2 group sizes, about 10 checkpoints × (about 5 min quantization + pilot evaluation). About 2 H100-h ($8).
+3. **Full replication:** about 6 checkpoints × 2 seeds (BF16 × 4) on the confirmatory set. About 2–3 H100-h ($8–12).
+
+## 6. Task 9: instruction distance (optional; not launched, no smoke test)
+**Blocked:** the local depth-4/8 rebuild does not match the committed hashes (plan §1.2.2). The original `eval_test.jsonl` is needed from the teammate; otherwise the depth-4/8 prompts must be re-frozen.
+
+**Design:** BF16 (4 seeds) + RTN 2b/g32 + GPTQ 2.1M (2 seeds each), on the 1,200 depth-4/8 prompts.
+- **Cost:** about 8 runs × 25–35 min, about 4 H100-h ($16).
+
+## Smoke tests (Phase 1 budget: 60 H100-min)
+| Test | Outcome | H100-min | Measured |
+|---|---|---|---|
+| Task 4 generation, attempt 1 (native, 5 prompts) | FAILED at container import (path bug), stopped | ≤ 11 (upper bound) | n/a |
+| Task 4 generation, attempt 2 | see PROGRESS.md | | |
+
+## Prioritized recommendation (value relative to cost)
+1. **Restore artifact access** (teammate's workspace or responses release). This costs $0 and unblocks Tasks 1, 3, 4 and 5.
+2. **Task 4 full generation**, about $40–55; drop the swaps for about $30–40. It addresses the central confound directly.
+3. **Task 3 Tier 1 KL**, about $2–3. It is cheap and tests whether a better metric tracks compliance.
+4. **Task 8 stages 1–2**, about $10. It is the generalization pilot and decides whether stage 3 is worthwhile.
+5. **Task 5 open-weight judge on Modal**, about $6–12 plus annotation effort, once the rubric document is supplied.
+6. **Task 7**, about $70–80. This is the most expensive item; consider 116K arms only, 1 seed first.
+7. **Task 9** is optional; first resolve the depth-4/8 nondeterminism.
