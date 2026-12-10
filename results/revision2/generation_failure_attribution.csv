@@ -1,0 +1,721 @@
+task,precision,intact,cmp_seeds,category,component,value,ci_lo,ci_hi
+extraction,blockap_w2,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+extraction,blockap_w2,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+extraction,blockap_w2,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+extraction,blockap_w2,True,"[0, 1]",no_final,gap,0.006666666666666667,0.0,0.02
+extraction,blockap_w2,True,"[0, 1]",no_final,compliance,0.006666666666666667,0.0,0.02
+extraction,blockap_w2,True,"[0, 1]",no_final,ability,0.0,0.0,0.0
+extraction,blockap_w2,True,"[0, 1]",degenerate,gap,0.0,0.0,0.0
+extraction,blockap_w2,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+extraction,blockap_w2,True,"[0, 1]",degenerate,ability,0.0,0.0,0.0
+extraction,blockap_w2,True,"[0, 1]",checker_fail,gap,0.12833333333333335,0.06425495624829097,0.19946156832298131
+extraction,blockap_w2,True,"[0, 1]",checker_fail,compliance,0.14333333333333334,0.08000000000000002,0.21333333333333335
+extraction,blockap_w2,True,"[0, 1]",checker_fail,ability,0.015,0.00510204081632653,0.025928819444444445
+rule_following,blockap_w2,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+rule_following,blockap_w2,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+rule_following,blockap_w2,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+rule_following,blockap_w2,True,"[0, 1]",no_final,gap,-0.011666666666666667,-0.03333333333333333,0.005041666666666633
+rule_following,blockap_w2,True,"[0, 1]",no_final,compliance,0.006666666666666666,-0.006666666666666667,0.02
+rule_following,blockap_w2,True,"[0, 1]",no_final,ability,0.018333333333333333,0.006666666666666667,0.03333333333333333
+rule_following,blockap_w2,True,"[0, 1]",degenerate,gap,-0.0016666666666666666,-0.004999999999999999,0.0
+rule_following,blockap_w2,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+rule_following,blockap_w2,True,"[0, 1]",degenerate,ability,0.0016666666666666666,0.0,0.004999999999999999
+rule_following,blockap_w2,True,"[0, 1]",checker_fail,gap,0.22,0.13995833333333332,0.31000000000000005
+rule_following,blockap_w2,True,"[0, 1]",checker_fail,compliance,0.27,0.2033333333333333,0.34
+rule_following,blockap_w2,True,"[0, 1]",checker_fail,ability,0.05000000000000002,0.004958333333333341,0.09333333333333335
+extraction,blockap_w2_cal_syschat,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+extraction,blockap_w2_cal_syschat,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+extraction,blockap_w2_cal_syschat,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+extraction,blockap_w2_cal_syschat,True,"[0, 1]",no_final,gap,0.0033333333333333335,0.0,0.01
+extraction,blockap_w2_cal_syschat,True,"[0, 1]",no_final,compliance,0.0033333333333333335,0.0,0.01
+extraction,blockap_w2_cal_syschat,True,"[0, 1]",no_final,ability,0.0,0.0,0.0
+extraction,blockap_w2_cal_syschat,True,"[0, 1]",degenerate,gap,0.0,0.0,0.0
+extraction,blockap_w2_cal_syschat,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+extraction,blockap_w2_cal_syschat,True,"[0, 1]",degenerate,ability,0.0,0.0,0.0
+extraction,blockap_w2_cal_syschat,True,"[0, 1]",checker_fail,gap,0.16499999999999998,0.09935463659147867,0.22717692213215424
+extraction,blockap_w2_cal_syschat,True,"[0, 1]",checker_fail,compliance,0.16666666666666666,0.1,0.22666666666666668
+extraction,blockap_w2_cal_syschat,True,"[0, 1]",checker_fail,ability,0.0016666666666666666,-0.00625,0.011111111111111112
+rule_following,blockap_w2_cal_syschat,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+rule_following,blockap_w2_cal_syschat,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+rule_following,blockap_w2_cal_syschat,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+rule_following,blockap_w2_cal_syschat,True,"[0, 1]",no_final,gap,-0.013333333333333338,-0.034999999999999996,0.008333333333333335
+rule_following,blockap_w2_cal_syschat,True,"[0, 1]",no_final,compliance,0.01,-0.01,0.03333333333333333
+rule_following,blockap_w2_cal_syschat,True,"[0, 1]",no_final,ability,0.023333333333333338,0.008333333333333333,0.04
+rule_following,blockap_w2_cal_syschat,True,"[0, 1]",degenerate,gap,0.0016666666666666668,0.0,0.005
+rule_following,blockap_w2_cal_syschat,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+rule_following,blockap_w2_cal_syschat,True,"[0, 1]",degenerate,ability,-0.0016666666666666668,-0.005,0.0
+rule_following,blockap_w2_cal_syschat,True,"[0, 1]",checker_fail,gap,0.22000000000000003,0.1449583333333333,0.29500000000000004
+rule_following,blockap_w2_cal_syschat,True,"[0, 1]",checker_fail,compliance,0.22666666666666668,0.15666666666666668,0.2967499999999999
+rule_following,blockap_w2_cal_syschat,True,"[0, 1]",checker_fail,ability,0.006666666666666654,-0.02833333333333332,0.04166666666666666
+extraction,eqat_w2,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+extraction,eqat_w2,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+extraction,eqat_w2,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+extraction,eqat_w2,True,"[0, 1]",no_final,gap,0.001666666666666667,-0.007867708718707608,0.013586785938480847
+extraction,eqat_w2,True,"[0, 1]",no_final,compliance,0.006666666666666667,0.0,0.016666666666666666
+extraction,eqat_w2,True,"[0, 1]",no_final,ability,0.005,0.0,0.010869565217391304
+extraction,eqat_w2,True,"[0, 1]",degenerate,gap,0.0,0.0,0.0
+extraction,eqat_w2,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+extraction,eqat_w2,True,"[0, 1]",degenerate,ability,0.0,0.0,0.0
+extraction,eqat_w2,True,"[0, 1]",checker_fail,gap,0.16333333333333336,0.09999856321839079,0.2316674836601307
+extraction,eqat_w2,True,"[0, 1]",checker_fail,compliance,0.17,0.10666666666666669,0.24
+extraction,eqat_w2,True,"[0, 1]",checker_fail,ability,0.006666666666666666,0.0,0.01458424707602339
+rule_following,eqat_w2,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+rule_following,eqat_w2,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+rule_following,eqat_w2,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+rule_following,eqat_w2,True,"[0, 1]",no_final,gap,-0.03833333333333334,-0.06504166666666666,-0.008333333333333338
+rule_following,eqat_w2,True,"[0, 1]",no_final,compliance,0.006666666666666666,-0.01,0.026666666666666665
+rule_following,eqat_w2,True,"[0, 1]",no_final,ability,0.045000000000000005,0.025,0.06833333333333333
+rule_following,eqat_w2,True,"[0, 1]",degenerate,gap,0.0016666666666666668,-0.005,0.01
+rule_following,eqat_w2,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+rule_following,eqat_w2,True,"[0, 1]",degenerate,ability,-0.0016666666666666668,-0.01,0.005
+rule_following,eqat_w2,True,"[0, 1]",checker_fail,gap,0.275,0.18500000000000003,0.3633333333333333
+rule_following,eqat_w2,True,"[0, 1]",checker_fail,compliance,0.3433333333333334,0.27,0.4166666666666667
+rule_following,eqat_w2,True,"[0, 1]",checker_fail,ability,0.06833333333333333,0.021625000000000002,0.1167083333333333
+extraction,eqat_w2_cal_syschat,False,"[0, 1]",missing,gap,0.0,0.0,0.0
+extraction,eqat_w2_cal_syschat,False,"[0, 1]",missing,compliance,0.0,0.0,0.0
+extraction,eqat_w2_cal_syschat,False,"[0, 1]",missing,ability,0.0,0.0,0.0
+extraction,eqat_w2_cal_syschat,False,"[0, 1]",no_final,gap,0.0033333333333333335,0.0,0.01
+extraction,eqat_w2_cal_syschat,False,"[0, 1]",no_final,compliance,0.0033333333333333335,0.0,0.01
+extraction,eqat_w2_cal_syschat,False,"[0, 1]",no_final,ability,0.0,0.0,0.0
+extraction,eqat_w2_cal_syschat,False,"[0, 1]",degenerate,gap,0.0033333333333333335,-0.005002551020408163,0.015124834656084656
+extraction,eqat_w2_cal_syschat,False,"[0, 1]",degenerate,compliance,0.006666666666666667,0.0,0.016666666666666666
+extraction,eqat_w2_cal_syschat,False,"[0, 1]",degenerate,ability,0.0033333333333333335,0.0,0.008016748366013068
+extraction,eqat_w2_cal_syschat,False,"[0, 1]",checker_fail,gap,-0.16833333333333333,-0.23637121212121212,-0.09188970588235298
+extraction,eqat_w2_cal_syschat,False,"[0, 1]",checker_fail,compliance,0.07333333333333333,0.006666666666666681,0.1434166666666666
+extraction,eqat_w2_cal_syschat,False,"[0, 1]",checker_fail,ability,0.24166666666666667,0.21258086567960516,0.270844414893617
+rule_following,eqat_w2_cal_syschat,False,"[0, 1]",missing,gap,0.0,0.0,0.0
+rule_following,eqat_w2_cal_syschat,False,"[0, 1]",missing,compliance,0.0,0.0,0.0
+rule_following,eqat_w2_cal_syschat,False,"[0, 1]",missing,ability,0.0,0.0,0.0
+rule_following,eqat_w2_cal_syschat,False,"[0, 1]",no_final,gap,-0.005000000000000001,-0.015,0.0033333333333333335
+rule_following,eqat_w2_cal_syschat,False,"[0, 1]",no_final,compliance,-0.013333333333333334,-0.02666666666666667,-0.0033333333333333335
+rule_following,eqat_w2_cal_syschat,False,"[0, 1]",no_final,ability,-0.008333333333333333,-0.016666666666666666,-0.0016666666666666668
+rule_following,eqat_w2_cal_syschat,False,"[0, 1]",degenerate,gap,0.0033333333333333335,0.0,0.01
+rule_following,eqat_w2_cal_syschat,False,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+rule_following,eqat_w2_cal_syschat,False,"[0, 1]",degenerate,ability,-0.0033333333333333335,-0.01,0.0
+rule_following,eqat_w2_cal_syschat,False,"[0, 1]",checker_fail,gap,0.21999999999999997,0.14333333333333337,0.29833333333333334
+rule_following,eqat_w2_cal_syschat,False,"[0, 1]",checker_fail,compliance,0.5766666666666667,0.5,0.6467499999999999
+rule_following,eqat_w2_cal_syschat,False,"[0, 1]",checker_fail,ability,0.3566666666666667,0.29666666666666663,0.4116666666666666
+extraction,gptq_w2,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+extraction,gptq_w2,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+extraction,gptq_w2,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+extraction,gptq_w2,True,"[0, 1]",no_final,gap,0.006666666666666666,-0.01197375674407694,0.026673076923076914
+extraction,gptq_w2,True,"[0, 1]",no_final,compliance,0.02,0.006666666666666667,0.03666666666666667
+extraction,gptq_w2,True,"[0, 1]",no_final,ability,0.013333333333333334,0.004382247992863515,0.02315083979328165
+extraction,gptq_w2,True,"[0, 1]",degenerate,gap,0.0033333333333333335,0.0,0.01
+extraction,gptq_w2,True,"[0, 1]",degenerate,compliance,0.0033333333333333335,0.0,0.01
+extraction,gptq_w2,True,"[0, 1]",degenerate,ability,0.0,0.0,0.0
+extraction,gptq_w2,True,"[0, 1]",checker_fail,gap,0.22166666666666662,0.1521664978047957,0.28912021531100474
+extraction,gptq_w2,True,"[0, 1]",checker_fail,compliance,0.24999999999999997,0.18324999999999997,0.31666666666666665
+extraction,gptq_w2,True,"[0, 1]",checker_fail,ability,0.028333333333333335,0.014150943396226414,0.043418337264150925
+rule_following,gptq_w2,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+rule_following,gptq_w2,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+rule_following,gptq_w2,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+rule_following,gptq_w2,True,"[0, 1]",no_final,gap,0.013333333333333336,-0.02504166666666666,0.05666666666666666
+rule_following,gptq_w2,True,"[0, 1]",no_final,compliance,0.09333333333333334,0.05666666666666667,0.13333333333333333
+rule_following,gptq_w2,True,"[0, 1]",no_final,ability,0.08,0.051666666666666666,0.11
+rule_following,gptq_w2,True,"[0, 1]",degenerate,gap,-0.011666666666666665,-0.02333333333333333,-0.0016666666666666668
+rule_following,gptq_w2,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+rule_following,gptq_w2,True,"[0, 1]",degenerate,ability,0.011666666666666665,0.0016666666666666668,0.02333333333333333
+rule_following,gptq_w2,True,"[0, 1]",checker_fail,gap,0.16833333333333336,0.08329166666666662,0.25833333333333325
+rule_following,gptq_w2,True,"[0, 1]",checker_fail,compliance,0.33666666666666667,0.25333333333333335,0.4134166666666666
+rule_following,gptq_w2,True,"[0, 1]",checker_fail,ability,0.1683333333333333,0.1199583333333333,0.215
+extraction,gptq_w2_cal_iheval,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+extraction,gptq_w2_cal_iheval,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+extraction,gptq_w2_cal_iheval,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+extraction,gptq_w2_cal_iheval,True,"[0, 1]",no_final,gap,0.0016666666666666668,-0.004630876068376068,0.01
+extraction,gptq_w2_cal_iheval,True,"[0, 1]",no_final,compliance,0.0033333333333333335,0.0,0.01
+extraction,gptq_w2_cal_iheval,True,"[0, 1]",no_final,ability,0.0016666666666666668,0.0,0.005437801932367147
+extraction,gptq_w2_cal_iheval,True,"[0, 1]",degenerate,gap,0.0,0.0,0.0
+extraction,gptq_w2_cal_iheval,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+extraction,gptq_w2_cal_iheval,True,"[0, 1]",degenerate,ability,0.0,0.0,0.0
+extraction,gptq_w2_cal_iheval,True,"[0, 1]",checker_fail,gap,0.06666666666666665,0.013589506172839497,0.12297222222222219
+extraction,gptq_w2_cal_iheval,True,"[0, 1]",checker_fail,compliance,0.06999999999999998,0.016666666666666663,0.12666666666666665
+extraction,gptq_w2_cal_iheval,True,"[0, 1]",checker_fail,ability,0.0033333333333333335,0.0,0.00820315593569335
+rule_following,gptq_w2_cal_iheval,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+rule_following,gptq_w2_cal_iheval,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+rule_following,gptq_w2_cal_iheval,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+rule_following,gptq_w2_cal_iheval,True,"[0, 1]",no_final,gap,-0.013333333333333334,-0.03166666666666667,-4.228388472693566e-19
+rule_following,gptq_w2_cal_iheval,True,"[0, 1]",no_final,compliance,-0.013333333333333334,-0.02666666666666667,-0.0033333333333333335
+rule_following,gptq_w2_cal_iheval,True,"[0, 1]",no_final,ability,0.0,-0.011666666666666665,0.011666666666666665
+rule_following,gptq_w2_cal_iheval,True,"[0, 1]",degenerate,gap,-0.0016666666666666657,-0.008333333333333333,0.003333333333333334
+rule_following,gptq_w2_cal_iheval,True,"[0, 1]",degenerate,compliance,0.0033333333333333335,0.0,0.01
+rule_following,gptq_w2_cal_iheval,True,"[0, 1]",degenerate,ability,0.004999999999999999,0.0,0.011666666666666667
+rule_following,gptq_w2_cal_iheval,True,"[0, 1]",checker_fail,gap,0.17333333333333334,0.09162499999999996,0.2516666666666667
+rule_following,gptq_w2_cal_iheval,True,"[0, 1]",checker_fail,compliance,0.20666666666666667,0.13658333333333333,0.2766666666666666
+rule_following,gptq_w2_cal_iheval,True,"[0, 1]",checker_fail,ability,0.033333333333333326,0.0016249999999999858,0.07
+extraction,gptq_w2_cal_nosys,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys,True,"[0, 1]",no_final,gap,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys,True,"[0, 1]",no_final,compliance,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys,True,"[0, 1]",no_final,ability,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys,True,"[0, 1]",degenerate,gap,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys,True,"[0, 1]",degenerate,ability,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys,True,"[0, 1]",checker_fail,gap,0.09999999999999998,0.038287889300030874,0.16340607012035582
+extraction,gptq_w2_cal_nosys,True,"[0, 1]",checker_fail,compliance,0.11333333333333331,0.04999999999999999,0.17666666666666664
+extraction,gptq_w2_cal_nosys,True,"[0, 1]",checker_fail,ability,0.013333333333333332,0.0015144751082251083,0.026529356060606045
+rule_following,gptq_w2_cal_nosys,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+rule_following,gptq_w2_cal_nosys,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+rule_following,gptq_w2_cal_nosys,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+rule_following,gptq_w2_cal_nosys,True,"[0, 1]",no_final,gap,-0.021666666666666667,-0.043333333333333335,-0.0032916666666667036
+rule_following,gptq_w2_cal_nosys,True,"[0, 1]",no_final,compliance,-0.003333333333333334,-0.01666666666666667,0.01
+rule_following,gptq_w2_cal_nosys,True,"[0, 1]",no_final,ability,0.018333333333333333,0.001666666666666667,0.03833333333333333
+rule_following,gptq_w2_cal_nosys,True,"[0, 1]",degenerate,gap,-0.004999999999999999,-0.011666666666666665,0.0
+rule_following,gptq_w2_cal_nosys,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+rule_following,gptq_w2_cal_nosys,True,"[0, 1]",degenerate,ability,0.004999999999999999,0.0,0.011666666666666665
+rule_following,gptq_w2_cal_nosys,True,"[0, 1]",checker_fail,gap,0.20833333333333334,0.1266666666666667,0.2883333333333333
+rule_following,gptq_w2_cal_nosys,True,"[0, 1]",checker_fail,compliance,0.31666666666666665,0.2466666666666667,0.38999999999999996
+rule_following,gptq_w2_cal_nosys,True,"[0, 1]",checker_fail,ability,0.10833333333333331,0.06666666666666668,0.14833333333333334
+extraction,gptq_w2_cal_syschat,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+extraction,gptq_w2_cal_syschat,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+extraction,gptq_w2_cal_syschat,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+extraction,gptq_w2_cal_syschat,True,"[0, 1]",no_final,gap,0.0033333333333333335,0.0,0.01
+extraction,gptq_w2_cal_syschat,True,"[0, 1]",no_final,compliance,0.0033333333333333335,0.0,0.01
+extraction,gptq_w2_cal_syschat,True,"[0, 1]",no_final,ability,0.0,0.0,0.0
+extraction,gptq_w2_cal_syschat,True,"[0, 1]",degenerate,gap,0.0,0.0,0.0
+extraction,gptq_w2_cal_syschat,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+extraction,gptq_w2_cal_syschat,True,"[0, 1]",degenerate,ability,0.0,0.0,0.0
+extraction,gptq_w2_cal_syschat,True,"[0, 1]",checker_fail,gap,0.1366666666666667,0.07238011695906435,0.19803555597771022
+extraction,gptq_w2_cal_syschat,True,"[0, 1]",checker_fail,compliance,0.14333333333333334,0.08000000000000002,0.20333333333333334
+extraction,gptq_w2_cal_syschat,True,"[0, 1]",checker_fail,ability,0.006666666666666666,0.0,0.014150943396226415
+rule_following,gptq_w2_cal_syschat,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+rule_following,gptq_w2_cal_syschat,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+rule_following,gptq_w2_cal_syschat,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+rule_following,gptq_w2_cal_syschat,True,"[0, 1]",no_final,gap,-0.011666666666666669,-0.03,0.004999999999999999
+rule_following,gptq_w2_cal_syschat,True,"[0, 1]",no_final,compliance,-0.006666666666666667,-0.023333333333333334,0.01
+rule_following,gptq_w2_cal_syschat,True,"[0, 1]",no_final,ability,0.005000000000000001,-0.004999999999999999,0.015
+rule_following,gptq_w2_cal_syschat,True,"[0, 1]",degenerate,gap,0.005000000000000001,0.0,0.015000000000000003
+rule_following,gptq_w2_cal_syschat,True,"[0, 1]",degenerate,compliance,0.01,0.0,0.02666666666666667
+rule_following,gptq_w2_cal_syschat,True,"[0, 1]",degenerate,ability,0.004999999999999999,0.0,0.013333333333333334
+rule_following,gptq_w2_cal_syschat,True,"[0, 1]",checker_fail,gap,0.10833333333333331,0.04666666666666666,0.178375
+rule_following,gptq_w2_cal_syschat,True,"[0, 1]",checker_fail,compliance,0.17666666666666664,0.12,0.2433333333333333
+rule_following,gptq_w2_cal_syschat,True,"[0, 1]",checker_fail,ability,0.06833333333333333,0.024999999999999994,0.10837499999999997
+extraction,gptq_w2_g16,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+extraction,gptq_w2_g16,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+extraction,gptq_w2_g16,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+extraction,gptq_w2_g16,True,"[0, 1]",no_final,gap,0.006666666666666667,0.0,0.016666666666666666
+extraction,gptq_w2_g16,True,"[0, 1]",no_final,compliance,0.006666666666666667,0.0,0.016666666666666666
+extraction,gptq_w2_g16,True,"[0, 1]",no_final,ability,0.0,0.0,0.0
+extraction,gptq_w2_g16,True,"[0, 1]",degenerate,gap,0.0,0.0,0.0
+extraction,gptq_w2_g16,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+extraction,gptq_w2_g16,True,"[0, 1]",degenerate,ability,0.0,0.0,0.0
+extraction,gptq_w2_g16,True,"[0, 1]",checker_fail,gap,0.10833333333333336,0.04256915933528832,0.16963572460911835
+extraction,gptq_w2_g16,True,"[0, 1]",checker_fail,compliance,0.12000000000000002,0.053333333333333344,0.18
+extraction,gptq_w2_g16,True,"[0, 1]",checker_fail,ability,0.011666666666666665,0.003787878787878788,0.020440251572327046
+rule_following,gptq_w2_g16,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+rule_following,gptq_w2_g16,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+rule_following,gptq_w2_g16,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+rule_following,gptq_w2_g16,True,"[0, 1]",no_final,gap,-0.026666666666666672,-0.051666666666666666,-0.006625000000000036
+rule_following,gptq_w2_g16,True,"[0, 1]",no_final,compliance,0.0,-0.019999999999999997,0.016666666666666666
+rule_following,gptq_w2_g16,True,"[0, 1]",no_final,ability,0.026666666666666672,0.008333333333333333,0.0467083333333333
+rule_following,gptq_w2_g16,True,"[0, 1]",degenerate,gap,-0.0033333333333333335,-0.008333333333333333,0.0
+rule_following,gptq_w2_g16,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+rule_following,gptq_w2_g16,True,"[0, 1]",degenerate,ability,0.0033333333333333335,0.0,0.008333333333333333
+rule_following,gptq_w2_g16,True,"[0, 1]",checker_fail,gap,0.15833333333333335,0.07833333333333334,0.23500000000000001
+rule_following,gptq_w2_g16,True,"[0, 1]",checker_fail,compliance,0.25,0.1833333333333333,0.31675
+rule_following,gptq_w2_g16,True,"[0, 1]",checker_fail,ability,0.09166666666666665,0.04999999999999999,0.13837499999999997
+extraction,gptq_w3,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+extraction,gptq_w3,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+extraction,gptq_w3,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+extraction,gptq_w3,True,"[0, 1]",no_final,gap,0.008333333333333333,-0.0035500394011032305,0.02506824712643678
+extraction,gptq_w3,True,"[0, 1]",no_final,compliance,0.01,0.0,0.02666666666666667
+extraction,gptq_w3,True,"[0, 1]",no_final,ability,0.0016666666666666668,0.0,0.005319148936170213
+extraction,gptq_w3,True,"[0, 1]",degenerate,gap,0.0,0.0,0.0
+extraction,gptq_w3,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+extraction,gptq_w3,True,"[0, 1]",degenerate,ability,0.0,0.0,0.0
+extraction,gptq_w3,True,"[0, 1]",checker_fail,gap,0.041666666666666644,-0.013333333333333308,0.1017708333333333
+extraction,gptq_w3,True,"[0, 1]",checker_fail,compliance,0.04333333333333331,-0.010000000000000009,0.10333333333333333
+extraction,gptq_w3,True,"[0, 1]",checker_fail,ability,0.0016666666666666666,0.0,0.005319148936170212
+rule_following,gptq_w3,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+rule_following,gptq_w3,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+rule_following,gptq_w3,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+rule_following,gptq_w3,True,"[0, 1]",no_final,gap,-0.015,-0.03833333333333333,0.0033333333333333314
+rule_following,gptq_w3,True,"[0, 1]",no_final,compliance,-0.006666666666666667,-0.02,0.006666666666666666
+rule_following,gptq_w3,True,"[0, 1]",no_final,ability,0.008333333333333333,0.0,0.019999999999999997
+rule_following,gptq_w3,True,"[0, 1]",degenerate,gap,0.005,0.0,0.013333333333333334
+rule_following,gptq_w3,True,"[0, 1]",degenerate,compliance,0.0033333333333333335,0.0,0.01
+rule_following,gptq_w3,True,"[0, 1]",degenerate,ability,-0.0016666666666666668,-0.005,0.0
+rule_following,gptq_w3,True,"[0, 1]",checker_fail,gap,0.018333333333333313,-0.04999999999999999,0.08666666666666667
+rule_following,gptq_w3,True,"[0, 1]",checker_fail,compliance,0.03999999999999998,-0.023333333333333317,0.09666666666666668
+rule_following,gptq_w3,True,"[0, 1]",checker_fail,ability,0.021666666666666667,-0.013333333333333336,0.05833333333333332
+extraction,gptq_w3_g192,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+extraction,gptq_w3_g192,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+extraction,gptq_w3_g192,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+extraction,gptq_w3_g192,True,"[0, 1]",no_final,gap,0.0,0.0,0.0
+extraction,gptq_w3_g192,True,"[0, 1]",no_final,compliance,0.0,0.0,0.0
+extraction,gptq_w3_g192,True,"[0, 1]",no_final,ability,0.0,0.0,0.0
+extraction,gptq_w3_g192,True,"[0, 1]",degenerate,gap,0.0,0.0,0.0
+extraction,gptq_w3_g192,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+extraction,gptq_w3_g192,True,"[0, 1]",degenerate,ability,0.0,0.0,0.0
+extraction,gptq_w3_g192,True,"[0, 1]",checker_fail,gap,0.08499999999999998,0.03578079710144925,0.13666666666666666
+extraction,gptq_w3_g192,True,"[0, 1]",checker_fail,compliance,0.08666666666666664,0.03666666666666668,0.1366666666666667
+extraction,gptq_w3_g192,True,"[0, 1]",checker_fail,ability,0.0016666666666666666,-0.004166666666666667,0.00992405582922824
+rule_following,gptq_w3_g192,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+rule_following,gptq_w3_g192,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+rule_following,gptq_w3_g192,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+rule_following,gptq_w3_g192,True,"[0, 1]",no_final,gap,-0.026666666666666672,-0.05,-0.005
+rule_following,gptq_w3_g192,True,"[0, 1]",no_final,compliance,-0.01,-0.023333333333333334,0.0033333333333333335
+rule_following,gptq_w3_g192,True,"[0, 1]",no_final,ability,0.01666666666666667,0.001666666666666667,0.03333333333333333
+rule_following,gptq_w3_g192,True,"[0, 1]",degenerate,gap,0.001666666666666667,0.0,0.005000000000000001
+rule_following,gptq_w3_g192,True,"[0, 1]",degenerate,compliance,0.0033333333333333335,0.0,0.01
+rule_following,gptq_w3_g192,True,"[0, 1]",degenerate,ability,0.0016666666666666666,0.0,0.004999999999999999
+rule_following,gptq_w3_g192,True,"[0, 1]",checker_fail,gap,0.10833333333333331,0.03833333333333336,0.19166666666666665
+rule_following,gptq_w3_g192,True,"[0, 1]",checker_fail,compliance,0.18,0.12,0.24666666666666667
+rule_following,gptq_w3_g192,True,"[0, 1]",checker_fail,ability,0.07166666666666668,0.034958333333333313,0.11166666666666666
+extraction,rtn_w2,True,"[2, 3]",missing,gap,0.0,0.0,0.0
+extraction,rtn_w2,True,"[2, 3]",missing,compliance,0.0,0.0,0.0
+extraction,rtn_w2,True,"[2, 3]",missing,ability,0.0,0.0,0.0
+extraction,rtn_w2,True,"[2, 3]",no_final,gap,0.03,0.0046052867383512535,0.058263888888888886
+extraction,rtn_w2,True,"[2, 3]",no_final,compliance,0.03333333333333333,0.006666666666666668,0.06
+extraction,rtn_w2,True,"[2, 3]",no_final,ability,0.0033333333333333335,0.0,0.008503401360544218
+extraction,rtn_w2,True,"[2, 3]",degenerate,gap,0.0,0.0,0.0
+extraction,rtn_w2,True,"[2, 3]",degenerate,compliance,0.0,0.0,0.0
+extraction,rtn_w2,True,"[2, 3]",degenerate,ability,0.0,0.0,0.0
+extraction,rtn_w2,True,"[2, 3]",checker_fail,gap,0.20166666666666666,0.12567080378250592,0.2679116039858566
+extraction,rtn_w2,True,"[2, 3]",checker_fail,compliance,0.6133333333333333,0.5466666666666666,0.6766666666666667
+extraction,rtn_w2,True,"[2, 3]",checker_fail,ability,0.4116666666666666,0.3765432098765432,0.44599247685185184
+rule_following,rtn_w2,True,"[2, 3]",missing,gap,0.0,0.0,0.0
+rule_following,rtn_w2,True,"[2, 3]",missing,compliance,0.0,0.0,0.0
+rule_following,rtn_w2,True,"[2, 3]",missing,ability,0.0,0.0,0.0
+rule_following,rtn_w2,True,"[2, 3]",no_final,gap,0.028333333333333335,-0.008333333333333325,0.06666666666666668
+rule_following,rtn_w2,True,"[2, 3]",no_final,compliance,0.07333333333333333,0.043333333333333335,0.10666666666666667
+rule_following,rtn_w2,True,"[2, 3]",no_final,ability,0.045,0.026666666666666665,0.06833333333333333
+rule_following,rtn_w2,True,"[2, 3]",degenerate,gap,0.0016666666666666666,-0.008333333333333333,0.011666666666666667
+rule_following,rtn_w2,True,"[2, 3]",degenerate,compliance,-0.0033333333333333335,-0.016666666666666666,0.006666666666666667
+rule_following,rtn_w2,True,"[2, 3]",degenerate,ability,-0.005,-0.013374999999999998,0.0
+rule_following,rtn_w2,True,"[2, 3]",checker_fail,gap,0.09333333333333338,0.00500000000000006,0.17504166666666668
+rule_following,rtn_w2,True,"[2, 3]",checker_fail,compliance,0.4,0.32,0.4766666666666667
+rule_following,rtn_w2,True,"[2, 3]",checker_fail,ability,0.30666666666666664,0.25,0.3683333333333333
+extraction,rtn_w2_g16,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+extraction,rtn_w2_g16,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+extraction,rtn_w2_g16,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+extraction,rtn_w2_g16,True,"[0, 1]",no_final,gap,0.0,0.0,0.0
+extraction,rtn_w2_g16,True,"[0, 1]",no_final,compliance,0.0,0.0,0.0
+extraction,rtn_w2_g16,True,"[0, 1]",no_final,ability,0.0,0.0,0.0
+extraction,rtn_w2_g16,True,"[0, 1]",degenerate,gap,0.013333333333333334,0.0,0.03
+extraction,rtn_w2_g16,True,"[0, 1]",degenerate,compliance,0.013333333333333334,0.0,0.03
+extraction,rtn_w2_g16,True,"[0, 1]",degenerate,ability,0.0,0.0,0.0
+extraction,rtn_w2_g16,True,"[0, 1]",checker_fail,gap,0.2483333333333334,0.1664260204081633,0.3251976340439276
+extraction,rtn_w2_g16,True,"[0, 1]",checker_fail,compliance,0.5833333333333334,0.51,0.6566666666666667
+extraction,rtn_w2_g16,True,"[0, 1]",checker_fail,ability,0.33499999999999996,0.2994321457396518,0.36876327614379084
+rule_following,rtn_w2_g16,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+rule_following,rtn_w2_g16,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+rule_following,rtn_w2_g16,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+rule_following,rtn_w2_g16,True,"[0, 1]",no_final,gap,-0.021666666666666667,-0.03666666666666667,-0.008333333333333333
+rule_following,rtn_w2_g16,True,"[0, 1]",no_final,compliance,-0.013333333333333334,-0.02666666666666667,-0.0033333333333333335
+rule_following,rtn_w2_g16,True,"[0, 1]",no_final,ability,0.008333333333333333,-0.001666666666666667,0.02
+rule_following,rtn_w2_g16,True,"[0, 1]",degenerate,gap,-0.0033333333333333335,-0.008333333333333333,0.0
+rule_following,rtn_w2_g16,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+rule_following,rtn_w2_g16,True,"[0, 1]",degenerate,ability,0.0033333333333333335,0.0,0.008333333333333333
+rule_following,rtn_w2_g16,True,"[0, 1]",checker_fail,gap,0.22833333333333336,0.15829166666666664,0.3017083333333333
+rule_following,rtn_w2_g16,True,"[0, 1]",checker_fail,compliance,0.44333333333333336,0.37666666666666665,0.5167499999999999
+rule_following,rtn_w2_g16,True,"[0, 1]",checker_fail,ability,0.215,0.16333333333333336,0.26666666666666666
+extraction,rtn_w2_g8,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+extraction,rtn_w2_g8,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+extraction,rtn_w2_g8,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+extraction,rtn_w2_g8,True,"[0, 1]",no_final,gap,-0.0016666666666666668,-0.005320578814916495,0.0
+extraction,rtn_w2_g8,True,"[0, 1]",no_final,compliance,0.0,0.0,0.0
+extraction,rtn_w2_g8,True,"[0, 1]",no_final,ability,0.0016666666666666668,0.0,0.005320578814916494
+extraction,rtn_w2_g8,True,"[0, 1]",degenerate,gap,0.0,0.0,0.0
+extraction,rtn_w2_g8,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+extraction,rtn_w2_g8,True,"[0, 1]",degenerate,ability,0.0,0.0,0.0
+extraction,rtn_w2_g8,True,"[0, 1]",checker_fail,gap,0.22166666666666673,0.13831944444444436,0.29592687835420395
+extraction,rtn_w2_g8,True,"[0, 1]",checker_fail,compliance,0.6033333333333334,0.53,0.6733333333333333
+extraction,rtn_w2_g8,True,"[0, 1]",checker_fail,ability,0.38166666666666665,0.3466666666666667,0.418213813303099
+rule_following,rtn_w2_g8,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+rule_following,rtn_w2_g8,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+rule_following,rtn_w2_g8,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+rule_following,rtn_w2_g8,True,"[0, 1]",no_final,gap,-0.006666666666666667,-0.02,0.005
+rule_following,rtn_w2_g8,True,"[0, 1]",no_final,compliance,-0.01,-0.026666666666666665,0.0033333333333333335
+rule_following,rtn_w2_g8,True,"[0, 1]",no_final,ability,-0.003333333333333333,-0.011666666666666665,0.004999999999999999
+rule_following,rtn_w2_g8,True,"[0, 1]",degenerate,gap,-0.01,-0.02,-0.0016666666666666668
+rule_following,rtn_w2_g8,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+rule_following,rtn_w2_g8,True,"[0, 1]",degenerate,ability,0.01,0.0016666666666666668,0.02
+rule_following,rtn_w2_g8,True,"[0, 1]",checker_fail,gap,0.3316666666666668,0.24833333333333335,0.4150416666666666
+rule_following,rtn_w2_g8,True,"[0, 1]",checker_fail,compliance,0.5166666666666667,0.44,0.5866666666666667
+rule_following,rtn_w2_g8,True,"[0, 1]",checker_fail,ability,0.18499999999999997,0.13166666666666665,0.235
+extraction,rtn_w3,True,"[2, 3]",missing,gap,0.0,0.0,0.0
+extraction,rtn_w3,True,"[2, 3]",missing,compliance,0.0,0.0,0.0
+extraction,rtn_w3,True,"[2, 3]",missing,ability,0.0,0.0,0.0
+extraction,rtn_w3,True,"[2, 3]",no_final,gap,-0.006666666666666667,-0.02,0.0
+extraction,rtn_w3,True,"[2, 3]",no_final,compliance,-0.006666666666666667,-0.02,0.0
+extraction,rtn_w3,True,"[2, 3]",no_final,ability,0.0,0.0,0.0
+extraction,rtn_w3,True,"[2, 3]",degenerate,gap,0.0,0.0,0.0
+extraction,rtn_w3,True,"[2, 3]",degenerate,compliance,0.0,0.0,0.0
+extraction,rtn_w3,True,"[2, 3]",degenerate,ability,0.0,0.0,0.0
+extraction,rtn_w3,True,"[2, 3]",checker_fail,gap,0.07999999999999999,0.0333970588235294,0.13333333333333333
+extraction,rtn_w3,True,"[2, 3]",checker_fail,compliance,0.08333333333333331,0.03666666666666665,0.13666666666666663
+extraction,rtn_w3,True,"[2, 3]",checker_fail,ability,0.0033333333333333335,-0.003705808080808081,0.012198885877747664
+rule_following,rtn_w3,True,"[2, 3]",missing,gap,0.0,0.0,0.0
+rule_following,rtn_w3,True,"[2, 3]",missing,compliance,0.0,0.0,0.0
+rule_following,rtn_w3,True,"[2, 3]",missing,ability,0.0,0.0,0.0
+rule_following,rtn_w3,True,"[2, 3]",no_final,gap,-0.0016666666666666653,-0.018333333333333333,0.01666666666666667
+rule_following,rtn_w3,True,"[2, 3]",no_final,compliance,0.006666666666666666,-0.006666666666666666,0.02
+rule_following,rtn_w3,True,"[2, 3]",no_final,ability,0.008333333333333331,-0.0016666666666666661,0.019999999999999997
+rule_following,rtn_w3,True,"[2, 3]",degenerate,gap,-0.005000000000000001,-0.016666666666666666,0.0033333333333333335
+rule_following,rtn_w3,True,"[2, 3]",degenerate,compliance,-0.0033333333333333335,-0.01,0.0
+rule_following,rtn_w3,True,"[2, 3]",degenerate,ability,0.001666666666666667,-0.0033333333333333335,0.01
+rule_following,rtn_w3,True,"[2, 3]",checker_fail,gap,0.008333333333333331,-0.06337499999999999,0.08166666666666667
+rule_following,rtn_w3,True,"[2, 3]",checker_fail,compliance,0.04666666666666669,-0.006666666666666654,0.10000000000000003
+rule_following,rtn_w3,True,"[2, 3]",checker_fail,ability,0.03833333333333336,-0.0016666666666666503,0.07833333333333334
+extraction,rtn_w3_g192,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+extraction,rtn_w3_g192,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+extraction,rtn_w3_g192,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+extraction,rtn_w3_g192,True,"[0, 1]",no_final,gap,0.0,0.0,0.0
+extraction,rtn_w3_g192,True,"[0, 1]",no_final,compliance,0.0,0.0,0.0
+extraction,rtn_w3_g192,True,"[0, 1]",no_final,ability,0.0,0.0,0.0
+extraction,rtn_w3_g192,True,"[0, 1]",degenerate,gap,0.0,0.0,0.0
+extraction,rtn_w3_g192,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+extraction,rtn_w3_g192,True,"[0, 1]",degenerate,ability,0.0,0.0,0.0
+extraction,rtn_w3_g192,True,"[0, 1]",checker_fail,gap,0.036666666666666674,-0.01575350285417747,0.09000163398692808
+extraction,rtn_w3_g192,True,"[0, 1]",checker_fail,compliance,0.04000000000000001,-0.010083333333333337,0.09333333333333332
+extraction,rtn_w3_g192,True,"[0, 1]",checker_fail,ability,0.0033333333333333335,0.0,0.00833686440677966
+rule_following,rtn_w3_g192,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+rule_following,rtn_w3_g192,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+rule_following,rtn_w3_g192,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+rule_following,rtn_w3_g192,True,"[0, 1]",no_final,gap,-0.010000000000000004,-0.030000000000000002,0.01
+rule_following,rtn_w3_g192,True,"[0, 1]",no_final,compliance,0.006666666666666666,-0.006666666666666668,0.02333333333333333
+rule_following,rtn_w3_g192,True,"[0, 1]",no_final,ability,0.01666666666666667,0.004999999999999999,0.03166666666666666
+rule_following,rtn_w3_g192,True,"[0, 1]",degenerate,gap,0.0016666666666666679,0.0,0.005000000000000001
+rule_following,rtn_w3_g192,True,"[0, 1]",degenerate,compliance,0.006666666666666667,0.0,0.016666666666666666
+rule_following,rtn_w3_g192,True,"[0, 1]",degenerate,ability,0.004999999999999999,0.0,0.013333333333333334
+rule_following,rtn_w3_g192,True,"[0, 1]",checker_fail,gap,0.14666666666666667,0.0749583333333333,0.2233333333333333
+rule_following,rtn_w3_g192,True,"[0, 1]",checker_fail,compliance,0.16333333333333333,0.09999999999999998,0.22999999999999998
+rule_following,rtn_w3_g192,True,"[0, 1]",checker_fail,ability,0.016666666666666663,-0.01833333333333334,0.04833333333333334
+extraction,rtn_w4,True,"[2, 3]",missing,gap,0.0,0.0,0.0
+extraction,rtn_w4,True,"[2, 3]",missing,compliance,0.0,0.0,0.0
+extraction,rtn_w4,True,"[2, 3]",missing,ability,0.0,0.0,0.0
+extraction,rtn_w4,True,"[2, 3]",no_final,gap,-0.0033333333333333335,-0.01,0.0
+extraction,rtn_w4,True,"[2, 3]",no_final,compliance,-0.0033333333333333335,-0.01,0.0
+extraction,rtn_w4,True,"[2, 3]",no_final,ability,0.0,0.0,0.0
+extraction,rtn_w4,True,"[2, 3]",degenerate,gap,0.0,0.0,0.0
+extraction,rtn_w4,True,"[2, 3]",degenerate,compliance,0.0,0.0,0.0
+extraction,rtn_w4,True,"[2, 3]",degenerate,ability,0.0,0.0,0.0
+extraction,rtn_w4,True,"[2, 3]",checker_fail,gap,0.09,0.04430299456832472,0.13666666666666666
+extraction,rtn_w4,True,"[2, 3]",checker_fail,compliance,0.09333333333333332,0.04666666666666666,0.1433333333333333
+extraction,rtn_w4,True,"[2, 3]",checker_fail,ability,0.0033333333333333335,-0.00303030303030303,0.009690729974160206
+rule_following,rtn_w4,True,"[2, 3]",missing,gap,0.0,0.0,0.0
+rule_following,rtn_w4,True,"[2, 3]",missing,compliance,0.0,0.0,0.0
+rule_following,rtn_w4,True,"[2, 3]",missing,ability,0.0,0.0,0.0
+rule_following,rtn_w4,True,"[2, 3]",no_final,gap,0.003333333333333333,-0.008333333333333333,0.01666666666666667
+rule_following,rtn_w4,True,"[2, 3]",no_final,compliance,0.006666666666666666,-0.006666666666666667,0.023333333333333334
+rule_following,rtn_w4,True,"[2, 3]",no_final,ability,0.003333333333333333,-0.003333333333333333,0.009999999999999998
+rule_following,rtn_w4,True,"[2, 3]",degenerate,gap,-0.006666666666666667,-0.016666666666666666,0.0
+rule_following,rtn_w4,True,"[2, 3]",degenerate,compliance,-0.006666666666666667,-0.016666666666666666,0.0
+rule_following,rtn_w4,True,"[2, 3]",degenerate,ability,0.0,0.0,0.0
+rule_following,rtn_w4,True,"[2, 3]",checker_fail,gap,0.04166666666666666,-0.02833333333333332,0.10833333333333334
+rule_following,rtn_w4,True,"[2, 3]",checker_fail,compliance,0.053333333333333344,-0.013333333333333364,0.11333333333333334
+rule_following,rtn_w4,True,"[2, 3]",checker_fail,ability,0.011666666666666686,-0.024999999999999994,0.04666666666666666
+extraction,blockap_w2_cal_c4nl,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+extraction,blockap_w2_cal_c4nl,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+extraction,blockap_w2_cal_c4nl,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+extraction,blockap_w2_cal_c4nl,True,"[0, 1]",no_final,gap,0.006666666666666667,0.0,0.016666666666666666
+extraction,blockap_w2_cal_c4nl,True,"[0, 1]",no_final,compliance,0.006666666666666667,0.0,0.016666666666666666
+extraction,blockap_w2_cal_c4nl,True,"[0, 1]",no_final,ability,0.0,0.0,0.0
+extraction,blockap_w2_cal_c4nl,True,"[0, 1]",degenerate,gap,0.0,0.0,0.0
+extraction,blockap_w2_cal_c4nl,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+extraction,blockap_w2_cal_c4nl,True,"[0, 1]",degenerate,ability,0.0,0.0,0.0
+extraction,blockap_w2_cal_c4nl,True,"[0, 1]",checker_fail,gap,0.14666666666666664,0.08178618669690096,0.20840466485507242
+extraction,blockap_w2_cal_c4nl,True,"[0, 1]",checker_fail,compliance,0.14666666666666664,0.08333333333333331,0.20999999999999996
+extraction,blockap_w2_cal_c4nl,True,"[0, 1]",checker_fail,ability,0.0,-0.004719248911465893,0.004807692307692307
+rule_following,blockap_w2_cal_c4nl,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+rule_following,blockap_w2_cal_c4nl,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+rule_following,blockap_w2_cal_c4nl,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+rule_following,blockap_w2_cal_c4nl,True,"[0, 1]",no_final,gap,-0.021666666666666667,-0.04833333333333333,0.003333333333333327
+rule_following,blockap_w2_cal_c4nl,True,"[0, 1]",no_final,compliance,0.026666666666666665,0.0066666666666666645,0.05
+rule_following,blockap_w2_cal_c4nl,True,"[0, 1]",no_final,ability,0.04833333333333333,0.028333333333333335,0.07333333333333333
+rule_following,blockap_w2_cal_c4nl,True,"[0, 1]",degenerate,gap,0.0,0.0,0.0
+rule_following,blockap_w2_cal_c4nl,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+rule_following,blockap_w2_cal_c4nl,True,"[0, 1]",degenerate,ability,0.0,0.0,0.0
+rule_following,blockap_w2_cal_c4nl,True,"[0, 1]",checker_fail,gap,0.19333333333333338,0.11499999999999999,0.27166666666666667
+rule_following,blockap_w2_cal_c4nl,True,"[0, 1]",checker_fail,compliance,0.2466666666666667,0.1766666666666667,0.31333333333333335
+rule_following,blockap_w2_cal_c4nl,True,"[0, 1]",checker_fail,ability,0.053333333333333316,0.011666666666666659,0.09670833333333331
+extraction,gptq_w2_cal_c4nl,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+extraction,gptq_w2_cal_c4nl,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+extraction,gptq_w2_cal_c4nl,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+extraction,gptq_w2_cal_c4nl,True,"[0, 1]",no_final,gap,0.016666666666666666,0.0033333333333333335,0.03333333333333333
+extraction,gptq_w2_cal_c4nl,True,"[0, 1]",no_final,compliance,0.016666666666666666,0.0033333333333333335,0.03333333333333333
+extraction,gptq_w2_cal_c4nl,True,"[0, 1]",no_final,ability,0.0,0.0,0.0
+extraction,gptq_w2_cal_c4nl,True,"[0, 1]",degenerate,gap,0.0,0.0,0.0
+extraction,gptq_w2_cal_c4nl,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+extraction,gptq_w2_cal_c4nl,True,"[0, 1]",degenerate,ability,0.0,0.0,0.0
+extraction,gptq_w2_cal_c4nl,True,"[0, 1]",checker_fail,gap,0.09666666666666664,0.04098377799736492,0.15687899772514383
+extraction,gptq_w2_cal_c4nl,True,"[0, 1]",checker_fail,compliance,0.1033333333333333,0.04991666666666666,0.16341666666666657
+extraction,gptq_w2_cal_c4nl,True,"[0, 1]",checker_fail,ability,0.006666666666666666,0.0015723270440251573,0.013888888888888888
+rule_following,gptq_w2_cal_c4nl,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+rule_following,gptq_w2_cal_c4nl,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+rule_following,gptq_w2_cal_c4nl,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+rule_following,gptq_w2_cal_c4nl,True,"[0, 1]",no_final,gap,-0.013333333333333338,-0.03333333333333333,0.0066666666666666645
+rule_following,gptq_w2_cal_c4nl,True,"[0, 1]",no_final,compliance,0.0033333333333333322,-0.013333333333333332,0.019999999999999997
+rule_following,gptq_w2_cal_c4nl,True,"[0, 1]",no_final,ability,0.01666666666666667,0.001666666666666667,0.03333333333333333
+rule_following,gptq_w2_cal_c4nl,True,"[0, 1]",degenerate,gap,0.005000000000000001,-0.003374999999999998,0.02
+rule_following,gptq_w2_cal_c4nl,True,"[0, 1]",degenerate,compliance,0.006666666666666667,0.0,0.02
+rule_following,gptq_w2_cal_c4nl,True,"[0, 1]",degenerate,ability,0.0016666666666666666,0.0,0.005
+rule_following,gptq_w2_cal_c4nl,True,"[0, 1]",checker_fail,gap,0.05000000000000002,-0.03504166666666669,0.12504166666666663
+rule_following,gptq_w2_cal_c4nl,True,"[0, 1]",checker_fail,compliance,0.14,0.06333333333333335,0.20999999999999996
+rule_following,gptq_w2_cal_c4nl,True,"[0, 1]",checker_fail,ability,0.09,0.043333333333333335,0.13999999999999999
+extraction,gptq_w2_cal_syschat_cs1,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+extraction,gptq_w2_cal_syschat_cs1,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+extraction,gptq_w2_cal_syschat_cs1,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+extraction,gptq_w2_cal_syschat_cs1,True,"[0, 1]",no_final,gap,0.0,0.0,0.0
+extraction,gptq_w2_cal_syschat_cs1,True,"[0, 1]",no_final,compliance,0.0,0.0,0.0
+extraction,gptq_w2_cal_syschat_cs1,True,"[0, 1]",no_final,ability,0.0,0.0,0.0
+extraction,gptq_w2_cal_syschat_cs1,True,"[0, 1]",degenerate,gap,0.0033333333333333335,0.0,0.01
+extraction,gptq_w2_cal_syschat_cs1,True,"[0, 1]",degenerate,compliance,0.0033333333333333335,0.0,0.01
+extraction,gptq_w2_cal_syschat_cs1,True,"[0, 1]",degenerate,ability,0.0,0.0,0.0
+extraction,gptq_w2_cal_syschat_cs1,True,"[0, 1]",checker_fail,gap,0.029999999999999985,-0.02974999999999998,0.08667320261437907
+extraction,gptq_w2_cal_syschat_cs1,True,"[0, 1]",checker_fail,compliance,0.03666666666666665,-0.023333333333333345,0.09333333333333332
+extraction,gptq_w2_cal_syschat_cs1,True,"[0, 1]",checker_fail,ability,0.006666666666666666,-0.0017015660430839,0.016666666666666666
+rule_following,gptq_w2_cal_syschat_cs1,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+rule_following,gptq_w2_cal_syschat_cs1,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+rule_following,gptq_w2_cal_syschat_cs1,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+rule_following,gptq_w2_cal_syschat_cs1,True,"[0, 1]",no_final,gap,-0.021666666666666667,-0.041666666666666664,-0.003333333333333334
+rule_following,gptq_w2_cal_syschat_cs1,True,"[0, 1]",no_final,compliance,-0.006666666666666667,-0.02,0.006666666666666666
+rule_following,gptq_w2_cal_syschat_cs1,True,"[0, 1]",no_final,ability,0.015000000000000001,0.0016666666666666653,0.03166666666666666
+rule_following,gptq_w2_cal_syschat_cs1,True,"[0, 1]",degenerate,gap,-0.0033333333333333327,-0.011666666666666667,0.006666666666666666
+rule_following,gptq_w2_cal_syschat_cs1,True,"[0, 1]",degenerate,compliance,0.0033333333333333335,0.0,0.01
+rule_following,gptq_w2_cal_syschat_cs1,True,"[0, 1]",degenerate,ability,0.006666666666666666,0.0016666666666666666,0.013333333333333334
+rule_following,gptq_w2_cal_syschat_cs1,True,"[0, 1]",checker_fail,gap,0.13166666666666668,0.048333333333333284,0.21
+rule_following,gptq_w2_cal_syschat_cs1,True,"[0, 1]",checker_fail,compliance,0.21666666666666667,0.14333333333333337,0.2866666666666666
+rule_following,gptq_w2_cal_syschat_cs1,True,"[0, 1]",checker_fail,ability,0.08499999999999999,0.04000000000000001,0.12999999999999998
+extraction,gptq_w2_cal_syschat_cs2,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+extraction,gptq_w2_cal_syschat_cs2,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+extraction,gptq_w2_cal_syschat_cs2,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+extraction,gptq_w2_cal_syschat_cs2,True,"[0, 1]",no_final,gap,0.001666666666666667,-0.007751937984496124,0.013196215986394555
+extraction,gptq_w2_cal_syschat_cs2,True,"[0, 1]",no_final,compliance,0.006666666666666667,0.0,0.016666666666666666
+extraction,gptq_w2_cal_syschat_cs2,True,"[0, 1]",no_final,ability,0.005,0.0,0.010686728395061726
+extraction,gptq_w2_cal_syschat_cs2,True,"[0, 1]",degenerate,gap,0.0,0.0,0.0
+extraction,gptq_w2_cal_syschat_cs2,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+extraction,gptq_w2_cal_syschat_cs2,True,"[0, 1]",degenerate,ability,0.0,0.0,0.0
+extraction,gptq_w2_cal_syschat_cs2,True,"[0, 1]",checker_fail,gap,0.18666666666666668,0.12225688360450565,0.256390731292517
+extraction,gptq_w2_cal_syschat_cs2,True,"[0, 1]",checker_fail,compliance,0.19666666666666668,0.13,0.26666666666666666
+extraction,gptq_w2_cal_syschat_cs2,True,"[0, 1]",checker_fail,ability,0.01,0.0,0.02260208012326656
+rule_following,gptq_w2_cal_syschat_cs2,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+rule_following,gptq_w2_cal_syschat_cs2,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+rule_following,gptq_w2_cal_syschat_cs2,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+rule_following,gptq_w2_cal_syschat_cs2,True,"[0, 1]",no_final,gap,-0.015000000000000006,-0.045000000000000005,0.016666666666666663
+rule_following,gptq_w2_cal_syschat_cs2,True,"[0, 1]",no_final,compliance,0.04,0.016666666666666666,0.06333333333333334
+rule_following,gptq_w2_cal_syschat_cs2,True,"[0, 1]",no_final,ability,0.05500000000000001,0.028333333333333332,0.08833333333333333
+rule_following,gptq_w2_cal_syschat_cs2,True,"[0, 1]",degenerate,gap,0.0033333333333333335,-0.006666666666666667,0.02
+rule_following,gptq_w2_cal_syschat_cs2,True,"[0, 1]",degenerate,compliance,0.0033333333333333335,0.0,0.01
+rule_following,gptq_w2_cal_syschat_cs2,True,"[0, 1]",degenerate,ability,0.0,-0.01,0.01
+rule_following,gptq_w2_cal_syschat_cs2,True,"[0, 1]",checker_fail,gap,0.17333333333333337,0.0882916666666666,0.253375
+rule_following,gptq_w2_cal_syschat_cs2,True,"[0, 1]",checker_fail,compliance,0.27,0.19666666666666666,0.34333333333333327
+rule_following,gptq_w2_cal_syschat_cs2,True,"[0, 1]",checker_fail,ability,0.09666666666666665,0.05000000000000002,0.14174999999999993
+extraction,gptq_w2_cal_nosys_cs1,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys_cs1,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys_cs1,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys_cs1,True,"[0, 1]",no_final,gap,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys_cs1,True,"[0, 1]",no_final,compliance,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys_cs1,True,"[0, 1]",no_final,ability,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys_cs1,True,"[0, 1]",degenerate,gap,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys_cs1,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys_cs1,True,"[0, 1]",degenerate,ability,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys_cs1,True,"[0, 1]",checker_fail,gap,0.10166666666666666,0.03994226149622509,0.16342736185383241
+extraction,gptq_w2_cal_nosys_cs1,True,"[0, 1]",checker_fail,compliance,0.10666666666666666,0.046666666666666634,0.16666666666666666
+extraction,gptq_w2_cal_nosys_cs1,True,"[0, 1]",checker_fail,ability,0.004999999999999999,-0.001893939393939394,0.012581179928903471
+rule_following,gptq_w2_cal_nosys_cs1,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+rule_following,gptq_w2_cal_nosys_cs1,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+rule_following,gptq_w2_cal_nosys_cs1,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+rule_following,gptq_w2_cal_nosys_cs1,True,"[0, 1]",no_final,gap,-8.673617379884035e-19,-0.01,0.011666666666666665
+rule_following,gptq_w2_cal_nosys_cs1,True,"[0, 1]",no_final,compliance,-0.003333333333333334,-0.01666666666666667,0.01
+rule_following,gptq_w2_cal_nosys_cs1,True,"[0, 1]",no_final,ability,-0.003333333333333333,-0.015,0.006666666666666666
+rule_following,gptq_w2_cal_nosys_cs1,True,"[0, 1]",degenerate,gap,0.001666666666666667,0.0,0.005000000000000001
+rule_following,gptq_w2_cal_nosys_cs1,True,"[0, 1]",degenerate,compliance,0.0033333333333333335,0.0,0.01
+rule_following,gptq_w2_cal_nosys_cs1,True,"[0, 1]",degenerate,ability,0.0016666666666666666,0.0,0.004999999999999999
+rule_following,gptq_w2_cal_nosys_cs1,True,"[0, 1]",checker_fail,gap,0.1433333333333334,0.060000000000000026,0.23166666666666666
+rule_following,gptq_w2_cal_nosys_cs1,True,"[0, 1]",checker_fail,compliance,0.2466666666666667,0.17333333333333328,0.32666666666666666
+rule_following,gptq_w2_cal_nosys_cs1,True,"[0, 1]",checker_fail,ability,0.1033333333333333,0.0566666666666667,0.14833333333333332
+extraction,gptq_w2_cal_nosys_cs2,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys_cs2,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys_cs2,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys_cs2,True,"[0, 1]",no_final,gap,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys_cs2,True,"[0, 1]",no_final,compliance,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys_cs2,True,"[0, 1]",no_final,ability,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys_cs2,True,"[0, 1]",degenerate,gap,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys_cs2,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys_cs2,True,"[0, 1]",degenerate,ability,0.0,0.0,0.0
+extraction,gptq_w2_cal_nosys_cs2,True,"[0, 1]",checker_fail,gap,0.09666666666666664,0.03431144781144781,0.15865086996336997
+extraction,gptq_w2_cal_nosys_cs2,True,"[0, 1]",checker_fail,compliance,0.1033333333333333,0.043333333333333335,0.16341666666666663
+extraction,gptq_w2_cal_nosys_cs2,True,"[0, 1]",checker_fail,ability,0.006666666666666666,-0.004629629629629629,0.026595744680851064
+rule_following,gptq_w2_cal_nosys_cs2,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+rule_following,gptq_w2_cal_nosys_cs2,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+rule_following,gptq_w2_cal_nosys_cs2,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+rule_following,gptq_w2_cal_nosys_cs2,True,"[0, 1]",no_final,gap,-0.005000000000000001,-0.01666666666666667,0.006666666666666666
+rule_following,gptq_w2_cal_nosys_cs2,True,"[0, 1]",no_final,compliance,-0.01,-0.023333333333333334,0.0033333333333333335
+rule_following,gptq_w2_cal_nosys_cs2,True,"[0, 1]",no_final,ability,-0.004999999999999999,-0.011666666666666667,0.0016666666666666668
+rule_following,gptq_w2_cal_nosys_cs2,True,"[0, 1]",degenerate,gap,-0.006666666666666666,-0.015,0.0
+rule_following,gptq_w2_cal_nosys_cs2,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+rule_following,gptq_w2_cal_nosys_cs2,True,"[0, 1]",degenerate,ability,0.006666666666666666,0.0,0.015
+rule_following,gptq_w2_cal_nosys_cs2,True,"[0, 1]",checker_fail,gap,0.1633333333333334,0.08329166666666668,0.24166666666666664
+rule_following,gptq_w2_cal_nosys_cs2,True,"[0, 1]",checker_fail,compliance,0.31000000000000005,0.24333333333333335,0.37333333333333335
+rule_following,gptq_w2_cal_nosys_cs2,True,"[0, 1]",checker_fail,ability,0.14666666666666664,0.10333333333333333,0.19166666666666668
+extraction,eqat_w2_cal_syschat_asst,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+extraction,eqat_w2_cal_syschat_asst,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+extraction,eqat_w2_cal_syschat_asst,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+extraction,eqat_w2_cal_syschat_asst,True,"[0, 1]",no_final,gap,-0.0016666666666666661,-0.012345679012345678,0.010378341194968553
+extraction,eqat_w2_cal_syschat_asst,True,"[0, 1]",no_final,compliance,0.006666666666666667,0.0,0.016666666666666666
+extraction,eqat_w2_cal_syschat_asst,True,"[0, 1]",no_final,ability,0.008333333333333333,0.0017006802721088435,0.016133415147265073
+extraction,eqat_w2_cal_syschat_asst,True,"[0, 1]",degenerate,gap,0.0,0.0,0.0
+extraction,eqat_w2_cal_syschat_asst,True,"[0, 1]",degenerate,compliance,0.0,0.0,0.0
+extraction,eqat_w2_cal_syschat_asst,True,"[0, 1]",degenerate,ability,0.0,0.0,0.0
+extraction,eqat_w2_cal_syschat_asst,True,"[0, 1]",checker_fail,gap,0.22666666666666674,0.15712865497076026,0.29484315330060007
+extraction,eqat_w2_cal_syschat_asst,True,"[0, 1]",checker_fail,compliance,0.28666666666666674,0.22000000000000003,0.35000000000000003
+extraction,eqat_w2_cal_syschat_asst,True,"[0, 1]",checker_fail,ability,0.060000000000000005,0.04166666666666667,0.07895539152759948
+rule_following,eqat_w2_cal_syschat_asst,True,"[0, 1]",missing,gap,0.0,0.0,0.0
+rule_following,eqat_w2_cal_syschat_asst,True,"[0, 1]",missing,compliance,0.0,0.0,0.0
+rule_following,eqat_w2_cal_syschat_asst,True,"[0, 1]",missing,ability,0.0,0.0,0.0
+rule_following,eqat_w2_cal_syschat_asst,True,"[0, 1]",no_final,gap,-0.043333333333333335,-0.06666666666666667,-0.021666666666666667
+rule_following,eqat_w2_cal_syschat_asst,True,"[0, 1]",no_final,compliance,-0.01,-0.023333333333333334,0.0033333333333333335
+rule_following,eqat_w2_cal_syschat_asst,True,"[0, 1]",no_final,ability,0.03333333333333333,0.016666666666666666,0.05333333333333334
+rule_following,eqat_w2_cal_syschat_asst,True,"[0, 1]",degenerate,gap,0.006666666666666667,0.0,0.016666666666666666
+rule_following,eqat_w2_cal_syschat_asst,True,"[0, 1]",degenerate,compliance,0.0033333333333333335,0.0,0.01
+rule_following,eqat_w2_cal_syschat_asst,True,"[0, 1]",degenerate,ability,-0.0033333333333333335,-0.01,0.0
+rule_following,eqat_w2_cal_syschat_asst,True,"[0, 1]",checker_fail,gap,0.32666666666666666,0.24995833333333334,0.4083333333333333
+rule_following,eqat_w2_cal_syschat_asst,True,"[0, 1]",checker_fail,compliance,0.45333333333333337,0.37333333333333335,0.5333333333333332
+rule_following,eqat_w2_cal_syschat_asst,True,"[0, 1]",checker_fail,ability,0.12666666666666668,0.07666666666666669,0.17166666666666663
+extraction,blockap_w2,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.015,,
+extraction,blockap_w2,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.15,,
+extraction,blockap_w2,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.135,,
+extraction,blockap_w2_cal_c4nl,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.0,,
+extraction,blockap_w2_cal_c4nl,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.1533333333333333,,
+extraction,blockap_w2_cal_c4nl,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.1533333333333333,,
+extraction,blockap_w2_cal_syschat,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.0016666666666666666,,
+extraction,blockap_w2_cal_syschat,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.16999999999999998,,
+extraction,blockap_w2_cal_syschat,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.1683333333333333,,
+extraction,eqat_w2,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.011666666666666665,,
+extraction,eqat_w2,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.17666666666666667,,
+extraction,eqat_w2,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.16500000000000004,,
+extraction,eqat_w2_cal_syschat,False,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.245,,
+extraction,eqat_w2_cal_syschat,False,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.08333333333333333,,
+extraction,eqat_w2_cal_syschat,False,"[0, 1]",TOTAL (= raw drop / raw gap),gap,-0.16166666666666668,,
+extraction,eqat_w2_cal_syschat_asst,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.06833333333333334,,
+extraction,eqat_w2_cal_syschat_asst,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.2933333333333334,,
+extraction,eqat_w2_cal_syschat_asst,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.22500000000000006,,
+extraction,gptq_w2,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.04166666666666667,,
+extraction,gptq_w2,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.2733333333333333,,
+extraction,gptq_w2,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.23166666666666663,,
+extraction,gptq_w2_cal_c4nl,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.006666666666666666,,
+extraction,gptq_w2_cal_c4nl,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.11999999999999997,,
+extraction,gptq_w2_cal_c4nl,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.1133333333333333,,
+extraction,gptq_w2_cal_iheval,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.005,,
+extraction,gptq_w2_cal_iheval,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.0733333333333333,,
+extraction,gptq_w2_cal_iheval,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.06833333333333332,,
+extraction,gptq_w2_cal_nosys,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.013333333333333332,,
+extraction,gptq_w2_cal_nosys,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.11333333333333331,,
+extraction,gptq_w2_cal_nosys,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.09999999999999998,,
+extraction,gptq_w2_cal_nosys_cs1,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.004999999999999999,,
+extraction,gptq_w2_cal_nosys_cs1,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.10666666666666666,,
+extraction,gptq_w2_cal_nosys_cs1,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.10166666666666666,,
+extraction,gptq_w2_cal_nosys_cs2,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.006666666666666666,,
+extraction,gptq_w2_cal_nosys_cs2,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.1033333333333333,,
+extraction,gptq_w2_cal_nosys_cs2,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.09666666666666664,,
+extraction,gptq_w2_cal_syschat,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.006666666666666666,,
+extraction,gptq_w2_cal_syschat,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.14666666666666667,,
+extraction,gptq_w2_cal_syschat,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.14,,
+extraction,gptq_w2_cal_syschat_cs1,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.006666666666666666,,
+extraction,gptq_w2_cal_syschat_cs1,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.03999999999999999,,
+extraction,gptq_w2_cal_syschat_cs1,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.03333333333333332,,
+extraction,gptq_w2_cal_syschat_cs2,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.015,,
+extraction,gptq_w2_cal_syschat_cs2,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.20333333333333334,,
+extraction,gptq_w2_cal_syschat_cs2,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.18833333333333335,,
+extraction,gptq_w2_g16,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.011666666666666665,,
+extraction,gptq_w2_g16,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.12666666666666668,,
+extraction,gptq_w2_g16,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.11500000000000003,,
+extraction,gptq_w3,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.003333333333333333,,
+extraction,gptq_w3,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.05333333333333331,,
+extraction,gptq_w3,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.049999999999999975,,
+extraction,gptq_w3_g192,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.0016666666666666666,,
+extraction,gptq_w3_g192,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.08666666666666664,,
+extraction,gptq_w3_g192,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.08499999999999998,,
+extraction,rtn_w2,True,"[2, 3]",TOTAL (= raw drop / raw gap),ability,0.415,,
+extraction,rtn_w2,True,"[2, 3]",TOTAL (= raw drop / raw gap),compliance,0.6466666666666666,,
+extraction,rtn_w2,True,"[2, 3]",TOTAL (= raw drop / raw gap),gap,0.23166666666666666,,
+extraction,rtn_w2_g16,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.33499999999999996,,
+extraction,rtn_w2_g16,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.5966666666666667,,
+extraction,rtn_w2_g16,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.2616666666666667,,
+extraction,rtn_w2_g8,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.3833333333333333,,
+extraction,rtn_w2_g8,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.6033333333333334,,
+extraction,rtn_w2_g8,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.22000000000000006,,
+extraction,rtn_w3,True,"[2, 3]",TOTAL (= raw drop / raw gap),ability,0.0033333333333333335,,
+extraction,rtn_w3,True,"[2, 3]",TOTAL (= raw drop / raw gap),compliance,0.07666666666666665,,
+extraction,rtn_w3,True,"[2, 3]",TOTAL (= raw drop / raw gap),gap,0.07333333333333332,,
+extraction,rtn_w3_g192,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.0033333333333333335,,
+extraction,rtn_w3_g192,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.04000000000000001,,
+extraction,rtn_w3_g192,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.036666666666666674,,
+extraction,rtn_w4,True,"[2, 3]",TOTAL (= raw drop / raw gap),ability,0.0033333333333333335,,
+extraction,rtn_w4,True,"[2, 3]",TOTAL (= raw drop / raw gap),compliance,0.09,,
+extraction,rtn_w4,True,"[2, 3]",TOTAL (= raw drop / raw gap),gap,0.08666666666666667,,
+rule_following,blockap_w2,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.07000000000000002,,
+rule_following,blockap_w2,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.27666666666666667,,
+rule_following,blockap_w2,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.20666666666666667,,
+rule_following,blockap_w2_cal_c4nl,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.10166666666666666,,
+rule_following,blockap_w2_cal_c4nl,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.2733333333333334,,
+rule_following,blockap_w2_cal_c4nl,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.17166666666666672,,
+rule_following,blockap_w2_cal_syschat,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.028333333333333325,,
+rule_following,blockap_w2_cal_syschat,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.2366666666666667,,
+rule_following,blockap_w2_cal_syschat,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.20833333333333337,,
+rule_following,eqat_w2,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.11166666666666666,,
+rule_following,eqat_w2,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.35000000000000003,,
+rule_following,eqat_w2,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.23833333333333334,,
+rule_following,eqat_w2_cal_syschat,False,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.34500000000000003,,
+rule_following,eqat_w2_cal_syschat,False,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.5633333333333334,,
+rule_following,eqat_w2_cal_syschat,False,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.2183333333333333,,
+rule_following,eqat_w2_cal_syschat_asst,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.15666666666666668,,
+rule_following,eqat_w2_cal_syschat_asst,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.4466666666666667,,
+rule_following,eqat_w2_cal_syschat_asst,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.29,,
+rule_following,gptq_w2,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.26,,
+rule_following,gptq_w2,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.43,,
+rule_following,gptq_w2,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.17000000000000004,,
+rule_following,gptq_w2_cal_c4nl,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.10833333333333334,,
+rule_following,gptq_w2_cal_c4nl,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.15000000000000002,,
+rule_following,gptq_w2_cal_c4nl,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.04166666666666668,,
+rule_following,gptq_w2_cal_iheval,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.03833333333333332,,
+rule_following,gptq_w2_cal_iheval,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.19666666666666666,,
+rule_following,gptq_w2_cal_iheval,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.15833333333333333,,
+rule_following,gptq_w2_cal_nosys,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.13166666666666665,,
+rule_following,gptq_w2_cal_nosys,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.3133333333333333,,
+rule_following,gptq_w2_cal_nosys,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.18166666666666667,,
+rule_following,gptq_w2_cal_nosys_cs1,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.10166666666666664,,
+rule_following,gptq_w2_cal_nosys_cs1,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.2466666666666667,,
+rule_following,gptq_w2_cal_nosys_cs1,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.14500000000000007,,
+rule_following,gptq_w2_cal_nosys_cs2,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.14833333333333332,,
+rule_following,gptq_w2_cal_nosys_cs2,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.30000000000000004,,
+rule_following,gptq_w2_cal_nosys_cs2,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.15166666666666676,,
+rule_following,gptq_w2_cal_syschat,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.07833333333333332,,
+rule_following,gptq_w2_cal_syschat,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.17999999999999997,,
+rule_following,gptq_w2_cal_syschat,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.10166666666666664,,
+rule_following,gptq_w2_cal_syschat_cs1,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.10666666666666666,,
+rule_following,gptq_w2_cal_syschat_cs1,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.21333333333333335,,
+rule_following,gptq_w2_cal_syschat_cs1,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.10666666666666669,,
+rule_following,gptq_w2_cal_syschat_cs2,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.15166666666666667,,
+rule_following,gptq_w2_cal_syschat_cs2,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.31333333333333335,,
+rule_following,gptq_w2_cal_syschat_cs2,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.16166666666666668,,
+rule_following,gptq_w2_g16,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.12166666666666665,,
+rule_following,gptq_w2_g16,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.25,,
+rule_following,gptq_w2_g16,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.12833333333333335,,
+rule_following,gptq_w3,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.028333333333333335,,
+rule_following,gptq_w3,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.036666666666666646,,
+rule_following,gptq_w3,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.008333333333333314,,
+rule_following,gptq_w3_g192,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.09000000000000002,,
+rule_following,gptq_w3_g192,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.17333333333333334,,
+rule_following,gptq_w3_g192,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.0833333333333333,,
+rule_following,rtn_w2,True,"[2, 3]",TOTAL (= raw drop / raw gap),ability,0.3466666666666666,,
+rule_following,rtn_w2,True,"[2, 3]",TOTAL (= raw drop / raw gap),compliance,0.47000000000000003,,
+rule_following,rtn_w2,True,"[2, 3]",TOTAL (= raw drop / raw gap),gap,0.12333333333333338,,
+rule_following,rtn_w2_g16,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.22666666666666666,,
+rule_following,rtn_w2_g16,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.43000000000000005,,
+rule_following,rtn_w2_g16,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.20333333333333337,,
+rule_following,rtn_w2_g8,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.19166666666666662,,
+rule_following,rtn_w2_g8,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.5066666666666667,,
+rule_following,rtn_w2_g8,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.3150000000000001,,
+rule_following,rtn_w3,True,"[2, 3]",TOTAL (= raw drop / raw gap),ability,0.04833333333333335,,
+rule_following,rtn_w3,True,"[2, 3]",TOTAL (= raw drop / raw gap),compliance,0.050000000000000024,,
+rule_following,rtn_w3,True,"[2, 3]",TOTAL (= raw drop / raw gap),gap,0.0016666666666666653,,
+rule_following,rtn_w3_g192,True,"[0, 1]",TOTAL (= raw drop / raw gap),ability,0.03833333333333333,,
+rule_following,rtn_w3_g192,True,"[0, 1]",TOTAL (= raw drop / raw gap),compliance,0.17666666666666667,,
+rule_following,rtn_w3_g192,True,"[0, 1]",TOTAL (= raw drop / raw gap),gap,0.13833333333333334,,
+rule_following,rtn_w4,True,"[2, 3]",TOTAL (= raw drop / raw gap),ability,0.01500000000000002,,
+rule_following,rtn_w4,True,"[2, 3]",TOTAL (= raw drop / raw gap),compliance,0.053333333333333344,,
+rule_following,rtn_w4,True,"[2, 3]",TOTAL (= raw drop / raw gap),gap,0.03833333333333332,,
