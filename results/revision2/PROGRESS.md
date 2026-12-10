@@ -50,3 +50,5 @@ Running total, Phase 1: **<= 15 H100-min of 60** (upper bound from app lifetimes
   which is unavailable in this workspace.
 - Throughput note: 5 prompts give no usable tokens/s estimate; the full-run cost uses the repo's recorded 15-20 min per
   900-prompt seed. Cold-start overhead with an image already built: about 2-3 min per container.
+
+- 2026-12-10 regression on revision2 @ c594625 (clean worktree): `make figures` -> **ALL RESULTS REPRODUCED**; only `oss_dose_response.pdf` bytes differ (same as baseline).
