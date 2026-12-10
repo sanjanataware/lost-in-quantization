@@ -35,7 +35,7 @@ gen_image = (
     .pip_install("vllm==0.10.2", "transformers==4.56.2", "pyyaml")
     .env({"HF_HOME": "/cache/hf", "VLLM_LOGGING_LEVEL": "WARNING"})
     .add_local_dir(ROOT / "ihc", "/app/ihc", ignore=IGN)
-    .add_local_dir(ROOT / "data" / "revision2", "/app/data/revision2", ignore=["*.md"])
+    .add_local_dir(ROOT / "data" / "revision2", "/app/data/revision2", ignore=["*.md", "bench_src"])
 )
 orch_image = modal.Image.debian_slim(python_version="3.11").add_local_dir(ROOT / "ihc", "/app/ihc", ignore=IGN)
 
@@ -156,7 +156,9 @@ def selftest() -> dict:
 
 
 @app.local_entrypoint()
-def main(stage: str = "task4", selftest_only: bool = False):
+def main(stage: str = "task4", selftest_only: bool = False, smoke10: bool = False):
     if selftest_only:
         print(selftest.remote()); return
+    if smoke10:  # Task 10 smoke test (plan §8.6): bf16, seed 0, 5 prompts
+        print(generate.remote("bf16", 0, "smoke10.jsonl", "smoke10")); return
     print(orchestrate.remote(stage))  # blocking; with --detach it keeps running if this client disconnects

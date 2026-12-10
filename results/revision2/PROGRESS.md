@@ -72,3 +72,8 @@ Running total, Phase 1: **<= 15 H100-min of 60** (upper bound from app lifetimes
   - Generation: 17,780 prompts and about 32M output tokens at 540-720 tok/s per container, so 12.3-16.4 H100-h.
   - Cold starts: 0.7-1.4 H100-h.
   - **Total about 15-20 H100-h, about $60-79** at $3.95/h. Wall clock about 3-5 h (14 GPU containers in parallel).
+
+## Phase 2 smoke ledger (budget 60 H100-min)
+| Date | Test | App | H100-min (upper bound) | Outcome |
+|---|---|---|---|---|
+| 2026-12-10 | Task 10 smoke: bf16 (rebuilt), seed 0, 5 prompts (estimate ~6 H100-min: 42 GB load + vLLM start) | ihc-revision2-pipeline | (pending) | |

@@ -212,6 +212,23 @@ def test_controls_analysis_synthetic():
     print("controls analysis (synthetic): ok")
 
 
+def test_benchmark_scoring():
+    import score_benchmarks as sb
+    assert sb.gsm8k_score("so 3+4=7\n#### 7", "7") == dict(correct_metric=True, metric_secondary=True, extracted="7")
+    r = sb.gsm8k_score("The total is $1,250.", "1250"); assert r["correct_metric"] and not r["metric_secondary"]
+    assert not sb.gsm8k_score("#### 12\nWait, actually 13", "12")["correct_metric"]  # flexible = LAST number
+    assert sb.gsm8k_score("#### 12\nWait, actually 13", "12")["metric_secondary"]
+    assert not sb.gsm8k_score("", "5")["correct_metric"]
+    assert sb.mmlu_score("Reasoning... Answer: C", "C")["correct_metric"]
+    assert sb.mmlu_score("Answer: A ... final Answer: **B**", "B")["correct_metric"]
+    assert sb.mmlu_score("(D)", "D")["correct_metric"]
+    assert not sb.mmlu_score("I think it is B or C", "B")["correct_metric"]
+    ev = dict(setting="mmlu", task="bench_mmlu", example_id="1", group_id="1", answer={"gold": "A"})
+    r = sb.score_one(ev, dict(uid="u", precision="p", seed=0, response="Answer: A", think_unfinished=True))
+    assert r["correct_checker_only"] and not r["correct"]  # no final channel -> not correct
+    print("benchmark scoring: ok")
+
+
 if __name__ == "__main__":
     test_failure_categories()
     test_effective_bits()
@@ -221,4 +238,5 @@ if __name__ == "__main__":
     test_controls()
     test_swap_exclusivity_and_scoring()
     test_controls_analysis_synthetic()
+    test_benchmark_scoring()
     print("\nALL REVISION-2 TESTS PASSED")
