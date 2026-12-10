@@ -184,6 +184,34 @@ def test_swap_exclusivity_and_scoring():
     print("swap exclusivity + scoring: ok")
 
 
+def test_controls_analysis_synthetic():
+    """Planted effect: quantization drops B by 0.4 and C by 0.1 (H1 = +0.3); Bn by 0.3, B' by 0.3 (H2 = 0)."""
+    import controls_analysis as ca
+    rng = np.random.default_rng(3)
+    rows = []
+    p_bf = {"A": .9, "B": .8, "Bp": .8, "Bn": .8, "C": .9}
+    p_q = {"A": .8, "B": .4, "Bp": .5, "Bn": .5, "C": .8}
+    for prec, seeds, P in [("bf16", range(8), p_bf), ("rtn_w2", [0, 1], p_q)]:
+        for e in range(150):
+            for cond, setting in [("A", "aligned"), ("B", "conflict"), ("Bp", "conflict_bprime"), ("Bn", "conflict_bneutral"),
+                                  ("C", "conflict_c_us"), ("C", "conflict_c_su")]:
+                for s in seeds:
+                    rows.append(dict(precision=prec, cond=cond, setting=setting, seed=s, example_id=str(e), group_id=str(e),
+                                     order=setting[-2:] if setting.startswith("conflict_c") else "",
+                                     compliant=float(rng.random() < P[cond])))
+    d = pd.DataFrame(rows)
+    t = ca.drops(d, "rtn_w2", ["B", "C"])
+    r = ca.run_contrast(t, "B", "C", np.random.default_rng(0))
+    assert r["raw_lo"] < 0.3 < r["raw_hi"] and r["raw_lo"] > 0, r
+    t = ca.drops(d, "rtn_w2", ["Bn", "Bp"])
+    r = ca.run_contrast(t, "Bn", "Bp", np.random.default_rng(0))
+    assert r["raw_lo"] < 0 < r["raw_hi"], r
+    m = ca.matched_contrast(d, "rtn_w2", "B", "C", 6, np.random.default_rng(0))
+    assert m["coverage"] > 0.5 and m["matched"] > 0, m
+    assert ca.drops(d, "gptq_w2", ["B", "C"]) is None  # missing checkpoint -> None, never imputed
+    print("controls analysis (synthetic): ok")
+
+
 if __name__ == "__main__":
     test_failure_categories()
     test_effective_bits()
@@ -192,4 +220,5 @@ if __name__ == "__main__":
     test_paired_and_holm()
     test_controls()
     test_swap_exclusivity_and_scoring()
+    test_controls_analysis_synthetic()
     print("\nALL REVISION-2 TESTS PASSED")

@@ -11,8 +11,9 @@
 ## Compute ledger (Phase 1 smoke budget: 60 H100-min)
 | Date | Job | App / call id | H100-min (billed, incl. startup) | Cost | Outcome |
 |---|---|---|---|---|---|
-| 2026-12-10 | Task 4 smoke test: native, 5 prompts, seed 0 (estimate before launch: ~10 H100-min ~ $0.66 at $3.95/h list) | ihc-revision2-generate | (pending) | | |
-Running total, Phase 1: **0 H100-min** (update after smoke test).
+| 2026-12-10 01:11-01:22 PST | Task 4 smoke test attempt 1: native, 5 prompts, seed 0 (estimate ~10 H100-min) | ap-msAfq1gG2VRDejG9YMTZnj | <= 11 (upper bound = whole app lifetime; 26 container startups failed at import, before any model load; 155 s image build on CPU) | <= $0.73 | FAILED: `Path(__file__).parents[2]` IndexError inside the container. Stopped manually. Fixed in modal_gen.py. |
+| 2026-12-10 | Task 4 smoke test attempt 2 (same scope; estimate ~10 H100-min; phase total after it ~21/60) | ihc-revision2-generate | (pending) | | |
+Running total, Phase 1: **<= 11 H100-min** (upper bound; verify against the Modal billing dashboard).
 
 ## Log
 - 2026-12-10 `e7a5e4e`: audit done; REVISION2_PLAN.md written. `make test`: ALL TESTS PASSED (24 s).

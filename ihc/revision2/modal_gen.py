@@ -18,7 +18,9 @@ from pathlib import Path
 
 import modal
 
-ROOT = Path(__file__).resolve().parents[2]
+_HERE = Path(__file__).resolve()
+# in the container this module sits at /root/modal_gen.py (no parents[2]); local paths are only used locally
+ROOT = _HERE.parents[2] if len(_HERE.parents) > 2 else _HERE.parent
 USE_CKPTS = os.environ.get("IHC_R2_CKPTS") == "1"
 
 image = (

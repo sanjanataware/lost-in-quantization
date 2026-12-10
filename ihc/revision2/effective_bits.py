@@ -149,8 +149,16 @@ def report(df, pc, mx_bytes, zstats):
         L.append(f"- **{m} {int(b)}b/g{int(g)}**: b-bit zero: {f.iloc[1]}; int8 zero: {f.iloc[2]}.")
     L += ["", "## Scale precision", ""]
     if zstats:
-        L += ["Measured for RTN on the native weights (`rtn_zero_point_stats.json`; the weight-error column reproduces the",
-              "recorded `weight_rel_err_vs_native` medians in `results/meta/`, validating the MXFP4 decoding):", "",
+        chk = []
+        for b in (2, 4):
+            mp = OUT.parent / "meta" / f"rtn-w{b}-g32.json"
+            if mp.exists() and f"{b}b_g32" in zstats:
+                rec = json.loads(mp.read_text())["weight_rel_err_vs_native"]["median"]
+                got = zstats[f"{b}b_g32"]["weight_rel_err_vs_native"]["median"]
+                chk.append(f"RTN {b}b/g32: recomputed {got:.6f} vs recorded {rec:.6f} (|diff| {abs(got - rec):.1e}, "
+                           f"{'MATCH to 4 decimals' if abs(got - rec) < 5e-5 else 'MISMATCH'})")
+        L += ["Measured for RTN on the native weights (`rtn_zero_point_stats.json`). Decoding check against the recorded",
+              "`weight_rel_err_vs_native` medians in `results/meta/`: " + "; ".join(chk) + ".", "",
               "| grid | weight rel. err (median) | scales < fp16 min normal | max rel. scale error in fp16 | weights changed (fp16 scale) | weights changed (bf16 scale) | zeros out of b-bit range |",
               "|---|---|---|---|---|---|---|"]
         for k, z in zstats.items():
