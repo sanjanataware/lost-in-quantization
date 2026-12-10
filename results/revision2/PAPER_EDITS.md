@@ -13,8 +13,11 @@ this repository. Numbers come from `results/revision2/*` (exact CIs are in the C
 > (median +0.15 in each analysis; CI above zero in 40–41 of 46 intact task × checkpoint cells). Generation failures
 > contribute between −0.04 and +0.03 to the raw gaps, against a median raw gap of +0.14.
 
-**Do not add:** any claim that quantization damages a hierarchy-specific mechanism. The current evidence compares
-conflict with non-conflict items, and the stronger controls (Task 4) are still pending.
+**May add (Task 4, §6):** "the excess degradation is specific to conflicts resolved through the role hierarchy:
+when the same conflict is resolved by an explicit instruction within the user turn, 2-bit quantization degrades it no
+more than non-conflict tasks."
+**Do not add:** that quantization damages a dedicated hierarchy *mechanism*. The C condition is also easier, and
+the evidence is behavioural.
 
 ## 2. Results: EfficientQAT / E2E-QP (needs qualification)
 The paper describes larger observed compliance-retention drops than ability-retention drops when E2E-QP follows
