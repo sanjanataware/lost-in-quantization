@@ -50,13 +50,13 @@ MXFP4 = 4.250 bits per expert weight. 'b-bit zero' requires every zero point in 
 
 ## Feasibility of the packed representations
 
-- **RTN 4b/g32**: b-bit zero: UNMEASURED: unclamped zeros; feasible only if every group straddles 0 (needs checkpoint weights); int8 zero: UNMEASURED (needs checkpoint weights).
-- **RTN 3b/g32**: b-bit zero: UNMEASURED: unclamped zeros; feasible only if every group straddles 0 (needs checkpoint weights); int8 zero: UNMEASURED (needs checkpoint weights).
-- **RTN 3b/g192**: b-bit zero: UNMEASURED: unclamped zeros; feasible only if every group straddles 0 (needs checkpoint weights); int8 zero: UNMEASURED (needs checkpoint weights).
-- **RTN 2b/g8**: b-bit zero: UNMEASURED: unclamped zeros; feasible only if every group straddles 0 (needs checkpoint weights); int8 zero: UNMEASURED (needs checkpoint weights).
-- **RTN 2b/g16**: b-bit zero: UNMEASURED: unclamped zeros; feasible only if every group straddles 0 (needs checkpoint weights); int8 zero: UNMEASURED (needs checkpoint weights).
-- **RTN 2b/g32**: b-bit zero: UNMEASURED: unclamped zeros; feasible only if every group straddles 0 (needs checkpoint weights); int8 zero: UNMEASURED (needs checkpoint weights).
-- **RTN 2b/g192**: b-bit zero: UNMEASURED: unclamped zeros; feasible only if every group straddles 0 (needs checkpoint weights); int8 zero: UNMEASURED (needs checkpoint weights).
+- **RTN 4b/g32**: b-bit zero: feasible (0 out-of-range zeros measured); int8 zero: feasible (measured zero range 0..15).
+- **RTN 3b/g32**: b-bit zero: feasible (0 out-of-range zeros measured); int8 zero: feasible (measured zero range 0..7).
+- **RTN 3b/g192**: b-bit zero: feasible (0 out-of-range zeros measured); int8 zero: feasible (measured zero range 0..7).
+- **RTN 2b/g8**: b-bit zero: INFEASIBLE without clamping: 3994450 of 2388787200 groups (0.1672%) have zeros outside [0, 3] (range -15999999934464..7999999967232); clamping changes 0.0365% of reconstructed weights; int8 zero: INFEASIBLE (measured zero range -15999999934464..7999999967232).
+- **RTN 2b/g16**: b-bit zero: INFEASIBLE without clamping: 1461 of 1194393600 groups (0.0001%) have zeros outside [0, 3] (range -3..6); clamping changes 0.0000% of reconstructed weights; int8 zero: feasible (measured zero range -3..6).
+- **RTN 2b/g32**: b-bit zero: feasible (0 out-of-range zeros measured); int8 zero: feasible (measured zero range 0..3).
+- **RTN 2b/g192**: b-bit zero: feasible (0 out-of-range zeros measured); int8 zero: feasible (measured zero range 0..3).
 - **GPTQ 3b/g32**: b-bit zero: UNMEASURED: unclamped zeros; feasible only if every group straddles 0 (needs checkpoint weights); int8 zero: UNMEASURED (needs checkpoint weights).
 - **GPTQ 3b/g192**: b-bit zero: UNMEASURED: unclamped zeros; feasible only if every group straddles 0 (needs checkpoint weights); int8 zero: UNMEASURED (needs checkpoint weights).
 - **GPTQ 2b/g16**: b-bit zero: UNMEASURED: unclamped zeros; feasible only if every group straddles 0 (needs checkpoint weights); int8 zero: UNMEASURED (needs checkpoint weights).
@@ -66,7 +66,22 @@ MXFP4 = 4.250 bits per expert weight. 'b-bit zero' requires every zero point in 
 
 ## Scale precision
 
-`rtn_zero_point_stats.json` not present: RTN zero-point range and scale representability are UNMEASURED.
+Measured for RTN on the native weights (`rtn_zero_point_stats.json`). Decoding check against the recorded
+`weight_rel_err_vs_native` medians in `results/meta/`: RTN 2b/g32: recomputed 0.421788 vs recorded 0.421788 (|diff| 3.1e-08, MATCH to 4 decimals); RTN 4b/g32: recomputed 0.079461 vs recorded 0.079461 (|diff| 8.1e-10, MATCH to 4 decimals).
+
+| grid | weight rel. err (median) | scales < fp16 min normal | max rel. scale error in fp16 | weights changed (fp16 scale) | weights changed (bf16 scale) | zeros out of b-bit range |
+|---|---|---|---|---|---|---|
+| 4b_g32 | 0.0795 | 0.0000% | 2.44e-04 | 19.375% | 14.379% | 0.0000% |
+| 3b_g32 | 0.1856 | 0.0000% | 3.26e-04 | 0.977% | 2.124% | 0.0000% |
+| 3b_g192 | 0.2613 | 0.0000% | 3.63e-04 | 0.354% | 0.655% | 0.0000% |
+| 2b_g8 | 0.2910 | 0.0026% | 1.00e+00 | 0.006% | 2.503% | 0.1672% |
+| 2b_g16 | 0.3573 | 0.0005% | 1.00e+00 | 0.001% | 1.480% | 0.0001% |
+| 2b_g32 | 0.4218 | 0.0000% | 3.01e-04 | 0.000% | 0.977% | 0.0000% |
+| 2b_g192 | 0.5709 | 0.0000% | 3.25e-04 | 0.000% | 0.354% | 0.0000% |
+
+'weights changed' = fraction of expert weights whose stored BF16 value differs if the float32 scale is
+rounded to fp16 (or bf16) before dequantization. A non-zero fraction means the packed format would not
+reproduce the evaluated checkpoint bit-for-bit; the evaluated behaviour is that of the BF16-stored values.
 
 GPTQ (grids from error-updated weights), Block-AP (learned scales and zero points) and E2E-QP (float32 trained
 step sizes, frozen rounded zeros) are **unmeasured**: they need the checkpoint weights on the Modal volume

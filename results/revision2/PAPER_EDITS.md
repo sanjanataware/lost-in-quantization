@@ -60,8 +60,11 @@ Proposed text:
 > the release; 2b/g16 and 3b/g32 are only slightly smaller."
 
 Further changes:
-- Add the zero-point feasibility caveat from `effective_bits.md`: zero points are unclamped, so b-bit zero storage is
-  not exact for every grid.
+- Add the zero-point feasibility note from `effective_bits.md`. Zero points are unclamped, but for RTN on the released
+  weights they fall outside [0, 2^b−1] in only 0.17% of groups at 2b/g8, 0.0001% at 2b/g16 and 0% elsewhere, so a
+  b-bit zero is nearly exact for RTN. Rounding scales to fp16 would change some stored BF16 values (up to 19% at
+  4b/g32, ≤ 1% at 2–3 bits), so a packed model would not reproduce the evaluated checkpoints bit for bit. GPTQ,
+  Block-AP and E2E-QP are unmeasured.
 - Replace any wording that implies compression relative to the released model.
 - Proposed table: `effective_bits.csv`, using the rows for stored, b-bit zero, int8 zero and fp16 zero.
 

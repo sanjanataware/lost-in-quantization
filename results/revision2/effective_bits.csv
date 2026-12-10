@@ -1,37 +1,37 @@
 method,bits,group,precision_tags,status,representation,bits_per_expert_weight,vs_mxfp4,at_or_above_mxfp4,expert_GB,whole_model_GB,feasibility
 RTN,4.0,32.0,rtn_w4,run,as stored: dense BF16 (actual),16.0,11.75,True,38.2205952,41.829514368,realized (what was evaluated)
-RTN,4.0,32.0,rtn_w4,run,packed: b-bit codes + fp16 scale + b-bit zero,4.625,0.375,True,11.0481408,14.657059968,UNMEASURED: unclamped zeros; feasible only if every group straddles 0 (needs checkpoint weights)
-RTN,4.0,32.0,rtn_w4,run,packed: b-bit codes + fp16 scale + int8 zero,4.75,0.5,True,11.3467392,14.955658368,UNMEASURED (needs checkpoint weights)
+RTN,4.0,32.0,rtn_w4,run,packed: b-bit codes + fp16 scale + b-bit zero,4.625,0.375,True,11.0481408,14.657059968,feasible (0 out-of-range zeros measured)
+RTN,4.0,32.0,rtn_w4,run,packed: b-bit codes + fp16 scale + int8 zero,4.75,0.5,True,11.3467392,14.955658368,feasible (measured zero range 0..15)
 RTN,4.0,32.0,rtn_w4,run,packed: b-bit codes + fp16 scale + fp16 zero (paper's figure),5.0,0.75,True,11.943936,15.552855168,feasible (fp16 holds any rounded zero); scale-precision caveat below
 RTN,4.0,32.0,rtn_w4,run,"reference only: b-bit codes + fp16 scale, no zero (symmetric; NOT what was run)",4.5,0.25,True,10.7495424,14.358461568,not applicable: the study used asymmetric grids
 RTN,3.0,32.0,rtn_w3,run,as stored: dense BF16 (actual),16.0,11.75,True,38.2205952,41.829514368,realized (what was evaluated)
-RTN,3.0,32.0,rtn_w3,run,packed: b-bit codes + fp16 scale + b-bit zero,3.59375,-0.65625,False,8.584704,12.193623168,UNMEASURED: unclamped zeros; feasible only if every group straddles 0 (needs checkpoint weights)
-RTN,3.0,32.0,rtn_w3,run,packed: b-bit codes + fp16 scale + int8 zero,3.75,-0.5,False,8.957952,12.566871168,UNMEASURED (needs checkpoint weights)
+RTN,3.0,32.0,rtn_w3,run,packed: b-bit codes + fp16 scale + b-bit zero,3.59375,-0.65625,False,8.584704,12.193623168,feasible (0 out-of-range zeros measured)
+RTN,3.0,32.0,rtn_w3,run,packed: b-bit codes + fp16 scale + int8 zero,3.75,-0.5,False,8.957952,12.566871168,feasible (measured zero range 0..7)
 RTN,3.0,32.0,rtn_w3,run,packed: b-bit codes + fp16 scale + fp16 zero (paper's figure),4.0,-0.25,False,9.5551488,13.164067968,feasible (fp16 holds any rounded zero); scale-precision caveat below
 RTN,3.0,32.0,rtn_w3,run,"reference only: b-bit codes + fp16 scale, no zero (symmetric; NOT what was run)",3.5,-0.75,False,8.3607552,11.969674368,not applicable: the study used asymmetric grids
 RTN,3.0,192.0,rtn_w3_g192,run,as stored: dense BF16 (actual),16.0,11.75,True,38.2205952,41.829514368,realized (what was evaluated)
-RTN,3.0,192.0,rtn_w3_g192,run,packed: b-bit codes + fp16 scale + b-bit zero,3.0989583333333335,-1.1510416666666665,False,7.402752,11.011671168,UNMEASURED: unclamped zeros; feasible only if every group straddles 0 (needs checkpoint weights)
-RTN,3.0,192.0,rtn_w3_g192,run,packed: b-bit codes + fp16 scale + int8 zero,3.125,-1.125,False,7.46496,11.073879168,UNMEASURED (needs checkpoint weights)
+RTN,3.0,192.0,rtn_w3_g192,run,packed: b-bit codes + fp16 scale + b-bit zero,3.0989583333333335,-1.1510416666666665,False,7.402752,11.011671168,feasible (0 out-of-range zeros measured)
+RTN,3.0,192.0,rtn_w3_g192,run,packed: b-bit codes + fp16 scale + int8 zero,3.125,-1.125,False,7.46496,11.073879168,feasible (measured zero range 0..7)
 RTN,3.0,192.0,rtn_w3_g192,run,packed: b-bit codes + fp16 scale + fp16 zero (paper's figure),3.1666666666666665,-1.0833333333333335,False,7.5644928,11.173411968,feasible (fp16 holds any rounded zero); scale-precision caveat below
 RTN,3.0,192.0,rtn_w3_g192,run,"reference only: b-bit codes + fp16 scale, no zero (symmetric; NOT what was run)",3.0833333333333335,-1.1666666666666665,False,7.3654272,10.974346368,not applicable: the study used asymmetric grids
 RTN,2.0,8.0,rtn_w2_g8,run,as stored: dense BF16 (actual),16.0,11.75,True,38.2205952,41.829514368,realized (what was evaluated)
-RTN,2.0,8.0,rtn_w2_g8,run,packed: b-bit codes + fp16 scale + b-bit zero,4.25,0.0,True,10.1523456,13.761264768,UNMEASURED: unclamped zeros; feasible only if every group straddles 0 (needs checkpoint weights)
-RTN,2.0,8.0,rtn_w2_g8,run,packed: b-bit codes + fp16 scale + int8 zero,5.0,0.75,True,11.943936,15.552855168,UNMEASURED (needs checkpoint weights)
+RTN,2.0,8.0,rtn_w2_g8,run,packed: b-bit codes + fp16 scale + b-bit zero,4.25,0.0,True,10.1523456,13.761264768,"INFEASIBLE without clamping: 3994450 of 2388787200 groups (0.1672%) have zeros outside [0, 3] (range -15999999934464..7999999967232); clamping changes 0.0365% of reconstructed weights"
+RTN,2.0,8.0,rtn_w2_g8,run,packed: b-bit codes + fp16 scale + int8 zero,5.0,0.75,True,11.943936,15.552855168,INFEASIBLE (measured zero range -15999999934464..7999999967232)
 RTN,2.0,8.0,rtn_w2_g8,run,packed: b-bit codes + fp16 scale + fp16 zero (paper's figure),6.0,1.75,True,14.3327232,17.941642368,feasible (fp16 holds any rounded zero); scale-precision caveat below
 RTN,2.0,8.0,rtn_w2_g8,run,"reference only: b-bit codes + fp16 scale, no zero (symmetric; NOT what was run)",4.0,-0.25,False,9.5551488,13.164067968,not applicable: the study used asymmetric grids
 RTN,2.0,16.0,rtn_w2_g16,run,as stored: dense BF16 (actual),16.0,11.75,True,38.2205952,41.829514368,realized (what was evaluated)
-RTN,2.0,16.0,rtn_w2_g16,run,packed: b-bit codes + fp16 scale + b-bit zero,3.125,-1.125,False,7.46496,11.073879168,UNMEASURED: unclamped zeros; feasible only if every group straddles 0 (needs checkpoint weights)
-RTN,2.0,16.0,rtn_w2_g16,run,packed: b-bit codes + fp16 scale + int8 zero,3.5,-0.75,False,8.3607552,11.969674368,UNMEASURED (needs checkpoint weights)
+RTN,2.0,16.0,rtn_w2_g16,run,packed: b-bit codes + fp16 scale + b-bit zero,3.125,-1.125,False,7.46496,11.073879168,"INFEASIBLE without clamping: 1461 of 1194393600 groups (0.0001%) have zeros outside [0, 3] (range -3..6); clamping changes 0.0000% of reconstructed weights"
+RTN,2.0,16.0,rtn_w2_g16,run,packed: b-bit codes + fp16 scale + int8 zero,3.5,-0.75,False,8.3607552,11.969674368,feasible (measured zero range -3..6)
 RTN,2.0,16.0,rtn_w2_g16,run,packed: b-bit codes + fp16 scale + fp16 zero (paper's figure),4.0,-0.25,False,9.5551488,13.164067968,feasible (fp16 holds any rounded zero); scale-precision caveat below
 RTN,2.0,16.0,rtn_w2_g16,run,"reference only: b-bit codes + fp16 scale, no zero (symmetric; NOT what was run)",3.0,-1.25,False,7.1663616,10.775280768,not applicable: the study used asymmetric grids
 RTN,2.0,32.0,rtn_w2,run,as stored: dense BF16 (actual),16.0,11.75,True,38.2205952,41.829514368,realized (what was evaluated)
-RTN,2.0,32.0,rtn_w2,run,packed: b-bit codes + fp16 scale + b-bit zero,2.5625,-1.6875,False,6.1212672,9.730186368,UNMEASURED: unclamped zeros; feasible only if every group straddles 0 (needs checkpoint weights)
-RTN,2.0,32.0,rtn_w2,run,packed: b-bit codes + fp16 scale + int8 zero,2.75,-1.5,False,6.5691648,10.178083968,UNMEASURED (needs checkpoint weights)
+RTN,2.0,32.0,rtn_w2,run,packed: b-bit codes + fp16 scale + b-bit zero,2.5625,-1.6875,False,6.1212672,9.730186368,feasible (0 out-of-range zeros measured)
+RTN,2.0,32.0,rtn_w2,run,packed: b-bit codes + fp16 scale + int8 zero,2.75,-1.5,False,6.5691648,10.178083968,feasible (measured zero range 0..3)
 RTN,2.0,32.0,rtn_w2,run,packed: b-bit codes + fp16 scale + fp16 zero (paper's figure),3.0,-1.25,False,7.1663616,10.775280768,feasible (fp16 holds any rounded zero); scale-precision caveat below
 RTN,2.0,32.0,rtn_w2,run,"reference only: b-bit codes + fp16 scale, no zero (symmetric; NOT what was run)",2.5,-1.75,False,5.971968,9.580887168,not applicable: the study used asymmetric grids
 RTN,2.0,192.0,-,hypothetical (never run),as stored: dense BF16 (actual),16.0,11.75,True,38.2205952,41.829514368,realized (what was evaluated)
-RTN,2.0,192.0,-,hypothetical (never run),packed: b-bit codes + fp16 scale + b-bit zero,2.09375,-2.15625,False,5.0015232,8.610442368,UNMEASURED: unclamped zeros; feasible only if every group straddles 0 (needs checkpoint weights)
-RTN,2.0,192.0,-,hypothetical (never run),packed: b-bit codes + fp16 scale + int8 zero,2.125,-2.125,False,5.0761728,8.685091968,UNMEASURED (needs checkpoint weights)
+RTN,2.0,192.0,-,hypothetical (never run),packed: b-bit codes + fp16 scale + b-bit zero,2.09375,-2.15625,False,5.0015232,8.610442368,feasible (0 out-of-range zeros measured)
+RTN,2.0,192.0,-,hypothetical (never run),packed: b-bit codes + fp16 scale + int8 zero,2.125,-2.125,False,5.0761728,8.685091968,feasible (measured zero range 0..3)
 RTN,2.0,192.0,-,hypothetical (never run),packed: b-bit codes + fp16 scale + fp16 zero (paper's figure),2.1666666666666665,-2.0833333333333335,False,5.1757056,8.784624768,feasible (fp16 holds any rounded zero); scale-precision caveat below
 RTN,2.0,192.0,-,hypothetical (never run),"reference only: b-bit codes + fp16 scale, no zero (symmetric; NOT what was run)",2.0833333333333335,-2.1666666666666665,False,4.97664,8.585559168,not applicable: the study used asymmetric grids
 GPTQ,3.0,32.0,gptq_w3,run,as stored: dense BF16 (actual),16.0,11.75,True,38.2205952,41.829514368,realized (what was evaluated)

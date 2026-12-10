@@ -52,8 +52,9 @@ original paper had already observed.
 - **Checkpoint volumes not visible** from this Modal workspace (`ihc-checkpoints`, `ihc-responses`). The Task 4 full
   run on bf16/quantized and Task 3 need them, or an approved rebuild.
 - **`docs/kariyappa_suh_stages.md` is missing.** It blocks Task 5.
-- **RTN zero-point feasibility.** Measured on CPU from the public native weights if `rtn_zero_point_stats.json` is
-  present; GPTQ, Block-AP and E2E-QP zero ranges are unmeasured (they need the checkpoints).
+- **Zero-point feasibility.** Measured for RTN only, on CPU from the public native weights: out-of-range zeros
+  occur in 0.17% of groups at 2b/g8 and are about 0 elsewhere; the decode check matches `results/meta` to 4 decimals.
+  GPTQ, Block-AP and E2E-QP zero ranges are unmeasured (they need the checkpoints).
 - **`make data` hash mismatch.** It is byte-exact at depth 0 only, because of langdetect nondeterminism at depths
   4/8. This affects Task 9 only.
 
