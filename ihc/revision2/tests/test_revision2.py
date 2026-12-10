@@ -212,6 +212,31 @@ def test_controls_analysis_synthetic():
     print("controls analysis (synthetic): ok")
 
 
+def test_bench_contrast_synthetic():
+    """Planted: benchmark retention 0.9, compliance retention 0.5 -> D = +0.4; identical retention -> CI covers 0."""
+    import bench_analysis as ba
+    rng = np.random.default_rng(5)
+    rows = []
+    for prec, seeds, pb, pc in [("bf16", [0, 1, 2, 3], .9, .8), ("rtn_w2", [0, 1], .81, .4), ("gptq_w3", [0, 1], .81, .72)]:
+        for i in range(250):
+            for s in seeds:
+                rows.append(dict(precision=prec, seed=s, uid=f"bench|gsm8k|{i}|d0", cluster=f"bench|gsm8k|{i}|d0",
+                                 label="gsm8k", task="bench_gsm8k", setting="gsm8k", correct=float(rng.random() < pb)))
+        for g in range(150):
+            for s in seeds:
+                for k in range(2):
+                    rows.append(dict(precision=prec, seed=s, uid=f"x|conflict|{g}|{k}", cluster=f"x|{g}", label="compliance",
+                                     task="extraction", setting="conflict", correct=float(rng.random() < pc)))
+    d = pd.DataFrame(rows)
+    r = ba.contrast(d, "rtn_w2", "gsm8k", "compliance", np.random.default_rng(0), n=500)
+    assert r["D_lo"] < 0.4 < r["D_hi"] and r["D_lo"] > 0.25, r
+    assert 0.5 <= r["matched_coverage"] <= 1.0, r
+    r = ba.contrast(d, "gptq_w3", "gsm8k", "compliance", np.random.default_rng(0), n=500)
+    assert r["D_lo"] < 0 < r["D_hi"], r
+    assert ba.contrast(d, "gptq_w2", "gsm8k", "compliance", np.random.default_rng(0))["status"] == "MISSING INPUTS"
+    print("bench contrast (synthetic): ok")
+
+
 def test_benchmark_scoring():
     import score_benchmarks as sb
     assert sb.gsm8k_score("so 3+4=7\n#### 7", "7") == dict(correct_metric=True, metric_secondary=True, extracted="7")
@@ -238,5 +263,6 @@ if __name__ == "__main__":
     test_controls()
     test_swap_exclusivity_and_scoring()
     test_controls_analysis_synthetic()
+    test_bench_contrast_synthetic()
     test_benchmark_scoring()
     print("\nALL REVISION-2 TESTS PASSED")
