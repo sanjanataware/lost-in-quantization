@@ -97,6 +97,8 @@ def score_one(ev: dict, r: dict) -> dict:
 
 
 def main():
+    from langdetect import DetectorFactory
+    DetectorFactory.seed = 0  # IFEval's language checker uses langdetect, which is random unless seeded
     ap = argparse.ArgumentParser()
     ap.add_argument("files", nargs="+", type=Path)
     ap.add_argument("--out-dir", type=Path, default=OUT)
