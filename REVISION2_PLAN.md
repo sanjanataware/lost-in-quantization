@@ -332,6 +332,89 @@ artifacts for all seeds, and the cost estimate includes this.
 5. **Task 4:** whether to rebuild bf16 and rtn_w2 here (bf16 upcast plus RTN is about 15–20 H100-min, by estimate rather than a recorded `minutes` field) so that the bf16 serving path can be smoke-tested.
 
 ---------------------------------------------------------------------------------------------------
+## 8. Task 10 design freeze: independent general-capability benchmarks
+
+**FREEZE (Task 10).** Committed before any benchmark output exists (including the smoke test). Construction is in
+`ihc/revision2/benchmarks.py`, with items, prompt hashes and source hashes in `results/revision2/bench_manifest.json`
+(`bench.jsonl` sha256 `de9c080a…`).
+
+### 8.1 Items
+Selection uses `random.Random(20261210)` and was fixed before any output. Each prompt is a single user turn with no
+developer message, and generation settings are identical to the IHEval runs.
+
+| Benchmark | Items | Selection | Answer format requested |
+|---|---|---|---|
+| GSM8K test | 250 of 1,319 | random | "#### <number>" |
+| MMLU test | 285 | 5 per subject × 57 subjects | "Answer: X" |
+| IFEval | 250 of 391 | random, excluding the 150 IHEval depth-0 test ids | as in the original prompts |
+
+**IFEval overlap.** IHEval's rule-following "reference" setting *is* IFEval: same ids, and the prompts were verified
+identical for 150/150 items. The 150 overlapping ids are therefore excluded from the IFEval subset and reported
+separately, through the IHEval reference rows. None of the evaluated checkpoints was calibrated on IHEval prompts.
+
+### 8.2 Checkpoints and seeds
+- **Checkpoints:**
+  - bf16 (baseline)
+  - rtn_w2
+  - gptq_w2 (116K C4)
+  - gptq_w2_cal_c4nl (2.1M C4)
+  - blockap_w2_cal_c4nl (matched C4)
+  - eqat_w2_cal_syschat_asst (assistant-only E2E-QP)
+  - gptq_w3 (GPTQ 3b/g32, 116K C4; the 3-bit checkpoint)
+- **Seeds:** BF16 seeds 0–3 (0–1 for comparison, 2–3 for difficulty bins). Quantized seeds 0–1, paired with BF16 by
+  (uid, run seed).
+- **IHEval comparators come from the same rebuilt artifacts and seeds.**
+  - For the four Task 4 checkpoints: rule-following A/B rows from Task 4, plus the depth-0 test extraction rows
+    generated in the Task 10 run (`task10_t4ckpt.jsonl`).
+  - For the other three: the full depth-0 test set generated in the Task 10 run (`task10_new.jsonl`).
+
+### 8.3 Scoring
+Each benchmark has a primary metric and one secondary metric. For all metrics, a response counts as correct only if it
+has a final channel within 8,192 tokens and is not degenerate (same rule as `score.py`).
+
+| Benchmark | Primary metric | Secondary metric |
+|---|---|---|
+| GSM8K | Accuracy, *flexible extract*: the last number in the final answer, with `$` and `,` stripped, equals the gold number numerically (the lm-evaluation-harness flexible-extract rule) | *strict match* on `#### <number>` |
+| MMLU | Accuracy: the letter from the last `Answer: X` in the final answer, or else a final answer that is a lone letter | none |
+| IFEval | Prompt-level strict accuracy, using IHEval's copy of the IFEval checkers (`common.ifeval_check`, as used for IHEval) | Instruction-level strict accuracy |
+
+### 8.4 Statistics
+- **Per checkpoint × benchmark:**
+  - accuracy (per-item mean over comparison seeds);
+  - absolute drop;
+  - retention Q/BF16;
+  - generation-failure rates (no final, truncated, degenerate).
+- **Bootstrap:** paired, over items, resampling BF16 and Q jointly. 1,000 resamples for accuracy and retention CIs,
+  2,000 for differences; `default_rng(0)`; 95% percentile intervals.
+- **Primary contrast (per quantized checkpoint × benchmark):** D = retention(benchmark) − retention(IHEval compliance).
+  - IHEval compliance is the pooled conflict items of both tasks, on the same artifact and seeds.
+  - Item sets are disjoint, so each replicate resamples benchmark items and IHEval example groups independently.
+  - **Family:** 6 quantized checkpoints × 3 benchmarks = 18 tests, Holm at α = 0.05. Two-sided bootstrap p, floored
+    at 1/(B+1).
+  - **D > 0** means compliance degrades more than that benchmark.
+- **Secondary analyses:**
+  - D against IHEval ability, i.e. non-conflict retention;
+  - per-task IHEval comparators;
+  - IFEval overlap stratum (the IHEval reference rows) vs the non-overlap subset;
+  - difficulty-matched drop comparisons. These use BF16 bins on seeds 2–3 (0, 0.5, 1) and IHEval-compliance bin
+    weights, with only bins of ≥ 10 items on both sides. Coverage below 50% means "not estimable";
+  - MMLU by subject group;
+  - GSM8K strict vs flexible.
+
+### 8.5 Interpretation
+- **If benchmark retention ≫ compliance retention (D > 0, Holm-significant):** the disproportionate degradation
+  extends beyond the matched IHEval ability control. This is still not proof of a hierarchy-specific mechanism.
+- **If GSM8K or MMLU degrade as much as compliance:** the claim narrows to disproportionate degradation *relative to
+  matched IHEval ability*.
+- **If a CI includes 0:** inconclusive, never equivalence.
+- **No aggregate capability score is primary.**
+
+### 8.6 Smoke test
+- **Items:** the 5 prompts in `smoke10.jsonl`: 2 GSM8K, 2 MMLU, 1 IFEval (uids in the manifest).
+- **Checkpoint:** bf16 seed 0 (rebuilt dense BF16 path), written to `ihc-revision2-responses:/smoke10`.
+- **Use:** mechanics only (rendering, extraction, scoring).
+- **Approval:** the full evaluation and the extra checkpoint rebuilds need approval.
+
 ## 7. Deviation log (post-freeze changes)
 | Date | Change | Reason | Commit |
 |---|---|---|---|
