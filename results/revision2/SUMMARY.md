@@ -1,4 +1,4 @@
-# Revision 2: summary at the Phase 1 checkpoint (2026-12-10)
+# Revision 2: summary (updated 2026-12-10, after the Task 4 full run; Task 10 in progress)
 
 Phase 1 covers Tasks 1, 6 and 2, the Task 4 construction, the Task 4 design freeze and a native smoke test.
 **Tasks 3, 5, 7, 8 and 9 have not started.** They await approval (see `COMPUTE_PLAN.md`). Every number below comes
@@ -26,11 +26,33 @@ original paper had already observed.
    - All checkpoints are stored as dense BF16, so the "b-bit" labels are nominal grid precisions.
    - With fp16 scale + fp16 zero per group (the paper's own accounting), 4b/g32 = 5.0 and 2b/g8 = 6.0 bits per
      expert weight. Both exceed the released MXFP4 at 4.25. 3b/g32 and 2b/g16 = 4.0, only slightly below it.
-4. **Task 4: control prompts.** Construction is complete; the design was frozen (commit `48304f1`) before any output.
-   - The prompts cover 150 items × {B′, B-neutral, C_us, C_su}, plus 44 rule-based exclusive swap items ×
-     5 settings.
-   - The smoke test passed on mechanics: 5/5 clean generations, prompt hashes match, scoring verified by hand.
-   - **No behavioral results exist.**
+4. **Task 4: hierarchy-specific controls. Confirmatory, design frozen in `48304f1` before any output.**
+   Run on the rebuilt checkpoints (the reuse gate failed, so A and B were regenerated): 150 items, BF16 seeds 0–7,
+   quantized seeds 0–1. Outputs are in `controls.md`, `controls_primary.csv` and `controls_secondary.csv`.
+   - **H1 (implicit-hierarchy conflicts degrade more than explicit within-turn conflicts): supported, consistent
+     pattern (2 of 3 checkpoints).** drop(B) − drop(C):
+     - rtn_w2: +0.18 [+0.11, +0.27], Holm p = 0.003;
+     - gptq_w2: +0.15 [+0.07, +0.23], Holm p = 0.003;
+     - gptq_w2_cal_c4nl: +0.08 [+0.01, +0.16], Holm p = 0.09, inconclusive after correction.
+
+     Difficulty-matching keeps it: +0.22, +0.16 and +0.08 respectively, with full coverage. No condition is near
+     ceiling at BF16 (A 0.80, B 0.71, C 0.81). Quantization degrades C no more than the non-conflict items: C − A is
+     about −0.01 on every checkpoint, CI ±0.06.
+   - **H2 (an explicit priority sentence mitigates, relative to a length-matched neutral sentence): mixed.**
+     drop(B-neutral) − drop(B′):
+     - rtn_w2: +0.11 [+0.03, +0.19], Holm p = 0.036, supported;
+     - gptq_w2_cal_c4nl: +0.10 [+0.01, +0.18], Holm p = 0.09;
+     - gptq_w2: +0.01 [−0.08, +0.10], inconclusive.
+
+     The neutral sentence alone does not help (B − B-neutral is about 0 on every checkpoint), so where mitigation
+     occurs it comes from the priority content, not from added length.
+   - **Caveats.**
+     - C states the correct resolution directly. It is thus also an "easier" instruction, and matching reduces but
+       does not remove that confound.
+     - The exploratory swap variants (44 items) and the 44-item rule-exclusive subset show weaker or null contrasts
+       (wide CIs; for c4nl the B − C point estimate is negative on that subset). Much of the effect therefore sits in
+       the multi-constraint items.
+     - No single contrast isolates a hierarchy mechanism.
 
 ## Results that weaken or qualify existing claims
 - The E2E-QP-on-C4 widening is inconclusive (above).
@@ -49,8 +71,8 @@ original paper had already observed.
 - **Raw `responses/` unavailable.** The release URL returns 404 and the GitHub token is invalid. Without them,
   invented turns, final-answer length, degenerate location and extraction failure subtypes were not computed.
   Task 3 and Task 5 inputs are also missing.
-- **Checkpoint volumes not visible** from this Modal workspace (`ihc-checkpoints`, `ihc-responses`). The Task 4 full
-  run on bf16/quantized and Task 3 need them, or an approved rebuild.
+- **Original checkpoints are gone** (user). They were rebuilt in `ihc-revision2-checkpoints` with the published code.
+  rtn_w2 and gptq_w2_cal_c4nl are identical in weight error to the originals, and gptq_w2 is within 0.02%.
 - **`docs/kariyappa_suh_stages.md` is missing.** It blocks Task 5.
 - **Zero-point feasibility.** Measured for RTN only, on CPU from the public native weights: out-of-range zeros
   occur in 0.17% of groups at 2b/g8 and are about 0 elsewhere; the decode check matches `results/meta` to 4 decimals.

@@ -2,8 +2,7 @@
 
 The LaTeX source is not in this repository. These are proposed edits; no existing claim has been changed anywhere in
 this repository. Numbers come from `results/revision2/*` (exact CIs are in the CSVs). Tasks 1 and 6 are
-**retrospective** analyses of outputs that were already observed. Task 4 (hierarchy-specific controls) has **not been
-run**: its design is frozen, but no outcomes exist, so there is no Task 4 claim below.
+**retrospective** analyses of outputs that were already observed. Task 4 (hierarchy-specific controls) has now been run as a confirmatory test (§6).
 
 ## 1. Abstract / headline claim: keep it, add robustness wording
 **Current** (paraphrased): compliance degrades disproportionately to ability under 2-bit expert quantization.
@@ -80,9 +79,23 @@ Further changes:
   them (+466 [+193, +738]); RTN 2b/g32 is indistinguishable from zero. Truncation is, if anything, slightly more
   common on non-conflict items for the Block-AP/E2E-QP checkpoints. Source: `generation_failure_lengths.csv`.
 
-## 6. Hierarchy-specific controls (Task 4): pending
-No results. The proposed Methods text describing the frozen design (conditions A, B, B′, B-neutral, C, swaps; two
-co-primary contrasts; Holm over 6 tests) is in `REVISION2_PLAN.md` §4. Add it only once the experiment has been run.
+## 6. Hierarchy-specific controls (Task 4): new Results subsection, confirmatory and preregistered in-repo
+Proposed text:
+> "To test whether quantization specifically impairs *hierarchical* conflict resolution, we re-posed the 150
+> rule-following conflict items with no developer message: the user turn contained the task, both requirement sets,
+> and an explicit statement of which to follow (condition C, both orders). The quantization-induced drop on the
+> original items exceeded the drop on C by 0.18 (RTN 2b/g32, 95% CI [0.11, 0.27]) and 0.15 (GPTQ 2b/g32,
+> [0.07, 0.23]); both survive Holm correction across the six preregistered tests. For GPTQ on 2.1M tokens the excess
+> was 0.08 ([0.01, 0.16]; Holm p = 0.09). On C, quantization reduced pass rates no more than on non-conflict items.
+> Appending 'If any instructions conflict, follow the developer message.' reduced the drop relative to a
+> length-matched neutral sentence for RTN (0.11, [0.03, 0.19]); for GPTQ the evidence was inconclusive."
+
+Required caveats:
+- C also makes the correct answer explicit, so it is easier as well as non-hierarchical.
+- The effect was weaker in the subset of single-constraint items with rule-verified exclusive constraints.
+- The checkpoints were rebuilt with the published code: RTN is bit-identical; GPTQ matches the original weight error
+  to within 0.02%.
+- B and A were regenerated on these artifacts, so the numbers differ slightly from the paper's tables.
 
 ## 7. Limitations / future work (additions)
 - **Single model.** Everything comes from one MoE model whose experts were released in MXFP4; the BF16 "baseline" is
