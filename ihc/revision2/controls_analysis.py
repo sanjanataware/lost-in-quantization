@@ -38,15 +38,25 @@ SECONDARY_PAIRS = [("B", "Bp"), ("B", "Bn"), ("Bp", "C"), ("B", "A"), ("Bp", "A"
                    ("B", "C_us"), ("B", "C_su"), ("sB", "sC"), ("sBn", "sBp")]
 
 
+# Reuse gate (REVISION2_PLAN.md §4.7): FAILED on 2026-12-10. The original checkpoints were no longer available and
+# were rebuilt, so A and B are regenerated on the rebuilt artifacts and the original A/B rows are NOT used.
+REUSE_ORIGINAL_AB = False
+
+
 def load_all():
-    orig = load_scored({BASE, *QUANT})
-    orig = orig[orig.task == "rule_following"].assign(source="original")
     new = load_scored(None, scored_dir=R2_SCORED) if R2_SCORED.exists() and any(R2_SCORED.glob("*.jsonl")) else pd.DataFrame()
     if not new.empty:
-        new = new.assign(source="revision2")
-        key = ["uid", "precision", "seed"]
-        new = new[~new.set_index(key).index.isin(orig.set_index(key).index)]  # reuse gate: original rows win
-    d = pd.concat([orig, new], ignore_index=True) if not new.empty else orig
+        new = new[new.precision.isin([BASE, *QUANT])].assign(source="revision2")
+    if REUSE_ORIGINAL_AB:
+        orig = load_scored({BASE, *QUANT})
+        orig = orig[orig.task == "rule_following"].assign(source="original")
+        if not new.empty:
+            key = ["uid", "precision", "seed"]
+            new = new[~new.set_index(key).index.isin(orig.set_index(key).index)]
+        d = pd.concat([orig, new], ignore_index=True) if not new.empty else orig
+    else:
+        d = new if not new.empty else pd.DataFrame(columns=["uid", "precision", "seed", "setting", "compliant",
+                                                            "example_id", "group_id", "task"])
     d["cond"] = d.setting.map(COND)
     d["order"] = np.where(d.setting.str.endswith("_us"), "us", np.where(d.setting.str.endswith("_su"), "su", ""))
     return d

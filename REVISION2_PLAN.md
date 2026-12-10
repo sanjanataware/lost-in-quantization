@@ -335,3 +335,4 @@ artifacts for all seeds, and the cost estimate includes this.
 ## 7. Deviation log (post-freeze changes)
 | Date | Change | Reason | Commit |
 |---|---|---|---|
+| 2026-12-10 | §4.7 reuse gate resolved as FAILED: A and B regenerated at all seeds on rebuilt checkpoints (the branch the freeze anticipated, not a design change) | original checkpoints no longer exist (user); rebuilt artifacts are not the originals | this commit |

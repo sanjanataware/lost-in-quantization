@@ -52,3 +52,23 @@ Running total, Phase 1: **<= 15 H100-min of 60** (upper bound from app lifetimes
   900-prompt seed. Cold-start overhead with an image already built: about 2-3 min per container.
 
 - 2026-12-10 regression on revision2 @ c594625 (clean worktree): `make figures` -> **ALL RESULTS REPRODUCED**; only `oss_dose_response.pdf` bytes differ (same as baseline).
+
+## 2026-12-10: user decision and approval
+- The user reports that the original checkpoints no longer exist, and instructed: "re-run things if needed", and make the
+  runs independent of the laptop. This approves the rebuild and the Task 4 full run. The user also added **Task 10**
+  (independent general-capability benchmarks); its full evaluation still needs approval after a smoke test, per the
+  Task 10 instructions.
+- **Task 4 reuse gate (§4.7): FAILED.** The checkpoints are rebuilt, so A and B are regenerated for every seed on the
+  rebuilt artifacts (`controls_all.jsonl`, 1,270 prompts per run), and `controls_analysis.py` no longer reads the
+  original A/B rows. No other part of the frozen design changes.
+- **Pipeline:** `ihc/revision2/modal_pipeline.py` (app `ihc-revision2-pipeline`, launched with `modal run --detach`).
+  - It rebuilds bf16, rtn_w2, gptq_w2 and gptq_w2_cal_c4nl with the published build functions into the new volume
+    `ihc-revision2-checkpoints`. The CPU self-test passed (torch 2.8.0+cu128, transformers 4.56.2; the published
+    bodies commit to the new volume).
+  - It then generates bf16 s0-7 and the quantized checkpoints at s0-1 into `ihc-revision2-responses:/task4`.
+  - The orchestrator runs on Modal; status is in `/task4/_status.log`.
+- **Cost estimate before launch.**
+  - Builds: about 2 H100-h (RTN about 10 min each; GPTQ 116K about 12 min; GPTQ c4nl about 90 min).
+  - Generation: 17,780 prompts and about 32M output tokens at 540-720 tok/s per container, so 12.3-16.4 H100-h.
+  - Cold starts: 0.7-1.4 H100-h.
+  - **Total about 15-20 H100-h, about $60-79** at $3.95/h. Wall clock about 3-5 h (14 GPU containers in parallel).
