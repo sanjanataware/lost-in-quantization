@@ -89,3 +89,8 @@ Running total, Phase 2 smoke: **<= 6 of 60 H100-min**.
   modal_pipeline.py but **not launched** (needs approval).
 
 - 2026-12-10: **user approved the Task 10 full run** (rebuild gptq_w3, blockap_w2_cal_c4nl, eqat_w2_cal_syschat_asst; estimate about 14-18 H100-h, about $54-71). Launched detached as `modal run --detach ihc/revision2/modal_pipeline.py --stage task10`.
+- 2026-12-10 18:06Z: **race.** The Task 10 orchestrator started a second gptq_w2_cal_c4nl build because the Task 4
+  build of the same checkpoint was still running; existence is checked only for a finished checkpoint. The duplicate
+  container (ta-01M9GJ5G92BEB121GJ4CRRQTKR, at layer 2, about 8 H100-min) was stopped before it wrote anything. The
+  Task 4 build is the only artifact used by both tasks. If needed, the Task 10 c4nl generation is relaunched with
+  `--gen-only gptq_w2_cal_c4nl --stage task10`.

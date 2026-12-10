@@ -206,7 +206,12 @@ def selftest() -> dict:
 
 
 @app.local_entrypoint()
-def main(stage: str = "task4", selftest_only: bool = False, smoke10: bool = False):
+def main(stage: str = "task4", selftest_only: bool = False, smoke10: bool = False, gen_only: str = ""):
+    if gen_only:  # e.g. --gen-only gptq_w2_cal_c4nl (stage's seeds and input; checkpoint must already exist)
+        seeds, inp = STAGES[stage]["runs"][gen_only]
+        for r in generate.starmap([(gen_only, s, inp, STAGES[stage]["subdir"]) for s in seeds]):
+            print(r)
+        return
     if selftest_only:
         print(selftest.remote()); return
     if smoke10:  # Task 10 smoke test (plan §8.6): bf16, seed 0, 5 prompts
