@@ -76,4 +76,14 @@ Running total, Phase 1: **<= 15 H100-min of 60** (upper bound from app lifetimes
 ## Phase 2 smoke ledger (budget 60 H100-min)
 | Date | Test | App | H100-min (upper bound) | Outcome |
 |---|---|---|---|---|
-| 2026-12-10 | Task 10 smoke: bf16 (rebuilt), seed 0, 5 prompts (estimate ~6 H100-min: 42 GB load + vLLM start) | ihc-revision2-pipeline | (pending) | |
+| 2026-12-10 | Task 10 smoke: bf16 (rebuilt), seed 0, 5 prompts (estimate ~6 H100-min) | ap-OEUM0LuZJgNoG7kGtq5JLt | <= 6 (3.1 min in function + container start) | PASSED: 5/5 finished, prompt hashes match; GSM8K/MMLU extraction and IFEval scoring verified by hand |
+
+Running total, Phase 2 smoke: **<= 6 of 60 H100-min**.
+
+## 2026-12-10: Task 4 pipeline progress (app ap-IphcQZnxgJlk6r6AUQFqtg, detached)
+- bf16 and rtn_w2 were rebuilt by 17:21Z and gptq_w2 by 17:27Z; gptq_w2_cal_c4nl is still building (about 90 min).
+  Generation runs as each checkpoint lands.
+- **Rebuild fidelity** (weight relative error vs native, median), compared with the original `results/meta`:
+  rtn_w2 0.4217882 = 0.4217882 (identical); gptq_w2 0.594855 vs 0.594982 (within 0.02%, GPU nondeterminism).
+- Task 10: item selection frozen (`3672092`), scorer and tests added, smoke passed. The `task10` stage is defined in
+  modal_pipeline.py but **not launched** (needs approval).

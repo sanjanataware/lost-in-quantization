@@ -45,12 +45,28 @@ hf_cache = modal.Volume.from_name("ihc-revision2-hf-cache", create_if_missing=Tr
 responses = modal.Volume.from_name("ihc-revision2-responses", create_if_missing=True)
 QVOLS = {"/cache": hf_cache, "/ckpt": ckpts}
 
-# Task 4 (REVISION2_PLAN.md §4.3; §4.7 reuse gate FAILED because the checkpoints are rebuilt, so A and B are
-# regenerated together with the new conditions: input = controls_all.jsonl for every precision and seed)
-TASK4 = dict(input="controls_all.jsonl", subdir="task4",
-             runs={"bf16": list(range(8)), "rtn_w2": [0, 1], "gptq_w2": [0, 1], "gptq_w2_cal_c4nl": [0, 1]})
-BUILDS = {"bf16": ("rtn", dict(bits_list=[0])), "rtn_w2": ("rtn", dict(bits_list=[2])),
-          "gptq_w2": ("gptq", dict(bits=2, calib="c4")), "gptq_w2_cal_c4nl": ("gptq", dict(bits=2, calib="c4nl"))}
+# Stage definitions. runs: precision -> (seeds, input file). builds: precision -> (checkpoint dir, build spec);
+# a build is skipped when /ckpt/<dir>/ihc_quant_meta.json already exists.
+# Task 4 (REVISION2_PLAN.md §4.3; §4.7 reuse gate FAILED because the checkpoints were rebuilt, so A and B are
+# regenerated together with the new conditions: controls_all.jsonl for every precision and seed).
+# Task 10 (§8.2): benchmarks + IHEval extraction for the Task 4 checkpoints, benchmarks + full IHEval d0 for the rest.
+CK = {"bf16": ("gpt-oss-20b-bf16", ("rtn", dict(bits_list=[0]))),
+      "rtn_w2": ("gpt-oss-20b-rtn-w2-g32", ("rtn", dict(bits_list=[2]))),
+      "gptq_w2": ("gpt-oss-20b-gptq-w2-g32", ("gptq", dict(bits=2, calib="c4"))),
+      "gptq_w2_cal_c4nl": ("gpt-oss-20b-gptq-w2-g32-cal-c4nl", ("gptq", dict(bits=2, calib="c4nl"))),
+      "gptq_w3": ("gpt-oss-20b-gptq-w3-g32", ("gptq", dict(bits=3, calib="c4"))),
+      "blockap_w2_cal_c4nl": ("gpt-oss-20b-blockap-w2-g32-cal-c4nl", ("blockap", dict(calib="c4nl"))),
+      "eqat_w2_cal_syschat_asst": ("gpt-oss-20b-eqat-w2-g32-cal-syschat-asst",
+                                   ("eqat", dict(calib="syschat", loss_mask="assistant", tag_suffix="-asst")))}
+STAGES = {
+    "task4": dict(subdir="task4", runs={"bf16": (list(range(8)), "controls_all.jsonl"),
+                                        **{q: ([0, 1], "controls_all.jsonl") for q in ["rtn_w2", "gptq_w2", "gptq_w2_cal_c4nl"]}}),
+    "task10": dict(subdir="task10", runs={"bf16": ([0, 1, 2, 3], "task10_t4ckpt.jsonl"),
+                                          **{q: ([0, 1], "task10_t4ckpt.jsonl") for q in ["rtn_w2", "gptq_w2", "gptq_w2_cal_c4nl"]},
+                                          **{q: ([0, 1], "task10_new.jsonl") for q in
+                                             ["blockap_w2_cal_c4nl", "eqat_w2_cal_syschat_asst", "gptq_w3"]}}),
+}
+TASK4 = STAGES["task4"]
 
 
 def _rebind():
@@ -79,6 +95,32 @@ def build_gptq(bits: int, calib: str) -> dict:
     return _body(qom.build_gptq)(bits, 32, calib=calib)
 
 
+@app.function(image=quant_image, gpu="H100", memory=200 * 1024, timeout=20 * 60 * 60, volumes=QVOLS)
+def build_eqat(calib: str, **kw) -> dict:
+    _rebind()
+    return _body(qom.build_eqat)(2, 32, calib=calib, **kw)
+
+
+@app.function(image=quant_image, memory=200 * 1024, cpu=8, timeout=2 * 60 * 60, volumes=QVOLS)
+def save_blockap(calib: str) -> dict:
+    _rebind()
+    return _body(qom.save_blockap_only)(2, 32, calib=calib)
+
+
+def _build(kind: str, kw: dict) -> dict:
+    """Runs inside the orchestrator: one (possibly two-step) build, blocking."""
+    if kind == "rtn":
+        return build_rtn.remote(**kw)[0]
+    if kind == "gptq":
+        return build_gptq.remote(**kw)
+    if kind == "blockap":
+        build_eqat.remote(kw["calib"], blockap_only=True)
+        return save_blockap.remote(kw["calib"])
+    if kind == "eqat":
+        return build_eqat.remote(**kw)
+    raise ValueError(kind)
+
+
 @app.function(image=gen_image, gpu="H100", timeout=12 * 60 * 60, retries=modal.Retries(max_retries=2),
               volumes={"/cache": hf_cache, "/out": responses, "/ckpt": ckpts.read_only()})
 def generate(precision: str, seed: int, input: str, subdir: str) -> dict:
@@ -98,14 +140,14 @@ def generate(precision: str, seed: int, input: str, subdir: str) -> dict:
     return dict(precision=precision, seed=seed, minutes=round((time.time() - t0) / 60, 1))
 
 
-@app.function(image=orch_image, timeout=24 * 60 * 60, volumes={"/out": responses})
+@app.function(image=orch_image, timeout=24 * 60 * 60, volumes={"/out": responses, "/ckpt": ckpts.read_only()})
 def orchestrate(stage: str = "task4") -> dict:
     import json
     import os
     import time
+    from concurrent.futures import ThreadPoolExecutor
 
-    assert stage == "task4", stage
-    cfg = TASK4
+    cfg = STAGES[stage]
     os.makedirs(f"/out/{cfg['subdir']}", exist_ok=True)
     status_path = f"/out/{cfg['subdir']}/_status.log"
 
@@ -117,22 +159,29 @@ def orchestrate(stage: str = "task4") -> dict:
         responses.commit()
 
     log(f"start stage={stage} runs={cfg['runs']}")
-    builds = {}
-    for prec, (kind, kw) in BUILDS.items():
-        builds[prec] = build_rtn.spawn(**kw) if kind == "rtn" else build_gptq.spawn(**kw)
-        log(f"build spawned {prec} ({kind} {kw})")
-    gens, failed = [], []
-    for prec, call in builds.items():  # expected finish order: bf16, rtn_w2, gptq_w2, gptq_w2_cal_c4nl
-        try:
-            meta = call.get()
-            meta = meta[0] if isinstance(meta, list) else meta
-            log(f"build done {prec}: rel_err_median={meta.get('weight_rel_err_vs_native', {}).get('median')} "
-                f"minutes={meta.get('minutes')}")
-        except Exception as e:  # noqa: BLE001
-            log(f"BUILD FAILED {prec}: {type(e).__name__}: {e}"); failed.append(f"build {prec}"); continue
-        for s in cfg["runs"][prec]:
-            gens.append((prec, s, generate.spawn(prec, s, cfg["input"], cfg["subdir"])))
-        log(f"generation spawned {prec} seeds {cfg['runs'][prec]}")
+    failed, gens = [], []
+
+    def ensure_and_generate(prec):
+        ckdir, (kind, kw) = CK[prec]
+        ckpts.reload()
+        if os.path.exists(f"/ckpt/{ckdir}/ihc_quant_meta.json"):
+            log(f"checkpoint present {prec}")
+        else:
+            log(f"build start {prec} ({kind} {kw})")
+            try:
+                meta = _build(kind, kw)
+                log(f"build done {prec}: rel_err_median={meta.get('weight_rel_err_vs_native', {}).get('median')} "
+                    f"minutes={meta.get('minutes')}")
+            except Exception as e:  # noqa: BLE001
+                log(f"BUILD FAILED {prec}: {type(e).__name__}: {e}"); failed.append(f"build {prec}"); return []
+        seeds, inp = cfg["runs"][prec]
+        calls = [(prec, s, generate.spawn(prec, s, inp, cfg["subdir"])) for s in seeds]
+        log(f"generation spawned {prec} seeds {seeds} input {inp}")
+        return calls
+
+    with ThreadPoolExecutor(len(cfg["runs"])) as ex:
+        for calls in ex.map(ensure_and_generate, list(cfg["runs"])):
+            gens += calls
     for prec, s, call in gens:
         try:
             log(f"generation done {json.dumps(call.get())}")
@@ -146,8 +195,9 @@ def orchestrate(stage: str = "task4") -> dict:
 def selftest() -> dict:
     import os
     _rebind()
-    f, g = _body(qom.build), _body(qom.build_gptq)
-    assert f.__globals__["ckpts"] is ckpts and g.__globals__["hf_cache"] is hf_cache  # published bodies commit to NEW volumes
+    for fn in (qom.build, qom.build_gptq, qom.build_eqat, qom.save_blockap_only):
+        b = _body(fn)  # published bodies commit to the NEW volumes
+        assert b.__globals__["ckpts"] is ckpts and b.__globals__["hf_cache"] is hf_cache, fn
     os.makedirs("/ckpt/_selftest", exist_ok=True)
     open("/ckpt/_selftest/ok", "w").write("ok"); ckpts.commit()
     import torch, transformers  # noqa: E401

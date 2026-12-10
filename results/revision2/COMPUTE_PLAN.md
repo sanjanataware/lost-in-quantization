@@ -57,6 +57,33 @@ python ihc/revision2/controls_analysis.py
 
 **Scientific value: highest.** It is the only experiment that separates hierarchy-specific degradation from general conflict-resolution degradation.
 
+## 1b. Task 10: independent general-capability benchmarks (approval required; smoke test passed)
+**Command (detached; safe to close the laptop):**
+`modal run --detach ihc/revision2/modal_pipeline.py --stage task10`
+
+**Rebuilds** (published build code, skipped when the checkpoint exists):
+- gptq_w3: about 0.2 H100-h.
+- blockap_w2_cal_c4nl: Block-AP, about 80 min, plus a CPU materialization step.
+- eqat_w2_cal_syschat_asst: about 90 min.
+- Rebuild total: **about 3.2 H100-h, about $13.**
+
+**Generation, 16 runs:**
+| Runs | Input | Prompts per run |
+|---|---|---|
+| bf16 s0-3; rtn_w2, gptq_w2, gptq_w2_cal_c4nl s0-1 | `task10_t4ckpt.jsonl`: 785 benchmark prompts + 450 IHEval extraction | 1,235 |
+| blockap_w2_cal_c4nl, eqat_w2_cal_syschat_asst, gptq_w3 s0-1 | `task10_new.jsonl`: 785 benchmark prompts + full IHEval depth-0 test | 1,685 |
+
+- **Assumed output lengths:** BF16 benchmark outputs are short (smoke: 61-365 tokens for GSM8K/MMLU, 1,348 for IFEval);
+  about 550 tokens on average is assumed for BF16 and about 1,300 for 2-bit checkpoints.
+- **Volume:** about 25M output tokens, 9.7-12.9 H100-h, plus cold starts of 0.8-1.6 H100-h.
+- **Generation total: about 10.5-14.5 H100-h, about $41-57.**
+
+**Task 10 total: about 14-18 H100-h, about $54-71.** Wall clock is about 3-4 h, with 16 GPU containers in parallel after
+the builds.
+
+**Cheaper option.** Skip regenerating IHEval for the three new checkpoints and compare against the published retention
+of the original artifacts instead. This saves about 3 H100-h ($12), but the comparison is no longer on the same artifact.
+
 ## 2. Task 3: assistant-token KL (approval required; also needs the responses release)
 **Tier 1:** bf16, rtn_w2, gptq_w2, gptq_w2_cal_c4nl, blockap_w2_cal_c4nl.
 - **Workload:** teacher-forced forward passes on the 900 depth-0 BF16 seed-0 sequences (about 100 prompt + 724 output tokens each).
@@ -101,6 +128,7 @@ python ihc/revision2/controls_analysis.py
 | Task 4 generation, attempt 1 (native, 5 prompts) | FAILED at container import (path bug), stopped | ≤ 11 (upper bound) | n/a |
 | Task 4 generation, attempt 2 (native, 5 prompts) | PASSED: 5/5 clean, hashes match, scoring verified | ≤ 4 | 192 s in function |
 | **Phase 1 total** | | **≤ 15 of 60** | |
+| Task 10 smoke (bf16 rebuilt, 5 prompts) | PASSED | ≤ 6 (Phase 2) | 3.1 min in function |
 
 ## Prioritized recommendation (value relative to cost)
 1. **Restore artifact access** (teammate's workspace or responses release). This costs $0 and unblocks Tasks 1, 3, 4 and 5.
