@@ -28,3 +28,7 @@ results/regression.txt
 results/figs/compliance_vs_depth_*
 results/figs/accuracy_vs_bits_*
 logs/
+# revision 2: derived IHEval prompts (CC BY-NC-ND: not redistributed), raw responses, private review files
+data/revision2/
+responses_revision2/
+results/revision2/private/

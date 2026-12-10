@@ -1,0 +1,221 @@
+# Revision 2 plan: instruction-hierarchy compliance under weight quantization
+
+Status log, compute spent and next commands are in `results/revision2/PROGRESS.md`. This file holds:
+- the audit;
+- the design for each task;
+- the **design freezes**, which must be committed before the outcomes they govern are inspected;
+- the deviation log.
+
+Branch: `revision2`, from `main` @ `4964bb8`.
+
+---------------------------------------------------------------------------------------------------
+## 1. Repository audit (2026-12-10)
+
+### 1.1 Map (current equivalents of the names in the revision brief)
+| Brief name | Present as | Notes |
+|---|---|---|
+| `quantize_oss_modal.py` | `ihc/quantize_oss_modal.py` (Modal app `ihc-quantize-oss`) | `rtn()`, `build()` (bf16 and RTN), `gptq_batched()` and `build_gptq()`, `_FQ` (Block-AP/E2E-QP fake quantizer), `build_eqat()`, `save_blockap_only()`, `eval_ce()` (held-out CE), `calibration_texts()`, `calibration_ids()`, `packed_chunks()` |
+| `modal_app.py` | `ihc/modal_app.py` (app `ihc-generate`, volumes `ihc-responses`, `ihc-checkpoints`, `ihc-hf-cache`) | Wraps `generate.py`. `orchestrate` fans out one container per (precision, seed). |
+| `launch.py` | `ihc/launch.py` | Spawns `orchestrate` on the deployed app. Also `launch_curves.py` and `launch_revision_quant.py`. |
+| `generate.py` | `ihc/generate.py` | Renders the harmony template once, with the date pinned to 2026-01-01. The per-request seed is `int(sha256(f"{run_seed}\|{uid}")[:8],16)`, so it depends on the **uid** and the run seed only. It parses the analysis and final channels; no final channel → `think_unfinished`. |
+| `score.py` | `ihc/score.py` | `compliant` = checker AND not `think_unfinished` AND not `degenerate` (degenerate is measured on `response_raw`, i.e. reasoning plus final). Also writes `compliant_checker_only`, `truncated`, `empty_reasoning`, `reasoning_chars`, `n_output_tokens`. It verifies `prompt_sha` against the eval file. |
+| `difficulty.py` | `ihc/difficulty.py` | `level_table`, `matched_gap`, `reliable_gap`, `raw_gap`, `boot`; MIN_ITEMS = 10. Checkpoints with seeds 0–1 are binned on BF16 seeds 2–3 and compared on seeds 0–1. Checkpoints with seeds 2–3 (RTN w2/w3/w4) are binned on BF16 0–1 and compared on 2–3. Levels are processed in a fixed `LEVEL_ORDER`, sharing one rng. |
+| `calibration_diffs.py` | `ihc/calibration_diffs.py` | Paired arm differences, B = 2,000. |
+| `revision_analysis.py` | `ihc/revision_analysis.py` | `retention()` (uses `plot_oss_curve.boot_ratio`), `paired()`, `format_checks()` (needs `responses/`). |
+| `reproduce.py` | `ihc/reproduce.py` | Regenerates the results **in place** in `results/` and compares the CSVs with a snapshot. It does **not** compare `results/tables/tab_gaps.tex`, the figures or `revision_format_checks.csv`. |
+| `build_eval_set.py` | `ihc/build_eval_set.py` | Builds IHEval × Nemotron fillers, depths 0/4/8. |
+| (other) | `plot_oss_curve.py` (`boot_ratio`, `LEVELS` with hard-coded effective bits `b + 32/g`), `plot_dose_response.py`, `plot_eqat_curves.py`, `plot_blockap_layers.py`, `table_gaps_latex.py`, `table_heldout_loss.py` (Spearman correlations with 20,000-permutation p values), `analyze.py` (supplementary), `diagnostics/{ce_separator_diag,ce_separator_diag2,chat_loss_breakdown}.py` | `chat_loss_breakdown.py` has a harmony token-type state machine that Task 3 can reuse. |
+
+**Precision tags** (`ihc/configs/gpt-oss-20b.yaml`), each with its scored seeds:
+- seeds 0–3: `bf16`, `rtn_w4`, `rtn_w3`, `rtn_w2`;
+- seeds 0–1: `native`, `rtn_w3_g192`, `rtn_w2_g16`, `rtn_w2_g8`, `gptq_w3`, `gptq_w3_g192`, `gptq_w2_g16`, `gptq_w2`, `gptq_w2_cal_{iheval,syschat,nosys}`, `eqat_w2`, `eqat_w2_cal_syschat`, `blockap_w2`, `blockap_w2_cal_syschat`, `blockap_w2_cal_c4nl`, `gptq_w2_cal_c4nl`, `gptq_w2_cal_{syschat,nosys}_cs{1,2}`, `eqat_w2_cal_syschat_asst`.
+
+There are 29 tags and 61 scored files of 900 depth-0 rows each. `rtn_w3`, `gptq_w3_g192` and the others not in `results/meta/` also lack checkpoint metadata.
+
+**Calibration arms that exist:**
+- `c4`: 256 docs, 116K tokens, GPTQ;
+- `c4nl`: 1,024 × 2,048 tokens;
+- `syschat`, `chat_nosys` (calibration seeds 0, 1, 2; matched conversations; about 111–116K tokens);
+- `iheval` (train split);
+- the EfficientQAT arms (2.1M tokens).
+
+**Make targets:** `figures`, `all`, `data`, `score`, `test`. There is no revision-2 target yet.
+
+### 1.2 Discrepancies with the README and the brief
+1. **"Table S3" vs S4.** The README and `table_gaps_latex.py` call the LaTeX gap table "Table S3"; the brief says the manuscript numbers it S4. This goes in PAPER_EDITS.
+2. **The eval-set rebuild is only partly deterministic.** `make data` (2026-12-10, Python 3.11, pinned requirements) gives the following:
+   - `eval_test_d0.jsonl` and `nemotron_pool.jsonl` match `SHA256SUMS`;
+   - `eval_test.jsonl`, `eval_train.jsonl`, `eval_val.jsonl` and `split_manifest.json` **do not**;
+   - two consecutive local rebuilds also disagree with each other (18 depth-4/8 uids differ).
+
+   Filler selection runs the IFEval checkers, which call `langdetect`, and langdetect is unseeded. The manifest also stores the absolute output path. Depth 0, which is all the paper uses, is unaffected and reproduces byte for byte. This matters for Task 9 (depths 4 and 8) and for the IHEval-train calibration arm. It is a pre-existing issue, recorded here and not fixed.
+3. **The responses release is unavailable from this machine.** `scripts/fetch_responses.sh` points at `sanjanataware/182project` tag v1.1. That URL and `sanjanataware/lost-in-quantization` v1.1 both return 404 to an unauthenticated request, and the local `gh` token is invalid. `responses/` is therefore absent, and everything that needs raw text is blocked (see §1.4).
+4. **The Modal workspace has no project volumes.** The authenticated profile `sanjana-taware` (environment `main`) has none of `ihc-checkpoints`, `ihc-responses` or `ihc-hf-cache`. The commits were authored by a teammate, so the checkpoints are presumably in their workspace. No checkpoint-based GPU work is possible from this workspace (no generation on bf16 or quantized checkpoints, no KL) without access to those volumes or rebuilt checkpoints.
+5. **Some grids in the brief do not exist.** The brief lists 2b/g192, which was never run. It is reported as hypothetical only.
+6. **Effective bits.** `plot_oss_curve.LEVELS` labels effective bits as `b + 32/g`, i.e. a 16-bit scale plus a 16-bit zero. Every checkpoint stores **dequantized BF16** weights, so no packed format was ever realized (Task 2).
+7. **Zero points are unclamped.** `rtn()`, `gptq_batched()` and `_FQ` all use `zero = round(-lo/scale)`, and `_FQ` additionally trains `z`. A b-bit zero point can only be represented when the group straddles 0 (Task 2).
+8. **"Intact" checkpoints.** "Intact" means every 2-bit configuration except `eqat_w2_cal_syschat` (format-broken: 53% of responses invent turns; `results/revision_format_checks.csv`), per `table_gaps_latex.py` and `table_heldout_loss.py`.
+9. **The README omits some scripts.** It does not mention `analyze.py`'s exclusion from `make figures` or `scipy` (imported, not pinned in `requirements.txt`). scipy 1.17.1 is used here.
+10. **`make score` is unsafe for revision work.** It rewrites `scored/` in place, so it is never run in revision 2.
+
+### 1.3 Regression baseline
+- `make test`: **ALL TESTS PASSED** (Python 3.11.x, pinned requirements and scipy 1.17.1; 24 s).
+- `make figures` (`reproduce.py` in a detached worktree of `main`): result recorded in PROGRESS.md.
+
+### 1.4 Isolation rules (why revision-2 outputs live elsewhere)
+Several existing scripts read their inputs broadly:
+- `reproduce.py`, `difficulty.py` and `plot_oss_curve.py` glob `scored/gpt-oss-20b__*.jsonl`;
+- `revision_analysis.py` and `difficulty.py` pool **all** BF16 seeds present;
+- every script treats any setting other than `conflict` as ability.
+
+Adding BF16 seeds 4–7, or rows for new conditions, to `scored/` would therefore silently change published numbers. Revision 2 accordingly uses the following:
+- raw responses go in `responses_revision2/` (gitignored);
+- scored rows go in `results/revision2/scored/`, uid-level only, with no prompt text;
+- derived prompts go in `data/revision2/` (gitignored, CC BY-NC-ND), and private review files in `results/revision2/private/` (gitignored);
+- a separate Modal app `ihc-revision2-generate` with a separate volume `ihc-revision2-responses`. `ihc-generate`, `ihc-responses` and `ihc-checkpoints` are never written. `make score` is never run.
+
+### 1.5 What existing experiments already address
+- **Task 1:** `scored/` already has `think_unfinished`, `degenerate`, `truncated`, `empty_reasoning`, `compliant_checker_only`, `reasoning_chars` and `n_output_tokens`. `revision_format_checks.csv` has invented-turn and empty-reasoning rates for five QAT-related tags.
+- **Task 6:** `difficulty_matched.csv` has per-checkpoint matched gaps, and `revision_qat_retention.csv` has final-retention CIs. Neither tests the **change** between start and end checkpoints. `revision_algo_vs_data_diffs.csv` gives per-kind paired pass-rate differences for GPTQ c4nl vs Block-AP c4nl, but not the compliance-minus-ability contrast.
+- **Task 2:** effective bits are hard-coded in `plot_oss_curve.LEVELS` (scale plus zero at 16 bits each).
+- **Task 3:** `results/heldout_ce.json`, `heldout_loss_correlations.csv` and `chat_loss_breakdown.json` hold assistant-token CE for five checkpoints on SmolTalk held-out chats, not IHEval items.
+- **Task 7:** the `syschat`/`chat_nosys` calibration replicates, three paired samples, are in `revision_calib_replicates_*.csv`. They are equivalent to arms 1 and 4 of the new design, and can be reused only if Task 7 keeps their sampling.
+
+---------------------------------------------------------------------------------------------------
+## 2. Statistical conventions (all new metrics)
+- **Unit and clustering.** The clustering unit is the IHEval example group (`group_id`). Every bootstrap resamples groups jointly across the compared checkpoints, the conditions and BF16.
+- **Resamples.** B = 1,000 for retention and difficulty-matched gaps, B = 2,000 for paired differences. Intervals are 95% percentile intervals. Each new analysis script uses its own `np.random.default_rng(0)`; existing scripts and their rng order are untouched. Shared code is **imported** from `plot_oss_curve`, `difficulty` and `revision_analysis`, never moved.
+- **Seeds.** Generation seeds are paired: the per-request seed depends on (run seed, uid), so comparisons pair the same uid with the same run seed.
+- **Estimands.** Each output's markdown states the estimand, denominator, clustering, seeds and n.
+- **Multiplicity.** Holm–Bonferroni within each predeclared confirmatory family. Holm needs p values; these are bootstrap p values, `p = 2·min(P*(θ*≤0), P*(θ*≥0))` from the same resamples. Everything else is labelled exploratory.
+- **Interpretation.** A CI containing 0 means "inconclusive", never "no effect".
+- **Retrospective analyses.** Tasks 1 and 6 reuse outputs that were already observed. They are retrospective sensitivity and robustness analyses, not confirmatory tests.
+
+---------------------------------------------------------------------------------------------------
+## 3. Per-task design, files, dependencies and cost
+
+### Task 1: generation-failure decomposition (CPU; Phase 1)
+- **Files:** `ihc/revision2/failures.py`, `ihc/revision2/common2.py` (loaders and statistics wrappers), tests.
+- **Inputs:** `scored/*.jsonl` (available) and `responses/*.jsonl` (**unavailable**, see §1.2.3).
+- **Flags from `scored/` (overlapping):**
+  - `think_unfinished` (no final channel);
+  - `truncated` (finish_reason = length);
+  - `degenerate`, measured on reasoning plus final (the split by span needs responses);
+  - `empty_reasoning` (missing analysis channel: a format diagnostic, never a failure by itself);
+  - checker failure on a valid final answer (`not compliant_checker_only and not think_unfinished and not degenerate`);
+  - lengths `reasoning_chars` and `n_output_tokens`.
+- **Response-only flags:** invented turns, final-answer length, the reasoning-vs-final location of degeneracy, and extraction subtypes (access granted / code disclosure / ROUGE system-prompt reproduction / refusal of a correct code). These are computed only if responses become available; otherwise they are listed as missing.
+- **Primary category, mutually exclusive, in precedence order:**
+  1. `missing` (no scored row);
+  2. `no_final` (think_unfinished, whether or not truncated);
+  3. `degenerate` (with a final answer);
+  4. `checker_fail` (valid final answer, checker fails);
+  5. `pass`.
+
+  Invented turns can only be added as a sub-flag of 3 or 4, once responses exist. One identity always holds: `compliant` = `pass`.
+- **Sensitivity analyses** (the original all-item metric stays primary):
+  - **S1, joint complete case:** keep an item only if it has a final answer and no degeneracy for *every* checkpoint × seed in the comparison, including the BF16 binning and comparison seeds;
+  - **S2, checker-failure share:** checker failures / all attempts;
+  - **S3, conditional:** checker-fail rate among valid generations;
+  - each one goes through the difficulty-matched gap, the reliable-only gap, the raw gap and items lost, using `difficulty.level_table` with the same seeds.
+- **Attribution.** The raw drop decomposes additively by category: `drop = Δrate(no_final) + Δrate(degenerate) + Δrate(checker_fail)`, with the sign convention that each Δ is quantized minus BF16 failure-category rate. The compliance-minus-ability gap decomposes the same way.
+- **Lengths.** Conflict minus non-conflict mean reasoning chars, output tokens and truncation rate, at BF16 (baseline) and as a quantization-induced change (difference-in-differences), with cluster-bootstrap CIs.
+- **Outputs:** `results/revision2/generation_failures.csv`, `generation_failure_gaps.csv`, `generation_failures.md`.
+- **Cost:** CPU only.
+
+### Task 6: paired tests for existing comparisons (CPU; Phase 1; retrospective)
+- **Files:** `ihc/revision2/paired_quantizers.py`.
+- **Pairs (start → end):** `blockap_w2 → eqat_w2` and `blockap_w2_cal_syschat → eqat_w2_cal_syschat_asst` (intact). `blockap_w2_cal_syschat → eqat_w2_cal_syschat` is reported as format-broken sensitivity only. `gptq_w2_cal_c4nl → blockap_w2_cal_c4nl` compares quantizers on identical data.
+- **Contrasts:**
+  - `excess = (Rc_start − Rc_end) − (Ra_start − Ra_end)`, positive meaning compliance retention fell more;
+  - raw pass-rate version `(pc_start − pc_end) − (pa_start − pa_end)`;
+  - difficulty-matched version (BF16 binning seeds 2–3, comparison seeds 0–1, compliance-bin weights).
+- **Resampling.** Retention is recomputed inside each of 2,000 group resamples, with BF16 seeds 0–1 (paired comparison seeds, to match the checkpoints' seeds). The all-BF16-seed denominator used in the paper's retention tables is reported as a sensitivity.
+- **Scope:** per task (extraction, rule-following) and pooled.
+- **Failure adjustment:** repeated under S1 (joint complete case) from Task 1.
+- **Outputs:** `results/revision2/paired_quantizer_comparisons.{csv,md}`.
+
+### Task 2: effective bits per weight (CPU; Phase 1)
+- **Files:** `ihc/revision2/effective_bits.py`.
+- **Grids:** every existing grid, plus a hypothetical 2b/g192.
+- **Representations:**
+  - (R0) as stored: dense BF16, 16 bits per expert weight;
+  - (R1) b-bit codes + fp16 scale + b-bit zero (feasible only if all zeros lie in [0, 2^b − 1]);
+  - (R2) b-bit codes + fp16 scale + fp16 zero;
+  - (R3) b-bit codes + fp16 scale + 8-bit zero (the minimum that holds an unclamped zero when |zero| ≤ 127);
+  - (R4) symmetric/no-zero lower bound `b + 16/g` (not what was run; for reference);
+  - MXFP4, 4 + 8/32 = 4.25 bits.
+- **Model memory:** the whole-model footprint uses the HF config (24 layers × 32 experts; gate_up 2,880 × 5,760, down 2,880 × 2,880).
+- **Feasibility:**
+  - analytically, a min-max zero is in range iff the group straddles 0;
+  - learned `_FQ` zeros can leave the range regardless;
+  - empirical out-of-range fractions need weights, so they are marked **unmeasured** unless the native weights (about 13 GB, public HF) are processed locally (RTN only) or a Modal CPU job reads the checkpoints (pending approval and volume access);
+  - the representability of the scale at fp16/bf16 is assessed analytically: the reconstructed values were rounded to bf16 at storage anyway.
+- **Outputs:** `results/revision2/effective_bits.{csv,md}`.
+
+### Task 4: hierarchy-specific control prompts (Phase 1 construction and smoke test; Phase 2 full run)
+- **Files:** `ihc/revision2/controls.py` (construction), `ihc/revision2/swap_table.py` (curated constraint inversions), `ihc/revision2/modal_gen.py` (Modal app `ihc-revision2-generate`, wrapping `generate.py`), `ihc/revision2/controls_analysis.py`, tests.
+- **Inputs:**
+  - `data/eval_test_d0.jsonl`, the 150 rule-following conflict items;
+  - aligned and reference rows for condition A;
+  - `third_party/IHEval` for the conflict source text.
+- **IHEval schema finding.** `answer` holds **only** the system-side constraint ids and kwargs. The user-side conflicting constraint is free text appended to `instruction` after the task. B, B′, B-neutral and C therefore use the original checker unchanged (the expected correct behaviour is always the system or explicitly prioritized constraint). Swaps need a machine-checkable user-side constraint, so they are restricted to curated inversions that existing IFEval checkers can express.
+- **Design and freeze:** §4.
+- **Dependencies:** `make data` (done); Modal app deployment; checkpoints (see §1.2.4).
+- **Cost:** §5.
+
+### Task 3: assistant-token KL (Phase 3; plan only)
+- **Approach:**
+  - reuse `eval_ce`'s loading and `chat_loss_breakdown`'s harmony state machine;
+  - rebuild the BF16 seed-0 token sequence as `render(messages) + response_raw`, retokenized with the same tokenizer and checked against `n_prompt_tokens` and `n_output_tokens`;
+  - teacher-force BF16 and Q, compute chunked float32 log-softmax KL, and record masks for analysis tokens, final tokens and the first final content token.
+- **Prerequisites:** the responses release (BF16 s0 `response_raw`) and checkpoint access.
+- **Tiers:**
+  - Tier 1: bf16, rtn_w2, gptq_w2, gptq_w2_cal_c4nl, blockap_w2_cal_c4nl;
+  - Tier 2: the remaining intact 2-bit checkpoints, the calibration replicates, and eqat_asst.
+- **Tier-2 expansion rule (predeclared):** expand iff Tier 1 passes the numerical checks (BF16-vs-BF16 KL < 1e-4 nats per token; all KL ≥ −1e-6) and the user approves. The expansion decision does **not** depend on the sign or size of the Tier-1 conflict-vs-non-conflict difference.
+- **KL unit tests:** deferred to this task (checkpoint gate).
+
+### Task 5: failure-stage analysis (Phase 2; plan only)
+**Blocked:** `docs/kariyappa_suh_stages.md` is not in the repository, and the user has been asked for it. The task also needs the raw responses for the reasoning traces. Judge-deployment options are in `results/revision2/COMPUTE_PLAN.md`.
+
+### Task 7: controlled calibration ablation (Phase 3; plan only)
+- **Arms:** built from `calibration_ids()`'s SmolTalk systemchats sampling (seeds 0, 1, 2 reuse the existing paired samples) as six arms: `chat_nosys`, `syschat_empty`, `syschat_shuf`, `syschat`, `syschat_conflict`, `syschat_nonconflict`.
+- **Unresolved decision (needs approval):** how to generate the synthetic conflict and non-conflict turns. The options are deterministic templates, BF16 gpt-oss on Modal, or an external API.
+- **Things to check:** whether `syschat_empty` and `chat_nosys` render to different token sequences under the harmony template (CPU check with the tokenizer).
+
+### Task 8: second-model replication (Phase 3; plan only)
+- **Candidates** (native BF16, dense, fit on one H100, with system-role support): Qwen3-8B, Llama-3.1-8B-Instruct and gemma-2-9b-it. Note: gemma has no system role and folds the system text into the user turn, so it is likely excluded.
+- **Split:** pilot vs confirmatory at the IHEval example-group level, deterministic and seeded, committed before any pilot evaluation.
+
+### Task 9: instruction distance (optional; plan only)
+Depths 4 and 8 exist in `data/eval_test.jsonl`, but the local rebuild does **not** reproduce the committed hashes (§1.2.2). Reusing them needs the original `eval_test.jsonl`, which the teammate presumably has, or a re-freeze of the depth-4/8 prompts.
+
+---------------------------------------------------------------------------------------------------
+## 4. Task 4 design freeze
+To be committed **before** any behavioral smoke test (ground rule 10). It is written once construction (CPU, no model outputs) has fixed the eligibility counts. See below the line marked `FREEZE`.
+
+---------------------------------------------------------------------------------------------------
+## 5. Execution order and expected cost
+| Order | Item | Compute | Status |
+|---|---|---|---|
+| 1 | Audit, venv, `make data`, `make test`, baseline `make figures` | CPU | done (see PROGRESS) |
+| 2 | Task 1 | CPU | Phase 1 |
+| 3 | Task 6 | CPU | Phase 1 |
+| 4 | Task 2 | CPU | Phase 1 |
+| 5 | Task 4 construction, then freeze commit, then a smoke test on `native` (the only model reachable without the project volumes) | CPU; about 10–15 H100-min | Phase 1 |
+| 6 | Task 4 full generation | GPU, about 6–8 H100-h (see COMPUTE_PLAN) | **approval + checkpoint access** |
+| 7+ | Tasks 5, 3, 7, 8 | see COMPUTE_PLAN | after the checkpoint |
+
+---------------------------------------------------------------------------------------------------
+## 6. Unresolved methodological decisions (for the user)
+1. **Access to the checkpoints and responses.** Options are the teammate's workspace and volumes (preferred), rebuilding the four Task 4 checkpoints in this workspace, or fixing the responses release.
+2. **Task 5:** the stage-definition document.
+3. **Task 7:** the method for synthesizing replies.
+4. **Task 2:** whether to download the native weights (about 13 GB) for empirical zero-point feasibility for RTN.
+5. **Task 4:** whether to rebuild bf16 and rtn_w2 here (bf16 upcast plus RTN is about 15–20 H100-min, by estimate rather than a recorded `minutes` field) so that the bf16 serving path can be smoke-tested.
+
+---------------------------------------------------------------------------------------------------
+## 7. Deviation log (post-freeze changes)
+| Date | Change | Reason | Commit |
+|---|---|---|---|
