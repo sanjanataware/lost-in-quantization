@@ -1,4 +1,4 @@
-# Revision 2: summary (updated 2026-12-10, after the Task 4 full run; Task 10 in progress)
+# Revision 2: summary (updated 2026-12-10, after the Task 4 and Task 10 full runs)
 
 Phase 1 covers Tasks 1, 6 and 2, the Task 4 construction, the Task 4 design freeze and a native smoke test.
 **Tasks 3, 5, 7, 8 and 9 have not started.** They await approval (see `COMPUTE_PLAN.md`). Every number below comes
@@ -53,6 +53,36 @@ original paper had already observed.
        (wide CIs; for c4nl the B − C point estimate is negative on that subset). Much of the effect therefore sits in
        the multi-constraint items.
      - No single contrast isolates a hierarchy mechanism.
+
+5. **Task 10: independent general-capability benchmarks. Design frozen in `3672092` before any benchmark output.**
+   GSM8K 250, MMLU 285 and IFEval 250 (non-IHEval ids) on 6 rebuilt quantized checkpoints, seeds 0–1, against BF16 on the
+   same seeds. Outputs: `bench.md`, `bench_*.csv`.
+   - **Primary, D = retention(benchmark) − retention(IHEval compliance):** positive in all 18 cells; the CI excludes 0 in
+     16 of 18 (Holm p ≤ 0.012). The two inconclusive cells are gptq_w2 × GSM8K, +0.07 [−0.01, +0.14], and
+     gptq_w2_cal_c4nl × IFEval, +0.04 [−0.04, +0.12]. These are inconclusive, not evidence that the two degrade
+     equally. Difficulty-matched drop differences agree in sign in 17 of 18 cells.
+   - **Retention examples:**
+
+     | Checkpoint | GSM8K | MMLU | IFEval | Compliance |
+     |---|---|---|---|---|
+     | gptq_w3 | 1.00 | 0.99 | 0.99 | 0.89 |
+     | blockap_w2_cal_c4nl | 0.96 | 0.93 | 0.88 | 0.69 |
+     | eqat_w2_cal_syschat_asst | 0.85 | 0.86 | 0.73 | 0.46 |
+     | rtn_w2 | 0.42 | 0.68 | 0.50 | 0.19 |
+
+     The 3-bit checkpoint is indistinguishable from BF16 on all three benchmarks, yet still loses 11% of compliance.
+   - **Benchmarks against IHEval ability (secondary):** they track it closely. GSM8K and MMLU lie within ±0.03 of ability
+     retention for the four well-calibrated checkpoints. The exception is the poorly calibrated 2-bit checkpoints
+     (rtn_w2, gptq_w2), where GSM8K degrades *more* than ability (−0.14, −0.19). About 15% of GSM8K responses there have
+     no final answer: they are reasoning loops that hit the 8,192-token limit.
+   - **Caveats.**
+     - IFEval is not independent of IHEval. It shares the population and checkers of the rule-following reference
+       setting, and its retention matches that stratum (differences within ±0.06, all CIs include 0). Read it as a
+       held-out replication of rule-following ability.
+     - D against extraction compliance alone is smaller. Its CI includes 0 for all three gptq_w2_cal_c4nl cells,
+       gptq_w2 × GSM8K and blockap_w2_cal_c4nl × IFEval. The pooled D leans more on rule-following.
+     - Preserved benchmark performance does not show a hierarchy-specific mechanism. It shows that the compliance loss
+       is larger than the loss on standard capability benchmarks run on the same artifacts.
 
 ## Results that weaken or qualify existing claims
 - The E2E-QP-on-C4 widening is inconclusive (above).

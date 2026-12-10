@@ -2,7 +2,7 @@
 
 The LaTeX source is not in this repository. These are proposed edits; no existing claim has been changed anywhere in
 this repository. Numbers come from `results/revision2/*` (exact CIs are in the CSVs). Tasks 1 and 6 are
-**retrospective** analyses of outputs that were already observed. Task 4 (hierarchy-specific controls) has now been run as a confirmatory test (§6).
+**retrospective** analyses of outputs that were already observed. Task 4 (hierarchy-specific controls) has now been run as a confirmatory test (§6), and Task 10 (general benchmarks) as a frozen-design test (§6b).
 
 ## 1. Abstract / headline claim: keep it, add robustness wording
 **Current** (paraphrased): compliance degrades disproportionately to ability under 2-bit expert quantization.
@@ -99,6 +99,26 @@ Required caveats:
 - The checkpoints were rebuilt with the published code: RTN is bit-identical; GPTQ matches the original weight error
   to within 0.02%.
 - B and A were regenerated on these artifacts, so the numbers differ slightly from the paper's tables.
+
+## 6b. General-capability benchmarks (Task 10): new supplementary table, design frozen in-repo before outputs
+**Proposed text:**
+> Weight quantization degrades IHEval compliance more than standard capability benchmarks run on the same quantized
+> artifacts. On GSM8K, MMLU and IFEval subsets (250/285/250 items), retention exceeds IHEval compliance retention in
+> all 18 checkpoint × benchmark cells; the difference is significant after Holm correction in 16. Even GPTQ 3-bit,
+> which matches BF16 on all three benchmarks (retention 0.99–1.00), retains only 0.89 of compliance. Benchmark
+> retention otherwise tracks IHEval non-conflict ability.
+
+**Table:** `bench.md` (accuracy, retention, D with CIs, failure rates).
+
+**Required qualifiers:**
+- IFEval shares its items' population and checkers with IHEval rule-following, so it is not an independent capability
+  measure (the overlap stratum shows no difference).
+- For the two poorly calibrated 2-bit checkpoints, GSM8K losses partly reflect reasoning loops (about 15% of responses
+  have no final answer within 8,192 tokens).
+- Two cells are inconclusive: gptq_w2 × GSM8K and gptq_w2_cal_c4nl × IFEval.
+- Against extraction compliance alone, D is smaller and sometimes inconclusive.
+
+**Do not claim:** that preserved benchmark scores show a hierarchy-specific mechanism.
 
 ## 7. Limitations / future work (additions)
 - **Single model.** Everything comes from one MoE model whose experts were released in MXFP4; the BF16 "baseline" is

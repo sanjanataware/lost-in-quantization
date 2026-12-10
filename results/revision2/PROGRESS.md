@@ -121,3 +121,28 @@ Running total, Phase 2 smoke: **<= 6 of 60 H100-min**.
     and gptq_w3.
   - task4 gptq_w2 s0-1 spawned directly (fc-01M9GVS50C8HSZ54F6DDE3Y3DK, fc-01M9GVS555V04JDSRX5MCJK77H).
   - task4 c4nl s0-1 are still running from 20:48Z.
+
+## 2026-12-10 23:29Z: Task 10 finished
+- The orchestrator (fc-01M9GVS5D65SRA0WZX5FDZDXQK) logged `FINISHED stage=task10 failed=[]`. All 16 output files are
+  complete: 1,235 or 1,685 rows each.
+- **Rebuilt checkpoints:**
+
+  | Checkpoint | Build time | Weight error (rel_err median) |
+  |---|---|---|
+  | blockap_w2_cal_c4nl | about 81 min on H100, plus the CPU save | 0.4049 |
+  | eqat_w2_cal_syschat_asst | 139 min | 0.4064 |
+  | gptq_w3 | 6.4 min | 0.2448 |
+
+- **Post-relaunch Task 10 generation:** 8 runs, 105 H100-min, 10–18 min each.
+- **GPU use since the relaunch,** from the status logs: about 5.5 H100-h for Task 10. The full revision-2 GPU total,
+  including the earlier cancelled work, should be read from the Modal billing page; the logs record only per-function
+  minutes.
+- **After the run:** no containers are active (`modal container list` is empty).
+- **Scoring:** `score_benchmarks.py`, with langdetect seeded, wrote `results/revision2/scored_bench/` (uid-level rows only).
+- **Analysis:** `bench_analysis.py` implements §8.4. `make revision2` is byte-identical across two runs, and the
+  synthetic known-answer test passes.
+- **Checks:**
+  - Item counts are asserted: 250 / 285 / 250 / 300 / 600.
+  - Responses truncated at 8,192 tokens that still have a final channel are scored as written, per the frozen rule.
+    Accuracy with every truncated response counted as wrong is reported in `bench_failures.csv` as a sensitivity.
+- **Next:** Tasks 3, 5, 7 and 8 await approval.

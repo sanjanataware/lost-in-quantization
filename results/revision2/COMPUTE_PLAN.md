@@ -57,7 +57,7 @@ python ihc/revision2/controls_analysis.py
 
 **Scientific value: highest.** It is the only experiment that separates hierarchy-specific degradation from general conflict-resolution degradation.
 
-## 1b. Task 10: independent general-capability benchmarks (approval required; smoke test passed)
+## 1b. Task 10: independent general-capability benchmarks (DONE 2026-12-10; results in `bench.md`)
 **Command (detached; safe to close the laptop):**
 `modal run --detach ihc/revision2/modal_pipeline.py --stage task10`
 

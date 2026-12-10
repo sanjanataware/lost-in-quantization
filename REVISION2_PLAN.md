@@ -419,3 +419,4 @@ has a final channel within 8,192 tokens and is not degenerate (same rule as `sco
 | Date | Change | Reason | Commit |
 |---|---|---|---|
 | 2026-12-10 | §4.7 reuse gate resolved as FAILED: A and B regenerated at all seeds on rebuilt checkpoints (the branch the freeze anticipated, not a design change) | original checkpoints no longer exist (user); rebuilt artifacts are not the originals | this commit |
+| 2026-12-10 | Task 10 analysis code (`bench_analysis.py`) written after the outputs existed. It implements §8.4 as frozen. Elements §8 did not pin are labelled **exploratory**: the MMLU subject grouping (the lm-eval 4-way mapping); the drop CI (paired, 2,000 draws); truncation-as-failure accuracy; GSM8K bin counts. | §8.4 specified the statistics, not the code | this commit |
