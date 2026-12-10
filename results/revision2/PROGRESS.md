@@ -12,8 +12,8 @@
 | Date | Job | App / call id | H100-min (billed, incl. startup) | Cost | Outcome |
 |---|---|---|---|---|---|
 | 2026-12-10 01:11-01:22 PST | Task 4 smoke test attempt 1: native, 5 prompts, seed 0 (estimate ~10 H100-min) | ap-msAfq1gG2VRDejG9YMTZnj | <= 11 (upper bound = whole app lifetime; 26 container startups failed at import, before any model load; 155 s image build on CPU) | <= $0.73 | FAILED: `Path(__file__).parents[2]` IndexError inside the container. Stopped manually. Fixed in modal_gen.py. |
-| 2026-12-10 | Task 4 smoke test attempt 2 (same scope; estimate ~10 H100-min; phase total after it ~21/60) | ihc-revision2-generate | (pending) | | |
-Running total, Phase 1: **<= 11 H100-min** (upper bound; verify against the Modal billing dashboard).
+| 2026-12-10 01:23-01:26 PST | Task 4 smoke test attempt 2: native, 5 prompts, seed 0 (estimate ~10 H100-min) | ap-W7rh8wIvrYSGISavbfgTfO | <= 4 (app lifetime; 192 s inside the function incl. HF download + vLLM load + CUDA graphs) | <= $0.26 | PASSED (see below) |
+Running total, Phase 1: **<= 15 H100-min of 60** (upper bound from app lifetimes; verify against the Modal billing dashboard).
 
 ## Log
 - 2026-12-10 `e7a5e4e`: audit done; REVISION2_PLAN.md written. `make test`: ALL TESTS PASSED (24 s).
@@ -38,3 +38,15 @@ Running total, Phase 1: **<= 11 H100-min** (upper bound; verify against the Moda
 2. Task 6 `python ihc/revision2/paired_quantizers.py`
 3. Task 2 `python ihc/revision2/effective_bits.py`
 4. Task 4 construction, then freeze, then smoke test
+
+## Task 4 smoke test outcome (mechanics only; used solely to check for bugs, per the freeze)
+- 5/5 rows generated with finish_reason=stop and a harmony final channel; no truncation, think_unfinished, degenerate or
+  invented-turn rows. `prompt_sha` matches `controls_all.jsonl` for 5/5.
+- Scoring with `score_controls.py` (into the gitignored `results/revision2/private/smoke_scored/`, not the analysis
+  directory) ran without error. Manual checks: the single checker failure (c_us) is a genuine constraint violation
+  (all-lowercase output against an english_capital system constraint); the swap row's inverted spec
+  (letter 'l' < 4 vs the user's >= 6) was evaluated correctly.
+- No bugs found, so no code changes. **Not exercised:** the bf16 and quantized dense-BF16 serving path (`/ckpt` volume),
+  which is unavailable in this workspace.
+- Throughput note: 5 prompts give no usable tokens/s estimate; the full-run cost uses the repo's recorded 15-20 min per
+  900-prompt seed. Cold-start overhead with an image already built: about 2-3 min per container.
