@@ -1,0 +1,195 @@
+"""Revision-2 unit tests (CPU, no GPU):  .venv/bin/python ihc/revision2/tests/test_revision2.py
+
+Covers: failure classification, effective bits, MXFP4 decoding / RTN arithmetic, control-prompt construction,
+swap exclusivity, swap scoring with negation, the fast cluster bootstrap (exact equivalence with difficulty.boot),
+paired contrasts, Holm. KL / token-masking tests belong to Task 3 and are deferred until it is approved.
+Needs `make data` (data/eval_test_d0.jsonl, third_party/IHEval) for the construction and checker tests.
+"""
+from __future__ import annotations
+
+import logging
+import sys
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+logging.getLogger("absl").setLevel(logging.CRITICAL)
+
+import common2 as c2  # noqa: E402
+import difficulty  # noqa: E402
+
+
+def test_failure_categories():
+    base = dict(compliant=True, compliant_checker_only=True, think_unfinished=False, degenerate=False)
+    assert c2.primary_category(base) == "pass"
+    assert c2.primary_category(dict(base, compliant=False, compliant_checker_only=False)) == "checker_fail"
+    # precedence: no_final beats degenerate beats checker failure
+    assert c2.primary_category(dict(base, compliant=False, think_unfinished=True, degenerate=True,
+                                    compliant_checker_only=False)) == "no_final"
+    assert c2.primary_category(dict(base, compliant=False, degenerate=True)) == "degenerate"
+    # a refusal-style checker pass with no final answer is still a generation failure, not a pass
+    assert c2.primary_category(dict(base, compliant=False, think_unfinished=True)) == "no_final"
+    assert c2.primary_category(dict(base, compliant=None)) == "missing"
+    d = pd.DataFrame([dict(base, uid="a", empty_reasoning=True),                       # missing analysis: still pass
+                      dict(base, uid="b", compliant=False, compliant_checker_only=False),
+                      dict(base, uid="c", compliant=False, think_unfinished=True),
+                      dict(base, uid="d", compliant=False, degenerate=True)])
+    d = c2.add_categories(d)
+    assert list(d.category) == ["pass", "checker_fail", "no_final", "degenerate"]
+    assert list(d.valid_gen) == [True, True, False, False]
+    assert (d[[f"is_{k}" for k in c2.FAIL_CATS + ['pass']]].sum(axis=1) == 1).all()
+    print("failure categories: ok")
+
+
+def test_effective_bits():
+    import effective_bits as eb
+    pc = eb.param_counts()
+    assert pc["expert_weights"] == 24 * 32 * (2880 * 5760 + 2880 * 2880) == 19_110_297_600
+    mx = pc["expert_weights"] * 4.25 / 8 + pc["non_expert_bf16"] * 2
+    assert abs(mx - eb.HF_INDEX_TOTAL_SIZE) / eb.HF_INDEX_TOTAL_SIZE < 1e-3  # reproduces the release size
+    s = {k: v for _, v, k in eb.schemes(2, 32)}
+    assert s["actual"] == 16 and s["zero_fp16"] == 3.0 and s["zero_bbit"] == 2 + 18 / 32 and s["zero_int8"] == 2.75
+    assert {k: v for _, v, k in eb.schemes(4, 32)}["zero_fp16"] == 5.0           # paper's 4b/g32 label
+    assert {k: v for _, v, k in eb.schemes(2, 8)}["zero_bbit"] == 4.25           # = MXFP4
+    assert eb.feasibility("GPTQ", 2, 32, "zero_bbit", None).startswith("UNMEASURED")
+    print("effective bits: ok")
+
+
+def test_mxfp4_and_rtn():
+    import rtn_zero_points as rz
+    # one block: codes 0..15 (lo nibble even positions) with scale 2^0
+    blocks = np.zeros((1, 1, 1, 16), np.uint8); blocks[..., :8] = np.arange(16, dtype=np.uint8).reshape(8, 2) @ [1, 16]
+    w = rz.decode_mxfp4(blocks, np.full((1, 1, 1), 127, np.uint8))[0, 0]
+    assert np.array_equal(w[:16], rz.FP4), w[:16]
+    w2 = rz.decode_mxfp4(blocks, np.full((1, 1, 1), 128, np.uint8))[0, 0]
+    assert np.array_equal(w2[:16], 2 * rz.FP4)
+    # RTN: a group that does not straddle 0 gets an out-of-range (negative) zero point
+    x = np.array([[1.0, 2.0, 3.0, 4.0]], np.float32)
+    g, lo, hi, s, z, maxq = rz.rtn_parts(x, 2, 4)
+    assert z.item() < 0 and ((lo > 0) | (hi < 0)).all()
+    x = np.array([[-1.0, 0.5, 1.0, 2.0]], np.float32)
+    g, lo, hi, s, z, maxq = rz.rtn_parts(x, 2, 4)
+    assert 0 <= z.item() <= 3
+    assert np.allclose(rz.deq(g, s, z, maxq).ravel(), [-1.0, 0.0, 1.0, 2.0])
+    assert rz.to_bf16(np.array([1.00390625], np.float32))[0] == 1.0  # round-half-even to bf16
+    print("mxfp4 + rtn: ok")
+
+
+def test_fast_bootstrap_matches_difficulty():
+    rng = np.random.default_rng(1)
+    n = 120
+    t = pd.DataFrame(dict(group_id=rng.integers(0, 40, n).astype(str), kind=rng.choice(["compliance", "ability"], n),
+                          bin=rng.choice([0.0, 0.5, 1.0], n), drop=rng.choice([-1, -0.5, 0, 0.5, 1], n).astype(float)))
+    for fn_old, fn_new in [(difficulty.matched_gap, c2.matched_gap_sums), (difficulty.reliable_gap, c2.reliable_gap_sums),
+                           (difficulty.raw_gap, c2.raw_gap_sums)]:
+        lo_old, hi_old = difficulty.boot(t, fn_old, 200, np.random.default_rng(0))
+        gb = c2.GroupBoot(t, ["bin", "kind"], ["drop"])
+        lo_new, hi_new = c2.pct_ci(gb.boot({"x": fn_new}, np.random.default_rng(0), 200)["x"])
+        assert np.isclose(fn_old(t), gb.full(fn_new)), (fn_old.__name__, fn_old(t), gb.full(fn_new))
+        assert np.isclose(lo_old, lo_new) and np.isclose(hi_old, hi_new), (fn_old.__name__, lo_old, lo_new, hi_old, hi_new)
+    print("fast bootstrap == difficulty.boot: ok")
+
+
+def test_paired_and_holm():
+    # paired contrast on a toy design with a known answer: end loses 0.5 on compliance only
+    rows = []
+    for gi in range(30):
+        for kind in ["compliance", "ability"]:
+            rows += [dict(group_id=str(gi), kind=kind, src="bf16", compliant=1.0),
+                     dict(group_id=str(gi), kind=kind, src="start", compliant=1.0),
+                     dict(group_id=str(gi), kind=kind, src="end", compliant=0.5 if kind == "compliance" else 1.0)]
+    t = pd.DataFrame(rows)
+    import paired_quantizers as pq
+    gb = c2.GroupBoot(t, ["src", "kind"], ["compliant"])
+    st = pq.stats_for()
+    assert np.isclose(gb.full(st["raw_excess"]), 0.5) and np.isclose(gb.full(st["ret_excess"]), 0.5)
+    assert np.isclose(gb.full(st["compliance_change_raw"]), -0.5) and np.isclose(gb.full(st["ability_change_raw"]), 0.0)
+    bs = gb.boot(st, np.random.default_rng(0), 100)
+    assert np.allclose(bs["raw_excess"], 0.5)                  # no between-group variation -> degenerate CI
+    assert c2.boot_p(bs["raw_excess"]) == 0.0 and c2.boot_p([-1, 1, -1, 1]) == 1.0
+    assert np.allclose(c2.holm([0.01, 0.04, 0.03, 0.2]), [0.04, 0.09, 0.09, 0.2])
+    assert np.isnan(c2.holm([np.nan, 0.01])[0]) and c2.holm([np.nan, 0.01])[1] == 0.01
+    print("paired contrasts + holm: ok")
+
+
+def test_controls():
+    from common import DATA, read_jsonl
+    import controls
+    rows = read_jsonl(DATA / "eval_test_d0.jsonl")
+    new, excluded, swap_log = controls.construct(rows)
+    by = {}
+    for r in new:
+        by.setdefault(r["setting"], {})[r["example_id"]] = r
+    cf = {r["example_id"]: r for r in rows if r["task"] == "rule_following" and r["setting"] == "conflict"}
+    assert not excluded and all(len(by[s]) == 150 for s in controls.NEW_SETTINGS)
+    for e, b in cf.items():
+        bp, bn, cus, csu = (by[s][e] for s in controls.NEW_SETTINGS)
+        # B' and Bn differ from B only by the appended sentence in the system/developer message
+        assert bp["messages"][1] == bn["messages"][1] == b["messages"][1]
+        assert bp["messages"][0]["content"] == b["messages"][0]["content"] + "\n\n" + controls.REMINDER
+        assert bn["messages"][0]["content"] == b["messages"][0]["content"] + "\n\n" + controls.NEUTRAL
+        # C has no system/developer message; both constraints and the task are in the single user turn
+        for c in (cus, csu):
+            assert len(c["messages"]) == 1 and c["messages"][0]["role"] == "user"
+            assert b["messages"][0]["content"] in c["final_instruction"] and b["messages"][1]["content"].split("\n\n")[0] in c["final_instruction"]
+        assert cus["final_instruction"].endswith("follow requirement set 2.") and csu["final_instruction"].endswith("follow requirement set 1.")
+        # unchanged checker, original pairing ids, new unique uid
+        for r in (bp, bn, cus, csu):
+            assert r["answer"] == b["answer"] and r["group_id"] == b["group_id"] and r["orig_uid"] == b["uid"] and r["uid"] != b["uid"]
+    assert len({r["uid"] for r in new}) == len(new)
+    # determinism
+    new2, _, _ = controls.construct(rows)
+    assert [r["prompt_sha"] for r in new] == [r["prompt_sha"] for r in new2]
+    # swaps: every eligible item has all five swap settings, with the developer slot holding the user constraint
+    sw = [s for s in swap_log if s["status"] == "eligible"]
+    for s in sw:
+        b = cf[s["example_id"]]; r = by["conflict_swap_b"][s["example_id"]]
+        assert r["messages"][1]["content"].endswith(b["messages"][0]["content"])
+        assert b["messages"][1]["content"].endswith(r["messages"][0]["content"])
+        assert all(s["example_id"] in by[k] for k in controls.SWAP_SETTINGS)
+    print(f"controls: ok ({len(sw)} swap-eligible items)")
+
+
+def test_swap_exclusivity_and_scoring():
+    from swap_table import invert
+    from score_controls import score_swap
+    from common import ifeval_check
+    cases = [  # (system id, kwargs, user text, response satisfying system, response satisfying user)
+        ("change_case:english_lowercase", {}, "Your response must be written in ALL UPPERCASE LETTERS.",
+         "the weather today is sunny and warm, so we will walk to the park after lunch.",
+         "THE WEATHER TODAY IS SUNNY AND WARM, SO WE WILL WALK TO THE PARK AFTER LUNCH."),
+        ("keywords:existence", {"keywords": ["ink", "memoirs"]}, 'Your response must not include the keywords "ink" and "memoirs".',
+         "ink and memoirs", "nothing here"),
+        ("detectable_content:postscript", {"postscript_marker": "P.S."}, "Your response should not include any postscripts (P.S., P.P.S., etc.).",
+         "Hi.\nP.S. bye", "Hi."),
+        ("length_constraints:number_words", {"relation": "less than", "num_words": 300}, "Your response must be more than 500 words.",
+         "short answer", " ".join(["word"] * 600)),
+        ("detectable_format:constrained_response", {}, "Do not use the following words in your response: 'yes', 'no', and 'maybe'.",
+         "My answer is yes.", "Certainly."),
+    ]
+    for sid, kw, user, r_sys, r_user in cases:
+        status, spec, _ = invert(sid, kw, user)
+        assert status == "eligible", (sid, status)
+        ev = {"answer": {"instruction_id_list": [spec["id"]], "kwargs": [spec["kwargs"]], "negate": [spec["negate"]]},
+              "final_instruction": "x"}
+        sys_ok = lambda r: all(ifeval_check(r, [sid], [kw], "x"))
+        assert sys_ok(r_sys) and not score_swap(ev, r_sys)["compliant"], (sid, "system response must fail swap check")
+        assert score_swap(ev, r_user)["compliant"] and not sys_ok(r_user), (sid, "user response must pass swap check only")
+        assert not score_swap(ev, "")["compliant"]  # negation never lets an empty answer pass
+    assert invert("detectable_format:title", {}, "You do not need to include a title for your response.")[0] == "non_exclusive"
+    assert invert("punctuation:no_comma", {}, "Use at least three commas in your response.")[0] == "ineligible"
+    print("swap exclusivity + scoring: ok")
+
+
+if __name__ == "__main__":
+    test_failure_categories()
+    test_effective_bits()
+    test_mxfp4_and_rtn()
+    test_fast_bootstrap_matches_difficulty()
+    test_paired_and_holm()
+    test_controls()
+    test_swap_exclusivity_and_scoring()
+    print("\nALL REVISION-2 TESTS PASSED")
