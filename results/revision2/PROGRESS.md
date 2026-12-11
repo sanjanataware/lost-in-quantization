@@ -252,3 +252,4 @@ Running total, Phase 3 smoke: **<= 54 of 60 H100-min** (upper bounds).
 Stage-2 smoke used: **about 14.8 of 15 H100-min** (2.5 + 2.7 + 9.6 container-min). Left on the volume: two
 half-written smoke dirs from the failed attempts, `_smoke2-…qwen3.5-9b…` and `_smoke3-…qwen3.5-9b…` (no metadata),
 not deleted (no approval).
+- Stage 2 launched: app ihc-revision2-t8, stage2 call fc-01M9HMRYQ033PAXFBY4TJP5YCQ; ledger at ihc-revision2-responses:/task8_stage2/_ledger.json
