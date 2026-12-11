@@ -73,3 +73,16 @@ Docs are up to date: `SUMMARY.md`, `PAPER_EDITS.md` (§6 Task 4, §6b Task 10, �
 Ask for approval of the Task 7 full reduced pass (deploy `modal_t7.py`, spawn `orchestrate`) and the Task 8 stage-1
 screen (deploy `modal_t8.py`, spawn `screen`). New apps: `ihc-revision2-kl`, `ihc-revision2-t7`, `ihc-revision2-t8`.
 Phase 3 smoke ledger: <= 26 of 60 H100-min.
+
+## Unresolved: depth-4/8 data reproducibility (documented 2026-12-10)
+- **What was overwritten:** `make test` (run once during Revision 2) reruns `make data`, which overwrote the gitignored
+  `data/eval_test.jsonl`, `eval_train.jsonl`, `eval_val.jsonl` and `split_manifest.json` with a non-identical rebuild.
+- **Why it can't be regenerated:** filler selection calls langdetect without a seed.
+  - A seeded rebuild is deterministic, but it does not reproduce the original hashes either.
+  - No original copy exists on this machine, in git, or on any Modal volume.
+- **Unaffected:** `eval_test_d0.jsonl` (all depth-0 work, including Revision 2 and Task 8) and `nemotron_pool.jsonl`
+  still match `SHA256SUMS`, and `make figures` reproduces.
+- **Affected:** `ihc/tests/test_pipeline.py` fails, with 80 clean rule-following examples where 81 are expected. Its
+  expectations are deliberately **not** changed. Task 9 (depths 4/8) and the IHEval-train calibration arm are also
+  affected.
+- **Fix:** restore the four files from the teammate's original copy and rerun `shasum -c data/SHA256SUMS`.

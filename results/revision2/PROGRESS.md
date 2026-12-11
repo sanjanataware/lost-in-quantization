@@ -233,3 +233,22 @@ Running total, Phase 3 smoke: **<= 54 of 60 H100-min** (upper bounds).
     build path).
   - **Calibration texts:** sha256 `5979958c…` is identical on the stage-2 image (datasets 5.2.0) and the published
     quantization image (datasets 3.6.0).
+
+### Stage 2 approved (user, 2026-12-10)
+- **Budget:** a combined cap of $30 / 7.5 H100-h for the pilot runs (`STAGE2_CAP_MIN = 450`, enforced by a ledger and
+  per-call limits), plus 15 H100-min of smoke.
+- **Data precondition waived for Task 8 only**, because `eval_test_d0.jsonl` matches SHA256SUMS. The depth-4/8
+  discrepancy stays unresolved and documented (HANDOFF); the published test expectations are not changed.
+- **Deleted, with user approval:** `/ckpt/_smoke-r2t8-gemma-4-12b-it-gptq-w2-g32-dry1` (attempt-1 smoke). It held only
+  superseded layer-0 shards, a duplicate native `model.safetensors` and config files: no metadata, responses or other
+  unique artifacts.
+
+| date | phase | app | H100-min (app wall) | result |
+|---|---|---|---|---|
+| 2026-12-10 | Stage-2 GPU smoke 1 | ap-tix0yGgxUjBjlokL7FFnG8 | 2.5 | Qwen tensor check FAILED, correctly: the native `mtp.*` multi-token-prediction tensors are not instantiated by transformers and were dropped. Fix: bit-identical passthrough shard listed in the index |
+| 2026-12-10 | Stage-2 GPU smoke 2 | ap-IpXOzoLC82qyWw85cetXYz | 3.0 | Qwen tensor check FAILED, correctly: the 48 native float32 tensors (Gated-DeltaNet `A_log`, output-norm weight) were cast to bf16 at load. Fix: restore every non-quantized tensor's native value and dtype right after loading, before calibration |
+| 2026-12-10 | Stage-2 GPU smoke 3 | ap-8ptSPlw3HcEx6v2tunrdZz | 6.2 wall (build 2.5 + 2 parallel generations of 3.5 each ≈ 9.5 container-min) | PASSED. Qwen: 775 tensors, exactly 8 changed (layer 0), 15 `mtp.*` passed through, 120,501 calibration tokens. Gemma (CPU-built `_smoke2`): 677 tensors, exactly 7 changed. vLLM serves both. Mechanics only (values not analysed): Qwen with only layer 0 at 2-bit already produces repeated `</think>` up to the 8,192-token limit on 3 of 5 items. Those count as truncated and failing; the published degeneracy regex does not flag them, and the frozen definitions are unchanged |
+
+Stage-2 smoke used: **about 14.8 of 15 H100-min** (2.5 + 2.7 + 9.6 container-min). Left on the volume: two
+half-written smoke dirs from the failed attempts, `_smoke2-…qwen3.5-9b…` and `_smoke3-…qwen3.5-9b…` (no metadata),
+not deleted (no approval).

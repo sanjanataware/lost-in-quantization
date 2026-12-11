@@ -203,9 +203,72 @@ def test_quant() -> str:
 GRID8 = [(m, b, g) for m in ("rtn", "gptq") for (b, g) in ((4, 128), (3, 128), (3, 32), (2, 128), (2, 32))]  # §10.4
 
 
+SMOKE_ATTEMPT = {"gemma-4-12b-it": 2, "qwen3.5-9b": 4}  # failed smoke dirs are never overwritten: new attempt, new dir
+
+
 def ckpt_dir(model_name: str, method: str, bits: int, group: int, dry_layers: int = 0) -> str:
     stem = f"r2t8-{model_name}-{method}-w{bits}-g{group}"
-    return f"/ckpt/_smoke2-{stem}-dry{dry_layers}" if dry_layers else f"/ckpt/{stem}"  # _smoke- (attempt 1) left untouched
+    return f"/ckpt/_smoke{SMOKE_ATTEMPT[model_name]}-{stem}-dry{dry_layers}" if dry_layers else f"/ckpt/{stem}"
+
+
+def restore_native_dtypes(model, base_repo: str) -> dict:
+    """Loading with dtype=bfloat16 casts tensors stored at higher precision (Qwen3.5 Gated-DeltaNet A_log etc. are
+    float32 on disk). Put every such parameter/buffer back at its exact native value and dtype, before calibration."""
+    import glob
+
+    import torch
+    from huggingface_hub import snapshot_download
+    from safetensors import safe_open
+    src = snapshot_download(base_repo, allow_patterns=["*.safetensors", "*.json"])
+    tensors = dict(model.named_parameters())
+    tensors.update(dict(model.named_buffers()))
+    fixed = {}
+    for f in sorted(glob.glob(f"{src}/*.safetensors")):
+        with safe_open(f, "pt") as h:
+            for k in h.keys():
+                t = tensors.get(k)
+                if t is None:
+                    continue
+                x = h.get_tensor(k)
+                if t.dtype != x.dtype:
+                    with torch.no_grad():
+                        t.data = x.to(t.device)
+                    fixed[k] = str(x.dtype)
+    return fixed
+
+
+def passthrough_native(base_repo: str, out: str) -> list[str]:
+    """Native tensors that transformers does not instantiate (Qwen3.5's multi-token-prediction head `mtp.*`, unused
+    without speculative decoding) are dropped by save_pretrained. Copy them bit-identically into one extra shard listed
+    in the index, so the checkpoint holds every native tensor."""
+    import glob
+    import json
+    import os
+
+    from huggingface_hub import snapshot_download
+    from safetensors import safe_open
+    from safetensors.torch import save_file
+    src = snapshot_download(base_repo, allow_patterns=["*.safetensors", "*.json"])
+    ix = f"{out}/model.safetensors.index.json"
+    if os.path.exists(ix):
+        index = json.load(open(ix))
+    else:
+        f, = glob.glob(f"{out}/*.safetensors")
+        with safe_open(f, "pt") as h:
+            index = {"metadata": {}, "weight_map": {k: os.path.basename(f) for k in h.keys()}}
+    have = set(index["weight_map"])
+    missing = {}
+    for f in sorted(glob.glob(f"{src}/*.safetensors")):
+        with safe_open(f, "pt") as h:
+            for k in h.keys():
+                if k not in have:
+                    missing[k] = h.get_tensor(k).contiguous()
+    if missing:
+        name = "model-native-passthrough.safetensors"
+        save_file(missing, f"{out}/{name}", metadata={"format": "pt"})
+        index["weight_map"].update({k: name for k in missing})
+        json.dump(index, open(ix, "w"), indent=2)
+    return sorted(missing)
 
 
 def verify_saved(base_repo: str, out: str, quantized: set[str]) -> dict:
@@ -256,7 +319,8 @@ def verify_saved(base_repo: str, out: str, quantized: set[str]) -> dict:
                 quantized_unchanged=same_q)
 
 
-def _build(config: str, points: list, dry_layers: int = 0, device: str = "cuda") -> list:
+def _build(config: str, points: list, dry_layers: int = 0, device: str = "cuda", max_minutes: float = 1e9,
+           first_point_est: float = 0.0) -> list:
     """Stage 2 (§10.7): quantize a candidate's native BF16 text decoder for each (method, bits, group) in `points`,
     one model load per container. Each checkpoint goes to a NEW dir (ckpt_dir); existing dirs are never overwritten
     (a finished one is skipped). The full model is saved (vision/audio towers untouched) so vLLM serves it like the
@@ -279,6 +343,9 @@ def _build(config: str, points: list, dry_layers: int = 0, device: str = "cuda")
 
     cfg = yaml.safe_load(open(f"/app/ihc/revision2/configs/{config}.yaml"))
     base = cfg["precisions"]["bf16"]["path"]
+    done = [ckpt_dir(cfg["model_name"], *p, dry_layers) for p in points]
+    if all(os.path.exists(f"{d}/ihc_quant_meta.json") for d in done):  # nothing to build: skip the model load
+        return [dict(json.load(open(f"{d}/ihc_quant_meta.json")), skipped_existing=True) for d in done]
     hc = transformers.AutoConfig.from_pretrained(base)
     cls = getattr(transformers, hc.architectures[0])
     tok = transformers.AutoTokenizer.from_pretrained(base)
@@ -286,15 +353,22 @@ def _build(config: str, points: list, dry_layers: int = 0, device: str = "cuda")
     model = cls.from_pretrained(base, dtype=torch.bfloat16, device_map=device).eval()
     layers, path = qd.decoder_layers(model)
     qnames = {f"{path}.{li}.{n}.weight" for li, l in enumerate(layers) for n in qd.decoder_linears(l)}
+    native_dtype = restore_native_dtypes(model, base)
     orig = {n: m.weight.data.to("cpu", copy=True) for li, l in enumerate(layers)
             for n, m in ((f"{li}.{k}", v) for k, v in qd.decoder_linears(l).items())}
     load_min = (time.time() - t0) / 60
     ids = calib = None
     results = []
+    last = first_point_est
     for method, bits, group in points:
         out = ckpt_dir(cfg["model_name"], method, bits, group, dry_layers)
         if os.path.exists(f"{out}/ihc_quant_meta.json"):
             results.append(dict(json.load(open(f"{out}/ihc_quant_meta.json")), skipped_existing=True)); continue
+        elapsed = (time.time() - t0) / 60
+        if elapsed + 1.15 * last > max_minutes:  # budget guard: never START a point that would not fit
+            results.append(dict(method=method, bits=bits, group_size=group, skipped_budget=True,
+                                elapsed=round(elapsed, 1), est=round(last, 1), max_minutes=max_minutes)); continue
+        tp = time.time()
         assert not os.path.exists(out), f"{out} exists without meta: refusing to overwrite"
         t1 = time.time()
         with torch.no_grad():  # restore native weights before every grid point
@@ -329,6 +403,8 @@ def _build(config: str, points: list, dry_layers: int = 0, device: str = "cuda")
                     or os.path.exists(f"{out}/{f}"):
                 continue
             shutil.copy(f"{snap}/{f}", f"{out}/{f}")
+        meta["native_passthrough"] = passthrough_native(base, out)
+        meta["native_dtype_restored"] = native_dtype
         exp = qnames if not dry_layers else {n for n in qnames if int(n[len(path) + 1:].split(".")[0]) < dry_layers}
         meta["verify"] = verify_saved(base, out, exp)
         assert not meta["verify"]["quantized_unchanged"], meta["verify"]["quantized_unchanged"][:5]
@@ -336,14 +412,16 @@ def _build(config: str, points: list, dry_layers: int = 0, device: str = "cuda")
         json.dump(dict(meta, per_linear=stats), open(f"{out}/ihc_quant_meta.json", "w"), indent=1)
         ckpts.commit()
         results.append(meta)
+        last = max(last if method == "rtn" else 0, (time.time() - tp) / 60)
     hf_cache.commit()
     return results
 
 
 @app.function(image=quant_image_new, gpu="H100", memory=128 * 1024, timeout=8 * 60 * 60,
               secrets=[modal.Secret.from_name("huggingface")], volumes={"/cache": hf_cache, "/ckpt": ckpts})
-def build_dense(config: str, points: list, dry_layers: int = 0) -> list:
-    return _build(config, points, dry_layers, "cuda")
+def build_dense(config: str, points: list, dry_layers: int = 0, max_minutes: float = 1e9,
+                first_point_est: float = 0.0) -> list:
+    return _build(config, points, dry_layers, "cuda", max_minutes, first_point_est)
 
 
 @app.function(image=quant_image_new, cpu=16, memory=160 * 1024, timeout=8 * 60 * 60,
@@ -364,13 +442,21 @@ def calib_hash_published() -> dict:
 
 @app.function(image=gen_image_new, gpu="H100", timeout=8 * 60 * 60, secrets=[modal.Secret.from_name("huggingface")],
               volumes={"/cache": hf_cache, "/out": responses, "/ckpt": ckpts.read_only()})
-def generate_many(config: str, precisions: list, seeds: list, input: str, subdir: str, limit: int = 0) -> list:
-    """generate.py for several precisions in one container (one image pull; vLLM is re-initialised per precision)."""
+def generate_many(config: str, precisions: list, seeds: list, input: str, subdir: str, limit: int = 0,
+                  max_minutes: float = 1e9, first_est: float = 0.0) -> list:
+    """generate.py for several precisions in one container (one image pull; vLLM is re-initialised per precision).
+    Budget guard: a precision is not STARTED if elapsed + 1.15 x (longest so far, or first_est) > max_minutes."""
     import importlib.metadata as md
-    out = []
+    import time
+    t0, last, out = time.time(), first_est, []
     for p in precisions:
+        el = (time.time() - t0) / 60
+        if el + 1.15 * last > max_minutes:
+            out.append(dict(config=config, precision=p, skipped_budget=True, elapsed=round(el, 1))); continue
+        tp = time.time()
         ckpts.reload()
         r = generate.local(config, p, seeds, input, subdir, limit)
+        last = max(last, (time.time() - tp) / 60)
         r["versions"] = {k: md.version(k) for k in ("vllm", "transformers", "torch")}
         out.append(r)
     return out
@@ -380,24 +466,71 @@ def prec_tag(method: str, bits: int, group: int) -> str:
     return f"{method}_w{bits}_g{group}"
 
 
-@app.function(timeout=12 * 60 * 60)
-def stage2(models: list = ["qwen3.5-9b", "gemma-4-12b-it"]) -> dict:  # noqa: B006
-    """Stage 2 (§10.4/§10.7; needs approval): per model, build the 10 grid checkpoints (one RTN and one GPTQ container),
-    then generate the 104 pilot items, seed 0, for each (one container per method) -> /out/task8_stage2."""
-    import threading
-    out, lock = {}, threading.Lock()
+# Stage-2 budget (user, 2026-12-10): 7.5 H100-h = 450 H100-min for the pilot runs (smoke budget separate).
+STAGE2_CAP_MIN = 450.0
+# per-unit estimates (H100-min, incl. load/save/verify) used only to size reservations; actuals are measured
+EST = {("qwen3.5-9b", "rtn"): 4, ("qwen3.5-9b", "gptq"): 20, ("gemma-4-12b-it", "rtn"): 5,
+       ("gemma-4-12b-it", "gptq"): 25, ("qwen3.5-9b", "gen"): 10, ("gemma-4-12b-it", "gen"): 6}
 
-    def run(model, method):
-        pts = [p for p in GRID8 if p[0] == method]
-        b = build_dense.remote(model, pts)
-        g = generate_many.remote(model, [prec_tag(*p) for p in pts], [0], "task8_pilot.jsonl", "task8_stage2")
+
+@app.function(timeout=20 * 60 * 60, volumes={"/out": responses})
+def stage2(models: list = ["qwen3.5-9b", "gemma-4-12b-it"], cap_min: float = STAGE2_CAP_MIN) -> dict:  # noqa: B006
+    """Stage 2 (§10.4/§10.7). Models run IN ORDER (Qwen = primary first; Gemma only from what is left). Within a model
+    the RTN and GPTQ chains run in parallel: build the 5 points (one container), then generate the 104 pilot items,
+    seed 0, for every built point (one container) -> /out/task8_stage2. Every GPU call gets a minute limit from a shared
+    ledger (wall time around .remote(), i.e. incl. container start), and never starts a unit that would not fit, so the
+    total stays <= cap_min. Ledger and progress -> /out/task8_stage2/_ledger.json."""
+    import json
+    import os
+    import threading
+    import time
+    lock = threading.Lock()
+    led = dict(cap_min=cap_min, spent_min=0.0, reserved_min=0.0, calls=[], skipped=[])
+    os.makedirs("/out/task8_stage2", exist_ok=True)
+
+    def save():
+        json.dump(led, open("/out/task8_stage2/_ledger.json", "w"), indent=1); responses.commit()
+
+    def reserve(want):
         with lock:
-            out[f"{model}/{method}"] = dict(build=[{k: v for k, v in r.items() if k != "per_linear"} for r in b],
-                                            generate=g)
-    th = [threading.Thread(target=run, args=(m, meth)) for m in models for meth in ("rtn", "gptq")]
-    [t.start() for t in th]
-    [t.join() for t in th]
-    return out
+            got = max(0.0, min(want, cap_min - led["spent_min"] - led["reserved_min"]))
+            led["reserved_min"] += got
+            return got
+
+    def settle(name, got, t0, res):
+        used = (time.time() - t0) / 60
+        with lock:
+            led["reserved_min"] -= got; led["spent_min"] += used
+            led["calls"].append(dict(call=name, minutes=round(used, 2), limit=round(got, 1), result=res))
+            save()
+
+    def chain(model, method):
+        pts = [p for p in GRID8 if p[0] == method]
+        e = EST[(model, method)]
+        got = reserve(1.5 * e * len(pts) + 5)
+        if got < e + 3:
+            led["skipped"].append(f"{model}/{method}: build not started (budget)"); return
+        t0 = time.time()
+        b = build_dense.remote(model, pts, max_minutes=got - 3, first_point_est=e)
+        b = [{k: v for k, v in r.items() if k not in ("per_linear", "native_dtype_restored")} for r in b]
+        settle(f"build {model}/{method}", got, t0, b)
+        built = [prec_tag(r["method"], r["bits"], r["group_size"]) for r in b if not r.get("skipped_budget")]
+        if not built:
+            return
+        g_e = EST[(model, "gen")]
+        got = reserve(1.5 * g_e * len(built) + 5)
+        if got < g_e + 3:
+            led["skipped"].append(f"{model}/{method}: generation not started (budget)"); return
+        t0 = time.time()
+        g = generate_many.remote(model, built, [0], "task8_pilot.jsonl", "task8_stage2", 0, got - 3, g_e)
+        settle(f"generate {model}/{method}", got, t0, g)
+
+    for model in models:
+        th = [threading.Thread(target=chain, args=(model, m)) for m in ("rtn", "gptq")]
+        [t.start() for t in th]
+        [t.join() for t in th]
+    save()
+    return led
 
 
 @app.function(timeout=8 * 60 * 60)
@@ -421,15 +554,19 @@ def main(smoke: bool = False, test_quant_only: bool = False, render_only: bool =
         print(calib_hash_published.remote()); return
     if smoke_stage2 or smoke_stage2_cpu_only:  # §10.7 smoke: CPU GPTQ dry_layers=1 build + save + verify (no GPU), then 5 prompts on H100 via vLLM
         import json
+        import time
         for c in NEW_CANDIDATES:
-            r = build_dense_cpu.remote(c, [("gptq", 2, 32)], dry_layers=1)
+            t0 = time.time()
+            r = (build_dense_cpu if smoke_stage2_cpu_only else build_dense).remote(c, [("gptq", 2, 32)], dry_layers=1)
+            print(c, "build wall min", round((time.time() - t0) / 60, 1))
             print(json.dumps([{k: v for k, v in x.items() if k != "per_linear"} for x in r], indent=1))
-        print(calib_hash_published.remote())
         if smoke_stage2_cpu_only:
-            return
+            print(calib_hash_published.remote()); return
+        t0 = time.time()
         for r in generate_many.starmap([(c, ["smoke_gptq_w2_g32_dry1"], [0], "task8_smoke_new.jsonl", "task8_smoke_stage2")
                                         for c in NEW_CANDIDATES], return_exceptions=True):
             print(r)
+        print("generation wall min (parallel)", round((time.time() - t0) / 60, 1))
         return
     if test_arch_only:
         print(test_arch.remote()); return
