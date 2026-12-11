@@ -117,6 +117,14 @@ original paper had already observed.
      - Teacher forcing cannot see divergence after the quantized model leaves the BF16 trajectory.
      - The conflict and non-conflict answers differ in content and length.
 
+7. **Task 8 stage 1: second-model screening (rule frozen in §10.3 before any screening output).**
+   Native BF16, 104 pilot items, seeds 0–1 (`task8_screen.md`).
+   - **Qwen3-8B (thinking) fails the compliance floor.** Ability is 0.91 but compliance only 0.10: it almost always
+     follows the user over the system prompt, leaving no room to measure a quantization drop.
+   - **Llama-3.1-8B-Instruct passes and is selected:** ability 0.66, compliance 0.18, valid 1.00.
+   - **Caveat:** Llama's compliance is only just above the 0.15 floor. Compliance retention will rest on few passing
+     conflict items, about 12 of 68 conflict generations in the pilot.
+
 ## Results that weaken or qualify existing claims
 - The E2E-QP-on-C4 widening is inconclusive (above).
 - The E2E-QP chat assistant-loss widening is moderate: the pooled CI excludes 0, but the per-task tests are borderline

@@ -190,3 +190,4 @@ Running total, Phase 3 smoke: **<= 26 of 60 H100-min**.
   `ihc-revision2-responses:/task7/_status.log`. Estimate 4.2–6.6 H100-h.
 - Task 8 stage-1 screen: app `ihc-revision2-t8`, `screen` call fc-01M9H9P350GDARF266FCCWKYW5; outputs `/task8_screen`.
   Estimate 0.2–0.4 H100-h.
+| 2026-12-10 | Task 8 stage-1 screen DONE (fc-01M9H9P350GDARF266FCCWKYW5) | 4.2 + 3.1 min in function (≈ 0.15 H100-h incl. start) | qwen3-8b fails the compliance floor (0.103 < 0.15); llama-3.1-8b-instruct passes (ability 0.657, compliance 0.176, valid 1.000) and is selected by the frozen rule. Seeds verified distinct (0/104 identical Qwen outputs; equal per-seed pass rates are coincidental). `task8_screen.md` |
