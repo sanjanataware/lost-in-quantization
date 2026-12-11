@@ -367,3 +367,8 @@ approved $30 / 7.5 H100-h plus 15 smoke minutes. The cap was not reached, and no
   stage3_8 is deterministic (md5 rerun). In a clean worktree at 2b03dd8, `make figures` prints ALL RESULTS REPRODUCED
   (with the known `oss_dose_response.pdf` metadata diff), and `pilot8_analysis.py` and `stage3_8.py` reproduce their
   committed outputs byte-identically from the committed uid-level files.
+
+### Modal apps stopped (user request, 2026-12-11)
+- Stopped the deployed apps `ihc-revision2-t8`, `-t7`, `-kl` and `-pipeline`; all were idle (0 tasks, no containers).
+- Volumes `ihc-revision2-checkpoints`, `-responses` and `-hf-cache` are untouched. Redeploy from the repo if any
+  further stage is approved.
