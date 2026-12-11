@@ -573,6 +573,67 @@ Candidates must be dense, native BF16, fit on one H100 and have a **system role*
   the quantization effect fails to generalize.
 - **Next step:** screening results and stage-2 cost estimates are reported to the user before any stage-2 run.
 
+### 10.7 Stage 2 protocol for both passing candidates (user-approved 2026-12-10; committed before any stage-2 output)
+- **Models and roles:**
+  - **Qwen3.5-9B** is the **primary** replication; the frozen §10.3 rank selected it.
+  - **Gemma-4-12B-it** is a **complementary non-reasoning** replication. This role is assigned prospectively, by the
+    user, before any quantized output.
+  - Gemma runs under exactly the same protocol: the same pilot items (§10.2), quantizer, grid (§10.4), intact
+    threshold, selection rule, metrics and statistics.
+  - Neither model's stage-2 result can change the other's selection.
+- **Quantized matrices:** every `nn.Linear` weight in the text decoder (`model.language_model.layers.*`); everything
+  else stays native BF16. Per-matrix lists and parameter counts are in
+  `results/revision2/task8_quantized_matrices.md`.
+  - Every saved checkpoint is checked tensor-by-tensor against the native safetensors: identical key set,
+    non-quantized tensors bit-identical, every quantized tensor changed. The result is stored in `ihc_quant_meta.json`.
+- **Quantizer validation (done before this freeze):**
+  - tiny random models built from each model's published config pass these checks for every layer type (Qwen3.5
+    linear and full attention; Gemma-4 sliding and full attention), in `tests/test_quant_dense_arch.py`:
+    - the Hessian from the truncated-forward capture equals an independent X^T X;
+    - GPTQ has lower calibration output error than RTN on 31/31 and 20/20 linears;
+    - quantization changes exactly the decoder Linear weights.
+  - The tiny-Llama tests still pass.
+- **GPTQ inputs:** these come from a full forward stopped after layer l, so per-layer masks and position embeddings
+  (sliding, full and linear attention) are the model's own. There is no argument capture.
+- **Calibration:** the same 256 C4 documents as the paper's GPTQ (`qom.calibration_texts(256, seed 0)`, each at most
+  2,048 tokens).
+  - The token total depends on each model's tokenizer and is recorded per checkpoint.
+  - §10.4's "116K-token" wording describes the gpt-oss tokenization; this is a deviation in wording only.
+  - The texts' sha256 is compared with the published image's draw.
+- **Grid:** {RTN, GPTQ} × {4b/g128, 3b/g128, 3b/g32, 2b/g128, 2b/g32}, 10 checkpoints per model.
+  - Pilot: the 104 pilot items, quantized seed 0.
+  - BF16 reference: the §10.3 screening runs, seeds 0–1, on the same vLLM 0.34.0 image.
+- **Selection (ability retention and validity only; compliance is never used):** implemented in
+  `pilot8_analysis.select()` and applied per model and per method.
+  - **Intact:** pooled valid ≥ 0.90 and pooled unconditional R_ability ≥ 0.50. Valid follows the `screen8.py`
+    definition (not `think_unfinished`, not degenerate).
+  - **Upper point:** the 4b point if intact, otherwise the intact point with the highest R_ability.
+  - **Lower point:** the lowest-bit intact point (ties: larger group).
+  - **Middle point:** among the *other* intact points, the one whose R_ability is closest to the midpoint (ties: lower
+    bits, then larger group). Dropped if no other intact point exists.
+  - At most 3 per method and 6 per model.
+- **Metrics, all reported separately for extraction, rule-following and pooled:**
+  - compliance and ability, both unconditional (every generation counts) and among valid generations;
+  - valid, truncated (length cut-off), unfinished (no final answer), degenerate and empty-final rates;
+  - R_ability, R_compliance (unconditional, Q/BF16) and the gap.
+  - CIs come from a group-cluster bootstrap with `default_rng(0)` and B = 1,000. They are descriptive only, since
+    the pilot is not confirmatory.
+- **Isolation:** `pilot8_analysis.py` asserts that every scored stage-2 uid is a pilot uid and none is confirmatory.
+  Confirmatory items are neither generated nor read in stage 2.
+- **Reporting:**
+  - null and contradictory pilot patterns (e.g. R_compliance ≥ R_ability) are reported as they are;
+  - nothing in stage 2 is a test of the hypothesis;
+  - stage 3 (confirmatory) needs separate approval.
+- **Software:**
+  - the build image is vLLM 0.34.0's stack (transformers 5.22.2, torch 2.14), plus `datasets` and
+    `flash-linear-attention`;
+  - generation uses the §10.6 image, with checkpoints mounted read-only;
+  - new checkpoint directories are `r2t8-<model>-<method>-w<b>-g<g>`, and an existing directory is never overwritten.
+- **Smoke test (within the user's extra 15 H100-min):**
+  - on CPU, without the GPU budget: GPTQ 2b/g32 of layer 0 only, save, and the tensor-by-tensor check;
+  - on H100: 5 pilot prompts per model served by vLLM from that checkpoint (`/task8_smoke_stage2`). These are
+    mechanics only and the values are not analysed.
+
 ## 11. Task 7 design freeze: calibration ablation, reduced pass (committed before any Task 7 output)
 
 ### 11.1 Arms (`ihc/revision2/calib7.py`)
@@ -636,3 +697,4 @@ Candidates must be dense, native BF16, fit on one H100 and have a **system role*
 | 2026-12-10 | Task 10 analysis code (`bench_analysis.py`) written after the outputs existed. It implements §8.4 as frozen. Elements §8 did not pin are labelled **exploratory**: the MMLU subject grouping (the lm-eval 4-way mapping); the drop CI (paired, 2,000 draws); truncation-as-failure accuracy; GSM8K bin counts. | §8.4 specified the statistics, not the code | this commit |
 | 2026-12-10 | Task 3 uses the BF16 seed-0 responses already regenerated on the rebuilt bf16 checkpoint (Task 4 rule_following + Task 10 extraction; 900/900 prompt hashes match) instead of the original responses release, and a separate Modal app `ihc-revision2-kl` (2×H100) instead of a stage on the pipeline app | the release returns 404 and the original checkpoints no longer exist; two dense BF16 models do not fit on one H100 | this commit |
 | 2026-12-10 | Task 8: candidates Gemma-4-12B-it and Qwen3.5-9B added after the first screen (user-directed); stage 2 not run for the first two; separate vLLM 0.34.0 image for the new candidates; optional `presence_penalty` key in `ihc/generate.py` (backward compatible, tested). Admission criteria and pilot split unchanged (§10.6) | the first two candidates sit at the compliance floor; newer architectures need newer libraries | this commit |
+| Task 8 | §10.4 "116K-token C4" calibration means the same 256 C4 documents (`qom.calibration_texts(256, 0)`); token totals differ by tokenizer and are recorded per checkpoint. §10.4's selection rule is made precise in §10.7 before any stage-2 output | §10.7 |
