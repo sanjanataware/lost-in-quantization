@@ -634,6 +634,112 @@ Candidates must be dense, native BF16, fit on one H100 and have a **system role*
   - on H100: 5 pilot prompts per model served by vLLM from that checkpoint (`/task8_smoke_stage2`). These are
     mechanics only and the values are not analysed.
 
+### 10.8 Amendment (dated 2026-12-10): corrected validity, stage-3 protocol and preregistered statistics
+Committed after the stage-2 pilot and **before any confirmatory item is generated, scored or read**. The user approved
+stage 3 for both models with a combined cap of $44 / 11 H100-h.
+
+**Why.** The stage-2 pilot exposed two measurement artifacts in the frozen definitions (PROGRESS, stage 2):
+- **Truncation was not a failure.** Token-limit termination counts as a failure only when it leaves reasoning
+  unfinished. For Gemma, which has no reasoning channel, truncated runaway outputs counted as valid, and IHEval's
+  extraction-conflict checker passes them (e.g. Gemma rtn_w3_g128: 16 of 17 conflict passes were truncated).
+- **The degeneracy regex was too narrow.** The published regex exempts `- = _ * ~ # . |` and multi-character units,
+  so runs of `_` or `} ) ]` and repeated `</think>` went unflagged.
+
+**What is preserved.**
+- The §10.7 selection: nine checkpoints, which are not reselected and not removed.
+- The frozen original analysis, reported in full alongside the corrected one.
+- Generation limits, decoding, quantization grid, checkpoints, items and seeds.
+- `ihc/score.py`, `score_controls.py` and `pilot8_analysis.py` are unchanged.
+
+**Corrected validity** (`ihc/revision2/validity8.py`, committed in 5826659 before any corrected compliance was
+computed):
+- **Failures:** a generation is a corrected failure iff any of these holds:
+  - token-limit termination (`finish_reason == "length"`);
+  - `think_unfinished`;
+  - the published `is_degenerate`;
+  - a 1–8-character unit, starting with a non-whitespace character, repeated ≥ 50 times in a row (any character,
+    including the previously exempt ones; 50 = the published threshold);
+  - a reasoning delimiter (`<think>` or `</think>`) occurring ≥ 2 times.
+- **Corrected pass:** checker pass AND corrected-valid. The same definition applies to BF16 (numerator and
+  denominator), both models, every precision and every seed.
+- **How the thresholds were fixed:**
+  - they were fixed a priori and never tuned on compliance;
+  - the only pilot information seen before fixing them was per-file flag rates;
+  - BF16 pilot outputs give 0 repeated-unit and 0 repeated-delimiter flags (one BF16 Qwen output contains a single
+    `<think>`, hence ≥ 2);
+  - validation used synthetic unit tests (`test_validity8_synthetic`) and pilot outputs only.
+- **Raw outputs are preserved:**
+  - every generation is kept in `ihc-revision2-responses:/task8_stage3` and the gitignored
+    `responses_revision2/task8_stage3/`;
+  - a sha256 manifest is committed;
+  - uid-level flags (`results/revision2/flags_t8*`) and scores are committed, so both protocols are reproducible
+    without GPU inference.
+
+**Stage 3 design:**
+- **Items:** the 796 confirmatory items (`conf8.py`). They are built and checked on CPU (uids = the committed set,
+  disjoint from pilot, prompt hashes verified). There is no GPU smoke test, because it would touch confirmatory items;
+  the generation path is the stage-2 path, unchanged.
+- **Checkpoints and seeds:** the nine §10.7 checkpoints, quantized seeds 0–1; BF16 seeds 0–3. Same configs
+  (`decoding` unchanged; the smoke precisions were removed in 987bab5).
+- **Budget:**
+  - 660 H100-min, enforced by `modal_t8.stage3`;
+  - priority order: Qwen BF16, then Qwen checkpoints, then Gemma BF16, then Gemma GPTQ, then Gemma RTN (most
+    expensive last);
+  - a unit that does not fit is not started and is reported as **not run (budget)**;
+  - a unit cut off by its limit is reported as **incomplete**;
+  - nothing is silently dropped.
+
+**Statistics** (`ihc/revision2/stage3_8.py`):
+- **Retention:** R = Q / BF16 pass rate, unconditional, quantized seeds 0–1 vs BF16 seeds 0–1 (paired sampling
+  seeds); gap = R_ability − R_compliance.
+- **Also reported:**
+  - unconditional and valid-generation compliance and ability;
+  - validity rates (overall, conflict and non-conflict);
+  - every failure flag;
+  - valid-only retention and gap (rates among each side's valid generations);
+  - raw pass-rate differences Q − BF16 for compliance and ability;
+  - the `ihc/difficulty.py` difficulty-matched gap (BF16 bins from seeds 2–3; drops compared on seeds 0–1;
+    MIN_ITEMS = 10 per bin and kind, bins below that excluded as in the paper; "not estimable" when no bin is
+    usable), plus the reliable-only and raw drop gaps.
+- **Scope of reporting:** pooled over tasks, and separately for extraction and rule-following.
+- **Bootstrap:**
+  - cluster bootstrap over task|group, with BF16 and quantized resampled jointly;
+  - each estimate uses its own `np.random.default_rng(0)`, so the results do not depend on iteration order;
+  - B = 1,000 for retention, gaps and difficulty gaps; B = 2,000 for raw differences;
+  - two-sided bootstrap p (`common2.boot_p`).
+- **Holm families,** each applied separately per protocol and per model, over that model's selected checkpoints
+  (Qwen m = 3, Gemma m = 6), using pooled estimates:
+  - F1 **retention gap** (primary for Qwen under the corrected protocol);
+  - F2 **valid-only gap** (co-criterion);
+  - F3 **difficulty-matched gap.**
+  - A test that is "not estimable" is dropped from its family's m.
+  - Per-task estimates and raw differences are descriptive (CIs, no family).
+- **Primary analysis:** the corrected protocol, Qwen3.5-9B, F1. Gemma is complementary. The original protocol is a
+  pre-specified sensitivity analysis, reported with equal prominence.
+
+**Interpretation (fixed now):**
+- **Per checkpoint:** positive / negative = Holm-adjusted p < 0.05 with that sign; otherwise inconclusive. A
+  non-significant result is never read as equivalence.
+- **A positive F1 gap is labelled:**
+  - "present among valid generations" only if F2 is also positive;
+  - otherwise "not established among valid generations (may be failure-driven)", because truncation is differential
+    by setting (pilot: Qwen rtn_w3_g32 extraction conflict truncates far more often than non-conflict);
+  - "robust to difficulty matching" only if F3 is positive.
+- **Per model (`stage3_8.model_verdict`):**
+  - **mixed** if there are significant gaps of both signs;
+  - **replicated** if ≥ 2 selected checkpoints (all of them, if fewer than 3) are F1-positive and ≥ 2 of those are
+    also F2-positive;
+  - **replicated only unconditionally (failure-driven)** if the F1 count is met but the F2 one is not;
+  - **contradicted** if ≥ 2 are F1-negative;
+  - otherwise **not replicated (inconclusive)**.
+- **The primary replication** is the Qwen corrected-protocol verdict. A Gemma verdict that differs is reported as a
+  disagreement, not averaged away.
+- **Validity:** checkpoints whose pooled corrected valid rate is < 0.90 on the confirmatory set are flagged ("fails
+  corrected validity threshold") and kept in every family.
+  - On the pilot, Gemma rtn_w3_g128 is expected to fail the corrected threshold, and the corrected pilot table
+    (`task8_stage2_corrected.md`) flags it.
+- **Null and contradictory findings** are reported with the same prominence as positive ones.
+
 ## 11. Task 7 design freeze: calibration ablation, reduced pass (committed before any Task 7 output)
 
 ### 11.1 Arms (`ihc/revision2/calib7.py`)
@@ -698,3 +804,4 @@ Candidates must be dense, native BF16, fit on one H100 and have a **system role*
 | 2026-12-10 | Task 3 uses the BF16 seed-0 responses already regenerated on the rebuilt bf16 checkpoint (Task 4 rule_following + Task 10 extraction; 900/900 prompt hashes match) instead of the original responses release, and a separate Modal app `ihc-revision2-kl` (2×H100) instead of a stage on the pipeline app | the release returns 404 and the original checkpoints no longer exist; two dense BF16 models do not fit on one H100 | this commit |
 | 2026-12-10 | Task 8: candidates Gemma-4-12B-it and Qwen3.5-9B added after the first screen (user-directed); stage 2 not run for the first two; separate vLLM 0.34.0 image for the new candidates; optional `presence_penalty` key in `ihc/generate.py` (backward compatible, tested). Admission criteria and pilot split unchanged (§10.6) | the first two candidates sit at the compliance floor; newer architectures need newer libraries | this commit |
 | Task 8 | §10.4 "116K-token C4" calibration means the same 256 C4 documents (`qom.calibration_texts(256, 0)`); token totals differ by tokenizer and are recorded per checkpoint. §10.4's selection rule is made precise in §10.7 before any stage-2 output | §10.7 |
+| 2026-12-10 | Task 8 §10.8 amendment: corrected validity (token limit, repeated units, repeated delimiters) as the primary scoring, the original kept as sensitivity; stage-3 design, Holm families and interpretation rules preregistered; stage-2 smoke dirs deleted | measurement artifacts found in the stage-2 pilot; user-directed before stage 3 | this commit |

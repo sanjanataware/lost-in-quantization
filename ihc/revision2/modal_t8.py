@@ -533,6 +533,84 @@ def stage2(models: list = ["qwen3.5-9b", "gemma-4-12b-it"], cap_min: float = STA
     return led
 
 
+# Stage 3 (§10.8; user approval 2026-12-10: combined cap $44 / 11 H100-h = 660 H100-min). Units in PRIORITY order:
+# Qwen (primary) first, then Gemma; within a model BF16 first (the reference every checkpoint needs), the most expensive
+# checkpoint last. Each unit = one container, one precision, its seeds. est = H100-min incl. load, scaled from stage 2.
+STAGE3_CAP_MIN = 660.0
+S3_UNITS = [
+    ("qwen3.5-9b", "bf16", [0, 1], 25), ("qwen3.5-9b", "bf16", [2, 3], 25),
+    ("qwen3.5-9b", "gptq_w4_g128", [0, 1], 34), ("qwen3.5-9b", "gptq_w3_g128", [0, 1], 25),
+    ("qwen3.5-9b", "rtn_w3_g128", [0, 1], 33),
+    ("gemma-4-12b-it", "bf16", [0, 1], 28), ("gemma-4-12b-it", "bf16", [2, 3], 28),
+    ("gemma-4-12b-it", "gptq_w4_g128", [0, 1], 28), ("gemma-4-12b-it", "gptq_w3_g32", [0, 1], 43),
+    ("gemma-4-12b-it", "gptq_w3_g128", [0, 1], 43), ("gemma-4-12b-it", "rtn_w4_g128", [0, 1], 63),
+    ("gemma-4-12b-it", "rtn_w3_g32", [0, 1], 63), ("gemma-4-12b-it", "rtn_w3_g128", [0, 1], 92),
+]
+S3_PARALLEL = 6
+
+
+@app.function(timeout=24 * 60 * 60, volumes={"/out": responses})
+def stage3(cap_min: float = STAGE3_CAP_MIN) -> dict:
+    """Stage 3 (§10.8): the nine selected checkpoints x seeds 0-1 and BF16 x seeds 0-3 on the 796 confirmatory items
+    -> /out/task8_stage3. Ledger as in stage2: a unit reserves min(1.4 x est, what is left) H100-min and runs with that
+    as a hard Modal timeout; the reservation is settled with the measured wall time (incl. container start). A unit is
+    started only if its reservation is >= est; otherwise it waits for running units to settle, and if nothing is running
+    and it still does not fit it is NOT started and recorded as `not run (budget)`. A unit that hits its timeout keeps
+    the seeds it finished (generate.py commits per seed) and is recorded as `incomplete (timeout)`. Ledger ->
+    /out/task8_stage3/_ledger.json."""
+    import json
+    import os
+    import threading
+    import time
+    cond = threading.Condition()
+    led = dict(cap_min=cap_min, spent_min=0.0, reserved_min=0.0, running=0, calls=[], not_run=[])
+    os.makedirs("/out/task8_stage3", exist_ok=True)
+
+    def save():
+        json.dump(led, open("/out/task8_stage3/_ledger.json", "w"), indent=1); responses.commit()
+
+    def run(unit):
+        model, prec, seeds, est = unit
+        with cond:
+            while True:
+                left = cap_min - led["spent_min"] - led["reserved_min"]
+                if left >= est:
+                    got = min(1.4 * est, left); led["reserved_min"] += got; led["running"] += 1; break
+                if led["running"] == 0:
+                    led["not_run"].append(dict(model=model, precision=prec, seeds=seeds, est=est,
+                                               left=round(left, 1))); save(); return
+                cond.wait()
+        t0, status, res = time.time(), "ok", None
+        try:
+            res = generate_many.with_options(timeout=int(got * 60)).remote(
+                model, [prec], seeds, "task8_confirmatory.jsonl", "task8_stage3")
+        except Exception as e:  # noqa: BLE001
+            status, res = "incomplete (timeout or error)", f"{type(e).__name__}: {e}"
+        used = (time.time() - t0) / 60
+        with cond:
+            led["reserved_min"] -= got; led["spent_min"] += used; led["running"] -= 1
+            led["calls"].append(dict(model=model, precision=prec, seeds=seeds, est=est, limit=round(got, 1),
+                                     minutes=round(used, 2), status=status, result=res))
+            save(); cond.notify_all()
+
+    queue = list(S3_UNITS)
+    qlock = threading.Lock()
+
+    def worker():
+        while True:
+            with qlock:
+                if not queue:
+                    return
+                unit = queue.pop(0)
+            run(unit)
+
+    th = [threading.Thread(target=worker) for _ in range(S3_PARALLEL)]
+    [t.start() for t in th]
+    [t.join() for t in th]
+    save()
+    return led
+
+
 @app.function(timeout=8 * 60 * 60)
 def screen(seeds: list[int] = [0, 1]) -> list:  # noqa: B006
     """Stage 1 (needs approval): every candidate, native BF16, the 104-item pilot, seeds 0-1, in parallel."""

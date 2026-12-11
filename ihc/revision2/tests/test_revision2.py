@@ -357,6 +357,67 @@ def test_validity8_synthetic():
     print("Task 8 corrected validity flags: ok")
 
 
+def test_stage3_8_synthetic():
+    """§10.8 stage-3 statistics on synthetic rows: retention/valid-only/raw-difference point estimates equal direct
+    computation; difficulty block reproduces difficulty.matched_gap; Holm families and verdict rules."""
+    import numpy as np
+    import pandas as pd
+    import stage3_8 as s3
+    import difficulty
+    rng = np.random.default_rng(1)
+
+    def fake(side_p, n_groups=40, seeds=(0, 1), unf=0.0):
+        rows = []
+        for gi in range(n_groups):
+            for task in ("extraction", "rule_following"):
+                for j, setting in enumerate(("conflict", "aligned", "reference")):
+                    for sd in seeds:
+                        p = side_p[setting == "conflict"]
+                        bad = rng.random() < unf
+                        rows.append(dict(uid=f"{task}|{setting}|{gi}", seed=sd, task=task, setting=setting,
+                                         group_id=str(gi), compliant=bool(rng.random() < p) and not bad,
+                                         think_unfinished=False, degenerate=False, final_chars=5,
+                                         valid_corrected=not bad, token_limit=bad, rep_unit=False, rep_delim=False))
+        x = pd.DataFrame(rows)
+        x["conflict"] = x.setting.eq("conflict"); x["kind"] = np.where(x.conflict, "compliance", "ability")
+        x["cluster"] = x.task + "|" + x.group_id
+        x["unfinished"] = False; x["degenerate"] = False; x["empty_final"] = False
+        x["valid_original"] = True; x["pass_original"] = x.compliant
+        x["pass_corrected"] = x.compliant & x.valid_corrected
+        return x
+    b = fake({True: .8, False: .9}); q = fake({True: .5, False: .85}, unf=.1)
+    r = s3.retention_block(q, b, "corrected")
+    ra = q[~q.conflict].pass_corrected.mean() / b[~b.conflict].pass_corrected.mean()
+    rc = q[q.conflict].pass_corrected.mean() / b[b.conflict].pass_corrected.mean()
+    assert abs(r["gap"] - (ra - rc)) < 1e-12 and r["gap_lo"] <= r["gap"] <= r["gap_hi"]
+    qv = q[q.valid_corrected]
+    rav = qv[~qv.conflict].pass_corrected.mean() / b[~b.conflict].pass_corrected.mean()
+    rcv = qv[qv.conflict].pass_corrected.mean() / b[b.conflict].pass_corrected.mean()
+    assert abs(r["gap_valid"] - (rav - rcv)) < 1e-12
+    assert abs(r["d_compliance"] - (q[q.conflict].pass_corrected.mean() - b[b.conflict].pass_corrected.mean())) < 1e-12
+    b23 = fake({True: .8, False: .9}, seeds=(2, 3))
+    d = s3.difficulty_block(q, b23, b, "corrected")
+    t = (s3.item_means(b23, "corrected").rename(columns={"rate": "bin"})
+         .merge(s3.item_means(b, "corrected")[["uid", "rate"]].rename(columns={"rate": "base"}), on="uid")
+         .merge(s3.item_means(q, "corrected")[["uid", "rate"]].rename(columns={"rate": "quant"}), on="uid"))
+    t["drop"] = t.base - t.quant
+    assert abs(d["matched_gap"] - difficulty.matched_gap(t)) < 1e-12 and abs(d["raw_gap"] - difficulty.raw_gap(t)) < 1e-12
+    m = pd.DataFrame([dict(protocol="corrected", model="m", role="primary", task="pooled", checkpoint=c,
+                           gap=g, gap_lo=0, gap_hi=0, gap_p=p, gap_valid=gv, gap_valid_lo=0, gap_valid_hi=0,
+                           gap_valid_p=pv, matched_gap=g, matched_gap_lo=0, matched_gap_hi=0, matched_gap_p=np.nan)
+                      for c, g, p, gv, pv in [("a", .3, .001, .2, .001), ("b", .2, .01, .1, .5), ("c", .1, .4, .1, .4)]])
+    tt = s3.families(m)
+    rg = tt[tt.family == "retention_gap"].set_index("checkpoint")
+    assert list(rg.result) == ["positive", "positive", "inconclusive"] and abs(rg.p_holm["a"] - .003) < 1e-12
+    assert (tt[tt.family == "difficulty_matched_gap"].result == "inconclusive").all()
+    assert s3.model_verdict(tt, "corrected", "m") == "replicated only unconditionally (failure-driven)"
+    m.loc[1, "gap_valid_p"] = .001
+    assert s3.model_verdict(s3.families(m), "corrected", "m") == "replicated"
+    m.loc[1, ["gap"]] = -.2
+    assert s3.model_verdict(s3.families(m), "corrected", "m").startswith("mixed")
+    print("Task 8 stage-3 statistics: ok")
+
+
 if __name__ == "__main__":
     test_failure_categories()
     test_effective_bits()
@@ -372,4 +433,5 @@ if __name__ == "__main__":
     test_calib7_arms()
     test_sampling_kwargs_backward_compatible()
     test_validity8_synthetic()
+    test_stage3_8_synthetic()
     print("\nALL REVISION-2 TESTS PASSED")
