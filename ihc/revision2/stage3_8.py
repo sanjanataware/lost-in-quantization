@@ -269,7 +269,7 @@ def pilot_corrected():
                     rav, rcv = _ret(*gb._wrap(gb.S.sum(0), gb.C.sum(0)), True)
                 rows.append(dict(model=model, checkpoint=ck, protocol=proto, selected=ck in sel[model], **r,
                                  R_ability=ra, R_compliance=rc, gap=ra - rc, gap_valid=rav - rcv,
-                                 below_valid_min=r["valid"] < VALID_MIN))
+                                 below_valid_min=bool(r["valid"] < VALID_MIN)))
     return pd.DataFrame(rows)
 
 
