@@ -14,6 +14,14 @@ responses_excluded/
 # revision-2 Task 8 candidate config (code only; no Qwen responses or checkpoints are committed)
 !ihc/revision2/configs/qwen3-8b.yaml
 !ihc/revision2/configs/qwen3.5-9b.yaml
+# revision-2 Task 8: uid-level scores and validity flags for the Qwen candidates (booleans/counts only, no prompt or
+# response text) are committed so the Task 8 analyses reproduce from a clean checkout
+!results/revision2/scored_t8/*qwen*
+!results/revision2/scored_t8_stage2/*qwen*
+!results/revision2/scored_t8_stage3/*qwen*
+!results/revision2/flags_t8/*qwen*
+!results/revision2/flags_t8_stage2/*qwen*
+!results/revision2/flags_t8_stage3/*qwen*
 ihc/configs/models.yaml
 ihc/quantize_modal.py
 results/clean_subset/
