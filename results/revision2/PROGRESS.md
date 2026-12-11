@@ -174,3 +174,13 @@ Running total, Phase 3 smoke: **<= 26 of 60 H100-min**.
   container (`modal run ihc/revision2/modal_t8.py --test-quant-only`).
 - **Note:** `.gitignore` has a blanket `*qwen*` rule from the gpt-oss-only release; an explicit exception was added for
   `ihc/revision2/configs/qwen3-8b.yaml` only.
+
+## Pre-launch fixes after review (2026-12-10)
+- Task 3 write-up corrected: inconclusive primary results are not stated as equivalence; the task split, extraction
+  answer lengths (median 5–13 tokens in every setting) and the checkpoint ranking are stated as measured.
+- Task 7 orchestrator: volume writes serialised with a lock; each build must reproduce the §11.1 calibration
+  (items, tokens) before generation, and `r2t7_syschat` must match the published weight error (0.5779, ±0.5%).
+  The generation estimate is grounded in published output lengths (≈ $17–26 total).
+- Task 8: the Llama-3.1 and Qwen3 templates render deterministically (Llama's date is the literal "26 Jul 2024", no
+  `strftime_now`), checked on a Modal CPU container with the existing secret. The screening rule is implemented in
+  `screen8.py` before any screening output.

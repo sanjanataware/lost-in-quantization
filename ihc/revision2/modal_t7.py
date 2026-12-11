@@ -43,6 +43,8 @@ QVOLS = {"/cache": hf_cache, "/ckpt": ckpts}
 ARMS = ["r2t7_syschat", "r2t7_chat_nosys", "r2t7_syschat_shuf", "r2t7_syschat_conflict", "r2t7_syschat_nonconflict"]
 SEEDS = [0, 1]
 TARGET = 115724
+EXPECTED = {"r2t7_syschat": (180, 116338), "r2t7_chat_nosys": (180, 111494), "r2t7_syschat_shuf": (180, 116338),
+            "r2t7_syschat_conflict": (180, 125036), "r2t7_syschat_nonconflict": (180, 125164)}  # §11.1 (CPU count)
 
 
 def _rebind():
@@ -132,20 +134,30 @@ def orchestrate() -> dict:
     import time
     from concurrent.futures import ThreadPoolExecutor
 
+    import threading
+
     os.makedirs("/out/task7", exist_ok=True)
+    lock = threading.Lock()  # one thread at a time touches the volume (as in modal_pipeline.orchestrate)
 
     def log(msg):
         line = f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} {msg}"
         print(line, flush=True)
-        with open("/out/task7/_status.log", "a") as f:
-            f.write(line + "\n")
-        responses.commit()
+        with lock:
+            with open("/out/task7/_status.log", "a") as f:
+                f.write(line + "\n")
+            responses.commit()
 
     def one(arm):
         try:
             log(f"build start {arm}")
             meta = build.remote(arm)
             log(f"build done {arm}: {json.dumps(meta)}")
+            c = meta["calibration"]
+            # §11.1 gate: the arm must use exactly the frozen calibration set, else no generation
+            assert (c["n_items"], c["total_tokens"]) == EXPECTED[arm], (arm, c, EXPECTED[arm])
+            if arm == "r2t7_syschat":  # same sample as the published gptq-w2-g32-cal-syschat (median rel err 0.5779)
+                med = meta["weight_rel_err_vs_native"]["median"]
+                assert abs(med - 0.5778982) / 0.5778982 < 5e-3, med
             res = list(generate.starmap([(arm, s) for s in SEEDS]))
             log(f"generation done {arm}: {json.dumps(res)}")
             return dict(arm=arm, ok=True)

@@ -62,6 +62,32 @@ def generate(config: str, precision: str, seeds: list[int], input: str, subdir: 
     return dict(config=config, precision=precision, seeds=seeds, minutes=round((time.time() - t0) / 60, 1))
 
 
+@app.function(cpu=2, memory=4 * 1024, timeout=20 * 60, secrets=[modal.Secret.from_name("huggingface")],
+              volumes={"/cache": hf_cache})
+def render_check() -> dict:
+    """CPU: render one pilot prompt per candidate twice and report whether the template stamps a dynamic date."""
+    import json
+    import sys
+
+    import yaml
+    from transformers import AutoTokenizer
+    sys.path.insert(0, "/app/ihc")
+    from generate import render
+
+    rows = [json.loads(l) for l in open("/app/data/revision2/task8_pilot.jsonl")]
+    row = next(r for r in rows if r["task"] == "rule_following")
+    out = {}
+    for c in CANDIDATES:
+        cfg = yaml.safe_load(open(f"/app/ihc/revision2/configs/{c}.yaml"))
+        tok = AutoTokenizer.from_pretrained(cfg["tokenizer"])
+        a = render(tok, row["messages"], cfg["decoding"]["enable_thinking"], cfg["decoding"])
+        b = render(tok, row["messages"], cfg["decoding"]["enable_thinking"], cfg["decoding"])
+        out[c] = dict(identical=a == b, template_uses_strftime="strftime_now" in (tok.chat_template or ""),
+                      head=a[:220])
+    hf_cache.commit()
+    return out
+
+
 @app.function(image=test_image, cpu=4, memory=8 * 1024, timeout=30 * 60)
 def test_quant() -> str:
     """Dense-quantizer unit tests (tiny random Llama, CPU, no downloads)."""
@@ -131,7 +157,10 @@ def screen(seeds: list[int] = [0, 1]) -> list:  # noqa: B006
 
 
 @app.local_entrypoint()
-def main(smoke: bool = False, test_quant_only: bool = False):
+def main(smoke: bool = False, test_quant_only: bool = False, render_only: bool = False):
+    if render_only:
+        import json
+        print(json.dumps(render_check.remote(), indent=1)); return
     if test_quant_only:
         print(test_quant.remote()); return
     if not smoke:
