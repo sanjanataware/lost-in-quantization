@@ -197,3 +197,7 @@ Running total, Phase 3 smoke: **<= 26 of 60 H100-min**.
   files non-deterministically. The published `ihc/tests/test_pipeline.py` end-to-end test now fails on the
   depth-4/8 count (160 vs 81), with the original `generate.py` too. `eval_test_d0.jsonl` still matches SHA256SUMS,
   and `make figures` does not read `data/`. The original `eval_test.jsonl` (also needed for Task 9) would restore it.
+| 2026-12-10 | Task 8 §10.6 smoke attempt 1: gemma-4-12b-it + qwen3.5-9b, 5 pilot prompts, seed 0 | ap-JPwxXu85o5efxTVRw3qieW | <= 16 (two containers; models loaded, failed at vLLM engine start) | FAILED: FlashInfer sampler JIT build (no CUDA toolchain in the slim image); fixed with VLLM_USE_FLASHINFER_SAMPLER=0 (PyTorch-native sampler, as on the gpt-oss image) |
+| 2026-12-10 | Task 8 §10.6 smoke attempt 2 (same inputs) | modal_t8 --smoke-new | <= 12 (3.5 + 3.0 min in function + starts) | PASSED: vLLM 0.34.0 / transformers 5.22.2 / torch 2.14.0; Gemma answers have no channel tags (thinking off); Qwen3.5 reasoning splits at </think> on 5/5; no unfinished; scoring runs. Qwen3.5 traces are long (up to 7,665 tokens). Values not analysed |
+
+Running total, Phase 3 smoke: **<= 54 of 60 H100-min** (upper bounds).

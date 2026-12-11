@@ -27,7 +27,9 @@ gen_image = (
 gen_image_new = (
     modal.Image.debian_slim(python_version="3.11")
     .pip_install("vllm==0.34.0", "pyyaml")
-    .env({"HF_HOME": "/cache/hf", "VLLM_LOGGING_LEVEL": "WARNING"})
+    # no CUDA toolchain in the slim image: FlashInfer's sampler JIT build fails, so use vLLM's PyTorch-native sampler
+    # (the same fallback the gpt-oss image uses because FlashInfer is absent there)
+    .env({"HF_HOME": "/cache/hf", "VLLM_LOGGING_LEVEL": "WARNING", "VLLM_USE_FLASHINFER_SAMPLER": "0"})
     .add_local_dir(ROOT / "ihc", "/app/ihc", ignore=IGN)
     .add_local_dir(ROOT / "data" / "revision2", "/app/data/revision2", ignore=["*.md", "bench_src"])
 )
