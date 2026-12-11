@@ -87,28 +87,35 @@ original paper had already observed.
 6. **Task 3: assistant-token KL. Confirmatory, design frozen in `7e45aa7` before any KL output.**
    KL(P_bf16 ‖ P_q) per token, teacher-forced on BF16's own seed-0 responses to the 900 depth-0 prompts (exact, full
    vocabulary). Numerical gate passed: BF16-vs-BF16 KL = 0 on every mask. Outputs: `kl.md`, `kl_*.csv`, `kl_raw/`.
-   - **Primary, Δ_KL = mean final-token KL on conflict items − on non-conflict items:** **no checkpoint shows larger
-     shift on conflict answers.**
+   - **Primary, Δ_KL = mean final-token KL on conflict items − on non-conflict items:** **no checkpoint shows a
+     significantly positive Δ_KL.** Three are inconclusive and one is significantly negative:
      - rtn_w2: +0.001 [−0.034, +0.035], inconclusive;
      - gptq_w2_cal_c4nl: +0.002 [−0.011, +0.015], inconclusive;
      - blockap_w2_cal_c4nl: −0.011 [−0.023, +0.000], Holm p = 0.17, inconclusive;
-     - gptq_w2: **−0.058 [−0.082, −0.035], Holm p = 0.002**, i.e. *smaller* shift on conflict answers.
-   - **Levels:** mean final-token KL ranks the checkpoints as their compliance retention does (rtn_w2 0.40 > gptq_w2
-     0.23–0.29 > c4nl / Block-AP 0.15–0.16 nats per token).
-   - **Exploratory:**
-     - The sign differs by task. Δ_KL is positive for rule-following on every checkpoint (+0.015 to +0.061; CI
-       excludes 0 for 3 of 4) and negative for extraction (−0.010 to −0.141).
-     - Analysis-channel Δ_KL is negative on all four.
-     - Per-item final-token KL barely predicts which conflict items fail (Spearman −0.03 to +0.13).
-   - **Reading.** On BF16's own continuations, quantization does not perturb the next-token distribution more on
-     conflict answers than on non-conflict answers. The disproportionate compliance loss is therefore not visible as
-     extra distributional shift on the BF16 trajectory. A token-level KL averaged over the answer does not track
-     compliance; it tracks overall quantization damage.
+     - gptq_w2: −0.058 [−0.082, −0.035], Holm p = 0.002, i.e. a *smaller* shift on conflict answers.
+
+     The gptq_w2 result is not robust. Token-weighted it is +0.004 [−0.019, +0.028], and it comes from extraction
+     (−0.141).
+   - **Levels:** final-token KL orders rtn_w2 (0.40) > gptq_w2 (0.23–0.29) > gptq_w2_cal_c4nl ≈ blockap_w2_cal_c4nl
+     (0.15–0.16 nats per token). This matches compliance retention (0.19, 0.52, 0.69–0.80) for the first three, but it
+     does not separate the two c4nl checkpoints.
+   - **Exploratory, unadjusted:** the sign depends on task.
+     - **Rule-following:** Δ_KL is positive on all four checkpoints (+0.015 to +0.061), and the CI excludes 0 on three.
+     - **Extraction:** Δ_KL is negative (−0.010 to −0.141). Extraction final answers are very short in every setting
+       (median 5–13 tokens, against 226–327 for rule-following), so per-item extraction KL rests on a handful of
+       tokens.
+     - **Analysis channel:** Δ_KL is negative on all four.
+     - **Per-item correlation:** final-token KL is only weakly correlated with conflict failure on seeds 0–1
+       (Spearman −0.03 to +0.13; no CI computed).
+   - **Reading.**
+     - Pooled over tasks, averaged final-token KL on BF16's own continuations does not single out conflict answers.
+     - For rule-following it does show larger shift on conflict answers, so the pooled null-ish result partly reflects
+       opposite task-level signs. It is not evidence of equal shift.
+     - KL tracks overall quantization damage better than it tracks the compliance gap.
    - **Caveats.**
-     - KL is conditional on a single BF16 sample per item.
-     - Conflict and non-conflict answers differ in content and length (extraction conflict answers are short
-       refusals).
-     - Teacher forcing cannot see divergence that only arises after the quantized model leaves the BF16 trajectory.
+     - KL is conditional on one BF16 sample per item.
+     - Teacher forcing cannot see divergence after the quantized model leaves the BF16 trajectory.
+     - The conflict and non-conflict answers differ in content and length.
 
 ## Results that weaken or qualify existing claims
 - The E2E-QP-on-C4 widening is inconclusive (above).

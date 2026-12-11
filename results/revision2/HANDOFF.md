@@ -54,7 +54,7 @@ Task 10, and §7 for the deviation log. Code is in `ihc/revision2/`, outputs in 
 | 2 Effective bits | DONE | `effective_bits.md`: 4b/g32 = 5.0 and 2b/g8 = 6.0 bits, both above MXFP4's 4.25 |
 | 4 Hierarchy controls (confirmatory) | DONE | `controls.md`: H1 supported on 2 of 3 checkpoints; H2 mixed |
 | 10 General benchmarks | DONE | `bench.md`: compliance falls more than GSM8K/MMLU/IFEval in 18/18 cells, significant in 16 |
-| 3 Assistant-token KL (Tier 1) | DONE (§9 freeze `7e45aa7`) | `kl.md`: no checkpoint shows larger final-token KL on conflict answers (gptq_w2 significantly smaller) |
+| 3 Assistant-token KL (Tier 1) | DONE (§9 freeze `7e45aa7`) | `kl.md`: pooled Δ_KL never significantly positive (3 inconclusive, gptq_w2 negative, not robust); exploratory rule-following Δ_KL positive on all 4 |
 | 5 Failure-stage judge | APPROVED once the rubric arrives; BLOCKED on `docs/kariyappa_suh_stages.md` | §3 |
 | 7 Calibration ablation (reduced pass) | FROZEN (§11) + smoke passed; full run awaits approval (`modal_t7.py`) | §4 |
 | 8 Second-model replication | FROZEN (§10) + split + stage-1 smoke passed + dense quantizer tested; stage-1 screen awaits approval (`modal_t8.py`) | §5 |
