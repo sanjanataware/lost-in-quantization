@@ -11,6 +11,8 @@ responses/
 responses_excluded/
 # this release covers gpt-oss-20b only
 *qwen*
+# revision-2 Task 8 candidate config (code only; no Qwen responses or checkpoints are committed)
+!ihc/revision2/configs/qwen3-8b.yaml
 ihc/configs/models.yaml
 ihc/quantize_modal.py
 results/clean_subset/

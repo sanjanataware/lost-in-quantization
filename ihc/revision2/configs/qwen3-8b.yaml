@@ -1,0 +1,21 @@
+# Task 8 candidate (REVISION2_PLAN.md §10): Qwen3-8B, dense, native BF16, standard system role.
+# Thinking mode ON (frozen), to parallel gpt-oss's reasoning; Qwen's recommended thinking-mode sampling.
+# generate.py splits <think>...</think>; a trace that never closes within max_tokens -> think_unfinished (a failure).
+model_name: qwen3-8b
+tokenizer: Qwen/Qwen3-8B
+
+decoding:
+  format: think
+  enable_thinking: true
+  temperature: 0.6
+  top_p: 0.95
+  top_k: 20
+  min_p: 0.0
+  max_tokens: 8192
+  max_model_len: 20480
+  seeds: [0, 1]
+
+precisions:
+  bf16:
+    path: Qwen/Qwen3-8B
+    dtype: bfloat16
