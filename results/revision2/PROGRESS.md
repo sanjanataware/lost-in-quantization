@@ -158,4 +158,9 @@ Task 5 once the rubric document is supplied. Approval covers CPU work and smoke 
 | 2026-12-10 | Task 3 smoke attempt 1 (estimate ~24–30 H100-min, 2×H100) | ap-o1bqM1acutg5B1mYSEYOD6 | 0 (failed locally at image definition, no container started) | FAILED: `pip_install` after `add_local_*`; removed (pyyaml ships with transformers) |
 | 2026-12-10 | Task 3 smoke: 5 uids, bf16-vs-bf16 + rtn_w2, 2×H100 | ap-UbkaV2aKCjkmJbRCofjYAq | <= 8 (1.06 min in function × 2 GPUs + container start) | PASSED: gate holds (BF16-vs-BF16 KL = 0 on all masks; min per-position KL −6e-9 ≥ −1e-6); retok_diff 0 on 5/5; masks populated. Values not analysed (§9.6) |
 
-Running total, Phase 3 smoke: **<= 8 of 60 H100-min**.
+| 2026-12-10 | Task 8 smoke: 5 pilot prompts × seed 0 × {qwen3-8b, llama-3.1-8b-instruct}, native BF16 (estimate ~12–18 H100-min) | ap-0Pa5QdwGAxem2iGsQxxVBu | <= 12 (2.2 + 2.1 min in function + 2 container starts) | PASSED: gated Llama access works with the existing `huggingface` secret; Qwen `<think>` parsed (no unfinished); scoring runs with `score_controls.py --eval data/eval_test_d0.jsonl`. Values not analysed (§10.5) |
+
+| 2026-12-10 | Task 7 arm count (CPU only, no GPU) | ap-KxB2RVQLKP5IPGFuFfn4zD | 0 | 180 conversations per arm; syschat 116,338 tokens = published cs0 meta exactly |
+| 2026-12-10 | Task 7 smoke: r2t7_syschat_conflict, dry_layers=1, nothing saved (estimate ~6–8 H100-min) | ap-sM2Uvj6xlvrNGZPcHRR4Vs | <= 6 (0.4 min in function incl. calibration + model load and container start) | PASSED: rebound calibration gives 180 items / 125,036 tokens (= CPU count); layer 0 quantized, no empty experts |
+
+Running total, Phase 3 smoke: **<= 26 of 60 H100-min**.
