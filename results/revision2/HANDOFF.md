@@ -57,7 +57,7 @@ Task 10, and §7 for the deviation log. Code is in `ihc/revision2/`, outputs in 
 | 3 Assistant-token KL (Tier 1) | DONE (§9 freeze `7e45aa7`) | `kl.md`: pooled Δ_KL never significantly positive (3 inconclusive, gptq_w2 negative, not robust); exploratory rule-following Δ_KL positive on all 4 |
 | 5 Failure-stage judge | APPROVED once the rubric arrives; BLOCKED on `docs/kariyappa_suh_stages.md` | §3 |
 | 7 Calibration ablation (reduced pass) | DONE (exploratory) | `calib7.md`: gap persists in every arm; only matched-vs-shuffled differs (+0.11), within draw-to-draw noise |
-| 8 Second-model replication | FROZEN (§10) + split + stage-1 smoke passed + dense quantizer tested; stage-1 screen awaits approval (`modal_t8.py`) | §5 |
+| 8 Second-model replication | Screening DONE (§10.3 + §10.6): Qwen3.5-9B selected, Gemma-4-12B-it also passes; stage 2 awaits approval | §5, `task8_screen.md` |
 | 9 Instruction distance | optional; commands only | §6 |
 
 Docs are up to date: `SUMMARY.md`, `PAPER_EDITS.md` (§6 Task 4, §6b Task 10, §8 the Table S3 vs S4 note),

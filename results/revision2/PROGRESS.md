@@ -201,3 +201,4 @@ Running total, Phase 3 smoke: **<= 26 of 60 H100-min**.
 | 2026-12-10 | Task 8 §10.6 smoke attempt 2 (same inputs) | modal_t8 --smoke-new | <= 12 (3.5 + 3.0 min in function + starts) | PASSED: vLLM 0.34.0 / transformers 5.22.2 / torch 2.14.0; Gemma answers have no channel tags (thinking off); Qwen3.5 reasoning splits at </think> on 5/5; no unfinished; scoring runs. Qwen3.5 traces are long (up to 7,665 tokens). Values not analysed |
 
 Running total, Phase 3 smoke: **<= 54 of 60 H100-min** (upper bounds).
+| 2026-12-10 | Task 8 §10.6 screen DONE (fc-01M9HCA9CAVB2GVJX1MT4YG5NN) | about 25–30 (6.3 + 6.0 min in function + starts) | gemma-4-12b-it PASSES (ability 0.914, compliance 0.691, valid 1.000); qwen3.5-9b PASSES (0.979, 0.779, 0.981) and is selected by the frozen rank min(ability, compliance). Seeds distinct; no tags in answers. Stage 2 not launched: costs reported to the user first |
