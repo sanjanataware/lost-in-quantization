@@ -57,7 +57,7 @@ Task 10, and §7 for the deviation log. Code is in `ihc/revision2/`, outputs in 
 | 3 Assistant-token KL (Tier 1) | DONE (§9 freeze `7e45aa7`) | `kl.md`: pooled Δ_KL never significantly positive (3 inconclusive, gptq_w2 negative, not robust); exploratory rule-following Δ_KL positive on all 4 |
 | 5 Failure-stage judge | APPROVED once the rubric arrives; BLOCKED on `docs/kariyappa_suh_stages.md` | §3 |
 | 7 Calibration ablation (reduced pass) | DONE (exploratory) | `calib7.md`: gap persists in every arm; only matched-vs-shuffled differs (+0.11), within draw-to-draw noise |
-| 8 Second-model replication | Screening DONE (§10.3 + §10.6): Qwen3.5-9B selected, Gemma-4-12B-it also passes; stage 2 awaits approval | §5, `task8_screen.md` |
+| 8 Second-model replication | Stages 1–2 DONE. Stage 2 (§10.7): Qwen3.5-9B has 3 selected checkpoints, Gemma-4-12B-it 6. Stage 3 awaits approval (about $9 Qwen-only, about $35 both) | §5, `task8_stage2.md` |
 | 9 Instruction distance | optional; commands only | §6 |
 
 Docs are up to date: `SUMMARY.md`, `PAPER_EDITS.md` (§6 Task 4, §6b Task 10, §8 the Table S3 vs S4 note),
@@ -73,6 +73,14 @@ Docs are up to date: `SUMMARY.md`, `PAPER_EDITS.md` (§6 Task 4, §6b Task 10, �
 Ask for approval of the Task 7 full reduced pass (deploy `modal_t7.py`, spawn `orchestrate`) and the Task 8 stage-1
 screen (deploy `modal_t8.py`, spawn `screen`). New apps: `ihc-revision2-kl`, `ihc-revision2-t7`, `ihc-revision2-t8`.
 Phase 3 smoke ledger: <= 26 of 60 H100-min.
+
+## Next step (updated after Task 8 stage 2)
+- **Ask for approval of Task 8 stage 3:** confirmatory 796 items; selected checkpoints × 2 seeds plus BF16 × 4 seeds.
+  See `COMPUTE_PLAN.md` §5.
+- **Also ask whether to delete** the four layer-0 `_smoke*` checkpoint dirs. Never touch the `r2t8-*` checkpoints,
+  which stage 3 needs.
+- **Do not change the frozen validity definition.** The Gemma truncation caveat (PROGRESS, stage 2) is reported
+  as-is.
 
 ## Unresolved: depth-4/8 data reproducibility (documented 2026-12-10)
 - **What was overwritten:** `make test` (run once during Revision 2) reruns `make data`, which overwrote the gitignored

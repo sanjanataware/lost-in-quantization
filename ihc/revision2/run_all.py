@@ -23,6 +23,7 @@ STEPS = [
     ("Task 7 calibration arms (exploratory)", "calib7_analysis.py", [ROOT / "results/revision2/scored_t7"]),
     ("Task 7 absolute rates and draw uncertainty", "calib7_decomp.py", [ROOT / "results/revision2/scored_t7", ROOT / "scored"]),
     ("Task 8 stage-1 screening", "screen8.py", [ROOT / "results/revision2/scored_t8"]),
+    ("Task 8 stage-2 pilot quantization", "pilot8_analysis.py", [ROOT / "results/revision2/scored_t8", ROOT / "results/revision2/scored_t8_stage2"]),
 ]
 
 

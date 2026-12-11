@@ -253,3 +253,58 @@ Stage-2 smoke used: **about 14.8 of 15 H100-min** (2.5 + 2.7 + 9.6 container-min
 half-written smoke dirs from the failed attempts, `_smoke2-…qwen3.5-9b…` and `_smoke3-…qwen3.5-9b…` (no metadata),
 not deleted (no approval).
 - Stage 2 launched: app ihc-revision2-t8, stage2 call fc-01M9HMRYQ033PAXFBY4TJP5YCQ; ledger at ihc-revision2-responses:/task8_stage2/_ledger.json
+
+### Stage 2 completed (2026-12-10)
+Call fc-01M9HMRYQ033PAXFBY4TJP5YCQ on `ihc-revision2-t8`. Outputs are in `ihc-revision2-responses:/task8_stage2`
+(fetched into the gitignored `responses_revision2/task8_stage2/`: 20 files × 104 rows, plus `_ledger.json`).
+
+**Ledger (container-minutes, H100):**
+
+| call | minutes | limit |
+|---|---|---|
+| build qwen3.5-9b/rtn | 8.6 | 35 |
+| generate qwen3.5-9b/rtn | 15.3 | 80 |
+| build qwen3.5-9b/gptq | 51.4 | 155 |
+| generate qwen3.5-9b/gptq | 15.6 | 80 |
+| build gemma-4-12b-it/rtn | 5.0 | 42.5 |
+| generate gemma-4-12b-it/rtn | 33.9 | 50 |
+| build gemma-4-12b-it/gptq | 59.4 | 192.5 |
+| generate gemma-4-12b-it/gptq | 23.6 | 50 |
+| **total** | **212.7 (3.55 H100-h, about $14)** | 450 cap |
+
+Including the 14.8 smoke minutes, Task 8 stage 2 used about **227.5 H100-min (3.8 H100-h, about $15)** of the
+approved $30 / 7.5 H100-h plus 15 smoke minutes. The cap was not reached, and no point was skipped.
+
+**Tensor verification:** all 20 checkpoints passed.
+- Qwen: 775 tensors, 248 changed = 248 expected, no quantized tensor unchanged, 15 `mtp.*` passed through.
+- Gemma: 677 tensors, 328 changed = 328 expected, no quantized tensor unchanged.
+- Calibration sha256 is `5979958c…` in every GPTQ build (Qwen 120,501 tokens, Gemma 119,575).
+
+**Storage:** `ihc-revision2-checkpoints` holds 10 × 19.3 GB (Qwen) and 10 × 24.0 GB (Gemma), about 433 GB.
+- The smoke dirs `_smoke2-gemma`, `_smoke2-qwen`, `_smoke3-qwen` and `_smoke4-qwen` (layer-0 only) are still there.
+- Deleting any of these needs approval.
+
+**Scoring and analysis:**
+- `score_controls.py`, then `pilot8_analysis.py`, which is registered in `run_all.py` and deterministic.
+- Isolation assert passed: pilot uids only.
+
+**Selection under the frozen §10.7 rule** (`task8_stage2_selection.csv`):
+
+| model | method | selected | notes |
+|---|---|---|---|
+| Qwen3.5-9B | RTN | w3_g128 (R_a 0.53) | w4_g128 is not intact (valid 0.875); w3_g32 is not intact (valid 0.81) |
+| Qwen3.5-9B | GPTQ | w4_g128 (0.93), w3_g128 (0.67) | no middle point; w3_g32 is not intact (valid 0.875) |
+| Gemma-4-12B-it | RTN | w4_g128 (0.98), w3_g32 (0.80), w3_g128 (0.50) | |
+| Gemma-4-12B-it | GPTQ | w4_g128 (0.97), w3_g32 (0.91), w3_g128 (0.78) | |
+
+**Post-hoc observations** (descriptive only; the frozen definitions are unchanged):
+- **Gemma truncation.** Gemma has no reasoning channel, so `think_unfinished` is never set. Length truncation at
+  8,192 tokens does not enter the frozen valid definition.
+  - Truncation rates: Gemma rtn_w3_g128 is 0.88, and 80 of its 92 truncated outputs end in a run of repeated
+    characters (fewer than 20% unique 50-char chunks in the last 4,000 characters). rtn_w2_* and gptq_w2_* are
+    0.56–0.88.
+  - rtn_w3_g128 is still intact (valid 0.95, R_a = 0.500, exactly at the threshold) and is selected as Gemma's
+    RTN lower point.
+  - The published degeneracy regex misses these runs, and also Qwen's repeated `</think>` runs.
+- **Qwen validity near the threshold.** Qwen's intact status depends on valid rates near 0.90 with n = 104. rtn_w4
+  (0.875) and gptq_w3_g32 (0.875) each fall 3 items short of 0.90, so RTN contributes a single point.

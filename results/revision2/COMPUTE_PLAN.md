@@ -120,6 +120,27 @@ of the original artifacts instead. This saves about 3 H100-h ($12), but the comp
 ## 5. Task 8: second-model replication (approval per stage)
 **Revised (frozen §10, smoke passed):** gemma excluded, so stage 1 is 2 candidates × 104 pilot items × 2 seeds ≈ 0.2–0.4 H100-h (≈ $1–2). Stage 2 is 10 builds of an 8B dense model (RTN about 3 min, GPTQ about 10–15 min each) plus 10 pilot generations ≈ 2 H100-h (≈ $8). The dense quantizer is written and unit-tested.
 
+### Actual stage 2 (2026-12-10, both models)
+- **Spent:** 212.7 H100 container-min (3.55 H100-h, about $14). With the 14.8-min smoke: about 3.8 H100-h, about $15.
+  The approval was $30 / 7.5 H100-h.
+  - Builds: Qwen RTN 8.6, Qwen GPTQ 51.4, Gemma RTN 5.0, Gemma GPTQ 59.4 min.
+  - Generation: Qwen 30.9, Gemma 57.5 min. Gemma's slower generation comes from truncation-heavy checkpoints.
+- **Storage:** about 433 GB of checkpoints on `ihc-revision2-checkpoints` (10 × 19.3 GB Qwen, 10 × 24.0 GB Gemma),
+  plus four layer-0 smoke dirs.
+
+### Stage 3 estimate (not approved; confirmatory 796 items = 7.65 × pilot)
+Scaled from the measured stage-2 generation time per checkpoint, minus about 1.5 min of load, × 7.65 per seed.
+The design is the original one: the selected checkpoints × 2 seeds, plus BF16 × 4 seeds.
+
+| scope | checkpoints | H100-h | cost |
+|---|---|---|---|
+| Qwen3.5-9B (primary) | 3 + BF16 | about 2.3 (2–3) | about $9 ($8–12) |
+| Gemma-4-12B-it (complementary) | 6 + BF16 | about 6.4 (5–8) | about $26 ($20–32) |
+| both | 9 + 2 × BF16 | about 8.8 (7–11) | about $35 ($28–44) |
+
+The ranges reflect run-to-run variation in truncation, which drives Gemma's generation time. Builds are reused, so
+there is no new quantization. Storage is unchanged if the checkpoints are kept until stage 3 ends.
+
 ### Original estimate
 1. **Baseline screening:** 3 candidates × the 100-item stratified pilot × 2 seeds, 8–9B dense models. About 0.5 H100-h ($2).
 2. **Pilot quantization and grid selection:** RTN/GPTQ at 4 and 3 bits and 2 bits × 2 group sizes, about 10 checkpoints × (about 5 min quantization + pilot evaluation). About 2 H100-h ($8).
