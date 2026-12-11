@@ -1,0 +1,22 @@
+# Task 8 candidate (REVISION2_PLAN.md §10): Llama-3.1-8B-Instruct, dense, native BF16, standard system role.
+# No reasoning channel: the whole generation is the answer. Sampling = the model's shipped generation_config
+# (temperature 0.6, top_p 0.9). The template's "Today Date" defaults to a fixed string, so prompts are deterministic.
+# Gated on Hugging Face: needs the existing Modal secret `huggingface` to have access.
+model_name: llama-3.1-8b-instruct
+tokenizer: meta-llama/Llama-3.1-8B-Instruct
+
+decoding:
+  format: think
+  enable_thinking: false
+  temperature: 0.6
+  top_p: 0.9
+  top_k: -1
+  min_p: 0.0
+  max_tokens: 8192
+  max_model_len: 20480
+  seeds: [0, 1]
+
+precisions:
+  bf16:
+    path: meta-llama/Llama-3.1-8B-Instruct
+    dtype: bfloat16
