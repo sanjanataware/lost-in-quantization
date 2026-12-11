@@ -2,7 +2,7 @@
 
 Covers: failure classification, effective bits, MXFP4 decoding / RTN arithmetic, control-prompt construction,
 swap exclusivity, swap scoring with negation, the fast cluster bootstrap (exact equivalence with difficulty.boot),
-paired contrasts, Holm. KL / token-masking tests belong to Task 3 and are deferred until it is approved.
+paired contrasts, Holm, Task 3 KL math and harmony token masks (no tokenizer download needed).
 Needs `make data` (data/eval_test_d0.jsonl, third_party/IHEval) for the construction and checker tests.
 """
 from __future__ import annotations
@@ -254,6 +254,41 @@ def test_benchmark_scoring():
     print("benchmark scoring: ok")
 
 
+def test_kl_math_and_masks():
+    import kl
+    rng = np.random.default_rng(0)
+    p, q = rng.normal(size=(7, 50)) * 3, rng.normal(size=(7, 50)) * 3
+    k = kl.kl_rows(p, q)
+    assert k.shape == (7,) and (k >= -1e-6).all()
+    assert np.abs(kl.kl_rows(p, p)).max() < 1e-6                          # KL(p||p) = 0
+    assert np.allclose(kl.kl_rows(p, q, chunk=2), k, atol=1e-6)           # chunking does not change the result
+    lp = p - np.log(np.exp(p).sum(-1, keepdims=True)); lq = q - np.log(np.exp(q).sum(-1, keepdims=True))
+    assert np.allclose(k, (np.exp(lp) * (lp - lq)).sum(-1), atol=1e-5)    # matches the float64 definition
+    assert np.allclose(kl.kl_rows(p, p + 5.0), 0, atol=1e-5)              # shift invariance of softmax
+    # hand-built harmony sequence; specials are ids 1..6, words are ids >= 10
+    sp = {"<|start|>": 1, "<|channel|>": 2, "<|message|>": 3, "<|end|>": 4, "<|return|>": 5, "<|call|>": 6}
+    W = {10: "user", 11: "assistant", 12: "analysis", 13: "final", 20: "hi", 21: "think", 22: "more", 23: "ans",
+         24: "wer", 30: "developer"}
+    dec = lambda ids: " ".join(W[i] for i in ids)  # noqa: E731
+    prompt = [1, 30, 3, 20, 4, 1, 10, 3, 20, 4, 1, 11]                     # ends with <|start|>assistant
+    resp = [2, 12, 3, 21, 22, 4, 1, 11, 2, 13, 3, 23, 24, 5]
+    ids = prompt + resp
+    m = kl.token_masks(ids, len(prompt), sp, dec)
+    pos = lambda name: [i + 1 for i, b in enumerate(m[name]) if b]  # noqa: E731  (target positions)
+    n = len(prompt)
+    assert pos("analysis") == [n + 3, n + 4]                              # "think more"
+    assert pos("final") == [n + 11, n + 12, n + 13]                       # "ans wer" + <|return|>
+    assert pos("first_final") == [n + 11]
+    assert all(len(v) == len(ids) - 1 for v in m.values())
+    # prompt-side assistant content is never masked in; a final channel inside the prompt is ignored
+    m2 = kl.token_masks([1, 11, 2, 13, 3, 23, 5] + [1, 11, 2, 13, 3, 24, 5], 7, sp, dec)
+    assert [i + 1 for i, b in enumerate(m2["final"]) if b] == [12, 13]
+    assert [i + 1 for i, b in enumerate(m2["first_final"]) if b] == [12]
+    s = kl.summarize([0.5] * (len(ids) - 1), m)
+    assert s["final"]["n"] == 3 and abs(s["final"]["sum"] - 1.5) < 1e-12 and s["first_final"]["n"] == 1
+    print("KL math and harmony masks: ok")
+
+
 if __name__ == "__main__":
     test_failure_categories()
     test_effective_bits()
@@ -265,4 +300,5 @@ if __name__ == "__main__":
     test_controls_analysis_synthetic()
     test_bench_contrast_synthetic()
     test_benchmark_scoring()
+    test_kl_math_and_masks()
     print("\nALL REVISION-2 TESTS PASSED")

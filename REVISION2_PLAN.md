@@ -415,8 +415,77 @@ has a final channel within 8,192 tokens and is not degenerate (same rule as `sco
 - **Use:** mechanics only (rendering, extraction, scoring).
 - **Approval:** the full evaluation and the extra checkpoint rebuilds need approval.
 
+## 9. Task 3 design freeze: assistant-token KL (committed before any KL output)
+
+### 9.1 Sequences and inputs
+- **Items:** the 900 depth-0 test prompts (`data/eval_test_d0.jsonl`). The BF16 **seed-0** responses come from the
+  rebuilt bf16 checkpoint already on `ihc-revision2-responses`:
+  - rule_following from `/task4/gpt-oss-20b__bf16__s0.jsonl` (450 rows);
+  - extraction from `/task10/gpt-oss-20b__bf16__s0.jsonl` (450 rows).
+
+  All 900 `prompt_sha` values match. This replaces the unavailable responses release (deviation logged in §7).
+- **Sequence:** `render(messages)` (exactly as `ihc/generate.py`, `reasoning_effort` medium, date pinned) +
+  `response_raw`, plus `<|return|>` when `finish_reason == "stop"`.
+  - Retokenized canonically: prompt token counts match `n_prompt_tokens` on 900/900.
+  - The response retokenization matches `n_output_tokens` + 1 stop token on 800/900, is within ±2 on 878/900, and is
+    off by 5,084 on one row. `retok_diff` is recorded per uid.
+- **Teacher forcing:** both models see the identical sequence. KL is `KL(P_bf16 ‖ P_q)` per predicted position: exact,
+  full vocabulary, float32, from bf16 logits (`ihc/revision2/kl.py`, `modal_kl.py`). There is one 2×H100 container:
+  BF16 on cuda:0, the comparison model on cuda:1.
+- **Masks** (response positions only), from a harmony state machine that records the channel:
+  - `final`: assistant final-channel content plus its closing stop token;
+  - `analysis`: analysis-channel content;
+  - `first_final`: the first final-channel content token.
+
+  Rows with an empty final answer (4/900) have no `first_final` token.
+
+### 9.2 Checkpoints
+- **Tier 1:** bf16 (as the BF16-vs-BF16 numerical control), rtn_w2, gptq_w2, gptq_w2_cal_c4nl and
+  blockap_w2_cal_c4nl. All are the rebuilt artifacts.
+- **Tier 2:** follows §3 Task 3. It needs separate approval, and the expansion decision does not depend on Tier-1
+  outcomes.
+
+### 9.3 Estimands and statistics
+- **Per-item statistic:** the mean KL over the item's `final` tokens (nats per token).
+- **Per-checkpoint level:** the item-weighted mean of that statistic over conflict items (the `conflict` setting; 300)
+  and over non-conflict items (`aligned` + `reference`; 600).
+- **Primary contrast:** Δ_KL = mean(conflict) − mean(non-conflict), per quantized checkpoint.
+  - **Family:** 4 tests (rtn_w2, gptq_w2, gptq_w2_cal_c4nl, blockap_w2_cal_c4nl), Holm at α = 0.05.
+  - **Test:** two-sided bootstrap p (`p = 2·min(P*(θ*≤0), P*(θ*≥0))`, floored at 1/(B+1)).
+- **Bootstrap:** cluster over `group_id` with `default_rng(0)`; B = 1,000 for levels, B = 2,000 for Δ. 95% percentile
+  intervals.
+- **Secondary (exploratory, unadjusted):**
+  - Δ_KL on `analysis` tokens and on `first_final`;
+  - token-weighted means (pooled sums over pooled counts);
+  - per task (rule_following, extraction);
+  - aligned vs reference separately;
+  - a sensitivity analysis excluding rows with |retok_diff| > 2;
+  - the per-item correlation (Spearman) between final-token KL and the quantized checkpoint's per-item conflict
+    failure, on seeds 0–1 where scored rows exist (Task 4 / Task 10 scored files).
+
+### 9.4 Numerical gate (must pass before interpretation or Tier 2)
+- BF16-vs-BF16 mean KL < 1e-4 nats per token on every mask.
+- Every per-position KL ≥ −1e-6 (recorded as `min_all` per item).
+
+### 9.5 Interpretation
+- **Δ_KL > 0 (Holm-significant):** quantization perturbs the next-token distribution more on the answers to conflict
+  prompts than to non-conflict prompts, on BF16's own continuations.
+  - This is a statement about distributional shift, not about which instruction is followed.
+  - The conflict and non-conflict answers differ in content and length, so Δ_KL is not a hierarchy-specific mechanism
+    by itself.
+- **A CI containing 0:** inconclusive, never equivalence.
+- **Seed:** a single BF16 sample per item (seed 0). KL is conditional on that sample.
+
+### 9.6 Smoke test
+- **Items:** 5 uids (evenly spaced in sorted uid order).
+- **Comparisons:** bf16-vs-bf16 plus rtn_w2.
+- **Output:** written to `/task3_smoke`.
+- **Use:** mechanics and the numerical gate only. The values are not analysed.
+- **Approval:** the full Tier-1 run needs separate approval.
+
 ## 7. Deviation log (post-freeze changes)
 | Date | Change | Reason | Commit |
 |---|---|---|---|
 | 2026-12-10 | §4.7 reuse gate resolved as FAILED: A and B regenerated at all seeds on rebuilt checkpoints (the branch the freeze anticipated, not a design change) | original checkpoints no longer exist (user); rebuilt artifacts are not the originals | this commit |
 | 2026-12-10 | Task 10 analysis code (`bench_analysis.py`) written after the outputs existed. It implements §8.4 as frozen. Elements §8 did not pin are labelled **exploratory**: the MMLU subject grouping (the lm-eval 4-way mapping); the drop CI (paired, 2,000 draws); truncation-as-failure accuracy; GSM8K bin counts. | §8.4 specified the statistics, not the code | this commit |
+| 2026-12-10 | Task 3 uses the BF16 seed-0 responses already regenerated on the rebuilt bf16 checkpoint (Task 4 rule_following + Task 10 extraction; 900/900 prompt hashes match) instead of the original responses release, and a separate Modal app `ihc-revision2-kl` (2×H100) instead of a stage on the pipeline app | the release returns 404 and the original checkpoints no longer exist; two dense BF16 models do not fit on one H100 | this commit |
