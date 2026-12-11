@@ -184,3 +184,9 @@ Running total, Phase 3 smoke: **<= 26 of 60 H100-min**.
 - Task 8: the Llama-3.1 and Qwen3 templates render deterministically (Llama's date is the literal "26 Jul 2024", no
   `strftime_now`), checked on a Modal CPU container with the existing secret. The screening rule is implemented in
   `screen8.py` before any screening output.
+
+## Phase 3 launches (approved 2026-12-10; .gitignore Qwen-config exception kept by the user)
+- Task 7 reduced pass: app `ihc-revision2-t7`, `orchestrate` call fc-01M9H9P2XMAY06E908ZWY509VE; status log
+  `ihc-revision2-responses:/task7/_status.log`. Estimate 4.2–6.6 H100-h.
+- Task 8 stage-1 screen: app `ihc-revision2-t8`, `screen` call fc-01M9H9P350GDARF266FCCWKYW5; outputs `/task8_screen`.
+  Estimate 0.2–0.4 H100-h.
