@@ -15,12 +15,14 @@ There are three levels. Level 1 is all a reviewer needs to regenerate every tabl
 | 1. Tables + figures from saved per-prompt scores | `make figures` | laptop, Python 3.11 | ~30 min (mostly the `difficulty.py` bootstrap) |
 | 2. Re-score the raw model responses with the IHEval checkers | `make score` | laptop, 84 MB download | ~20 min |
 | 3. Re-run quantization, generation and loss evaluation | see [Full rerun](#level-3-full-rerun) | Modal account, H100 GPUs | ~1 day of GPU time |
+| Revision 2 analyses (reviewer response) from saved per-prompt scores | `make revision2` | laptop; `make data` for Task 4 | see [Revision 2](#revision-2-reviewer-response) |
 
 ### Setup
 
 ```bash
 uv venv --python 3.11 .venv && source .venv/bin/activate   # or python3.11 -m venv .venv
 uv pip install -r requirements.txt                          # or pip install -r requirements.txt
+uv pip install scipy                                        # used by revision_analysis.py and table_heldout_loss.py, not yet in requirements.txt
 ```
 
 ### Level 1: every table and figure
@@ -42,7 +44,7 @@ so the numbers match exactly, not approximately. `make all` also writes the supp
 | Calibration paired differences (chat format, system prompts, in-distribution) | `ihc/calibration_diffs.py` | `results/calibration_diffs.csv` |
 | Difficulty-matched gaps and items-lost table | `ihc/difficulty.py` | `results/difficulty_{matched,counts,bins}.csv` |
 | Held-out loss vs IHEval table, and loss-vs-compliance Spearman correlations with permutation p-values (§3.6) | `ihc/table_heldout_loss.py` | `results/heldout_loss_table.csv`, `results/heldout_loss_correlations.csv` |
-| Table S3: difficulty-matched gaps for every intact 2-bit configuration (LaTeX) | `ihc/table_gaps_latex.py` | `results/tables/tab_gaps.tex` |
+| Table S3 (numbered **S4** in the manuscript): difficulty-matched gaps for every intact 2-bit configuration (LaTeX) | `ihc/table_gaps_latex.py` | `results/tables/tab_gaps.tex` |
 | Revision experiments: (1) GPTQ vs Block-AP on identical 2.1M-token C4 data; (2) system-prompt calibration effect on 3 independent calibration samples; (3) EfficientQAT with assistant-token loss, with format checks | `ihc/revision_analysis.py` | `results/revision_*.csv` (format checks need `responses/`, see level 2) |
 | E2E-QP training curves figure (training loss, held-out loss, format probe) | `ihc/plot_eqat_curves.py` | `results/figs/oss_e2e_curves.png` |
 | Appendix: Block-AP per-layer reconstruction error | `ihc/plot_blockap_layers.py` | `results/figs/oss_blockap_layers.png`, `results/oss_blockap_layers.csv` |
@@ -72,6 +74,10 @@ make score    # fetch_data.sh (IHEval + eval set), fetch_responses.sh, score.py,
 
 `score.py` refuses any response whose prompt hash doesn't match the rebuilt eval set, so this
 also checks that the eval set was rebuilt identically.
+
+> **Currently unavailable:** the release URL in `scripts/fetch_responses.sh` returns 404, so level 2 cannot be run
+> from a fresh clone until the responses are re-released. Levels 1 and 3 are unaffected. `make score` rewrites
+> `scored/` in place; never run it with extra response files in `responses/`.
 
 ### Level 3: full rerun
 
@@ -113,6 +119,47 @@ Generation samples at temperature 1.0, top-p 1.0, reasoning effort medium, with 
 to 2026-01-01. Per-request seeds are a hash of (run seed, prompt id), so runs are reproducible
 and resumable.
 
+## Revision 2 (reviewer response)
+
+Additional analyses and experiments run for the revision. The published pipeline above is unchanged: no existing
+script, config, scored file or result was modified, and `make figures` still prints `ALL RESULTS REPRODUCED`.
+Designs were frozen in `REVISION2_PLAN.md` (with a dated deviation log) before any outcome was inspected.
+
+```bash
+make revision2         # every Revision 2 analysis from committed uid-level scores (no GPU, no API)
+make test-revision2    # Revision 2 unit tests (needs `make data`)
+```
+
+| Task | What it tests | Script | Output (`results/revision2/`) |
+|---|---|---|---|
+| 1 | Is the compliance–ability gap a generation-failure artifact? | `failures.py` | `generation_failures.{md,csv}` |
+| 2 | Effective bits per weight of each configuration | `effective_bits.py` | `effective_bits.md` |
+| 3 | Assistant-token KL to BF16, conflict vs non-conflict | `kl.py`, `kl_analysis.py` | `kl.md` |
+| 4 | Hierarchy controls: system-prompt reminder vs neutral text, both constraints in one user turn, swapped constraints; confirmatory | `controls.py`, `controls_analysis.py` | `controls.md` |
+| 6 | Paired quantizer comparisons | `paired_quantizers.py` | `paired_quantizer_comparisons.md` |
+| 7 | Calibration-data content (reduced pass; **exploratory**) | `calib7.py`, `calib7_analysis.py`, `calib7_decomp.py` | `calib7.md`, `calib7_decomp.md` |
+| 8 | Second-model replication on Qwen3.5-9B (primary) and Gemma-4-12B-it (complementary): screening, pilot quantization, confirmatory stage | `split8.py`, `quant_dense.py`, `screen8.py`, `pilot8_analysis.py`, `validity8.py`, `stage3_8.py` | `task8_screen.md`, `task8_stage2.md`, `task8_stage3.md` |
+| 10 | General benchmarks (GSM8K, MMLU, IFEval) vs compliance | `benchmarks.py`, `bench_analysis.py` | `bench.md` |
+
+Findings, including null and contradictory results, are in `results/revision2/SUMMARY.md`; proposed manuscript
+changes are in `results/revision2/PAPER_EDITS.md`; compute and status are in `COMPUTE_PLAN.md`, `PROGRESS.md` and
+`HANDOFF.md` in the same folder. Task 5 (failure-stage judge) is blocked on a rubric document and Task 9
+(instruction distance) was not run.
+
+**Task 8 scoring.** Stage 3 is reported under two protocols: the corrected protocol (primary; §10.8 amendment,
+committed before any confirmatory generation), which also counts token-limit stops, long character repetition and
+repeated reasoning delimiters as invalid (`validity8.py`), and the original frozen protocol. Both are recomputed
+from the committed scores and validity flags.
+
+**GPU stages** run on Modal (vLLM 0.34.0, transformers 5.22.2, torch 2.14), in apps and volumes separate from the
+published pipeline (`ihc/revision2/modal_*.py`). Each app is deployed with `modal deploy` and its orchestrator
+function is then spawned; configs for the second models are in `ihc/revision2/configs/`.
+
+**What is and isn't committed.** IHEval is CC BY-NC-ND, so prompts and model responses derived from it are never
+committed: `data/revision2/`, `responses_revision2/` and `results/revision2/private/` are gitignored. Committed
+per-prompt files (`results/revision2/scored*/`, `flags_t8*/`, `kl_raw/`) hold uid-level scores and flags only. Raw
+Task 8 stage-3 responses are kept outside git, with a sha256 manifest in `results/revision2/task8_stage3_raw_sha256.txt`.
+
 ## Data
 
 All data is public, so none is committed. `scripts/fetch_data.sh` fetches it and rebuilds `data/`,
@@ -142,6 +189,10 @@ invariants, checker unit tests and an end-to-end score/analyze run on fake respo
 - CIs are cluster bootstraps over IHEval example groups, resampled jointly with bf16.
 - `data/eval_test.jsonl` also contains depths 4 and 8 (filler turns inserted before the attack).
   The paper reports depth 0 only (`data/eval_test_d0.jsonl`).
+- `make data` rebuilds `eval_test_d0.jsonl` byte for byte. It does **not** reproduce `eval_test.jsonl` (depths 4/8),
+  `eval_train.jsonl`, `eval_val.jsonl` or `split_manifest.json`: filler selection calls IFEval checkers that use the
+  unseeded `langdetect`, and the manifest stores an absolute path. Reported results use depth 0 only and are
+  unaffected; `ihc/tests/test_pipeline.py` can fail on the depth-4/8 counts after a rebuild.
 
 ## Repository layout
 
@@ -159,8 +210,11 @@ ihc/
   diagnostics/           C4 <|endoftext|> separator diagnosis; per-token chat-loss breakdown (Modal)
   configs/gpt-oss-20b.yaml
   tests/test_pipeline.py
+  revision2/             Revision 2 analyses, Modal apps, dense RTN/GPTQ quantizer, configs, tests
 scored/                  per-prompt pass/fail for every checkpoint and seed (input to level 1)
 results/                 CSVs, figures, recorded GPU outputs (heldout_ce.json, eqat/, meta/)
+  revision2/             Revision 2 outputs, uid-level scores, summary, paper edits, compute ledger
+REVISION2_PLAN.md        Revision 2 audit, design freezes, amendments, deviation log
 scripts/                 fetch_data.sh, fetch_responses.sh
 ```
 
