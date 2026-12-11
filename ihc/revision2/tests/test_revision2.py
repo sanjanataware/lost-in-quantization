@@ -335,6 +335,28 @@ def test_sampling_kwargs_backward_compatible():
     print("sampling kwargs backward compatible: ok")
 
 
+def test_validity8_synthetic():
+    """§10.8 corrected-validity flags on synthetic strings only."""
+    import validity8 as v
+    F = lambda raw, fin="stop", unf=False: v.flags(raw, fin, unf)  # noqa: E731
+    clean = "<think>plan</think>The answer is 42.\n\n| a | b |\n|---|---|\n| 1 | 2 |\n---\n" + "word " * 20
+    assert F(clean)["valid_corrected"]
+    assert not F("x" + "_" * 49)["rep_unit"] and F("x" + "_" * 50)["rep_unit"]          # exempt chars now count
+    assert not F("ab" * 49)["rep_unit"] and F("ab" * 50)["rep_unit"]
+    assert F("start " + "} ) ] " * 50)["rep_unit"]                                       # multi-char unit
+    assert F("q" + "abcdefgh" * 50)["rep_unit"] and not F("q" + "abcdefghi" * 50)["rep_unit"]  # UNIT_MAX = 8
+    assert not F(" " * 300 + "ok")["rep_unit"]                                          # whitespace-only units ignored
+    assert not F("a</think>b")["rep_delim"] and F("a</think>b</think>")["rep_delim"]
+    assert not F("<think>x</think>y")["rep_delim"] and F("<think><think>")["rep_delim"]
+    assert F("fine", fin="length")["token_limit"] and not F("fine", fin="length")["valid_corrected"]
+    assert not F("fine", unf=True)["valid_corrected"]
+    assert F("!" * 50)["degenerate"]                                                    # published rule kept
+    r = v.flag_row(dict(uid="u", model="m", precision="p", seed=1, response_raw="ok", finish_reason="stop",
+                        think_unfinished=False))
+    assert set(r) == {"uid", "model", "precision", "seed", *v.FLAGS, "valid_corrected"} and r["valid_corrected"]
+    print("Task 8 corrected validity flags: ok")
+
+
 if __name__ == "__main__":
     test_failure_categories()
     test_effective_bits()
@@ -349,4 +371,5 @@ if __name__ == "__main__":
     test_kl_math_and_masks()
     test_calib7_arms()
     test_sampling_kwargs_backward_compatible()
+    test_validity8_synthetic()
     print("\nALL REVISION-2 TESTS PASSED")
