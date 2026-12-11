@@ -308,3 +308,16 @@ approved $30 / 7.5 H100-h plus 15 smoke minutes. The cap was not reached, and no
   - The published degeneracy regex misses these runs, and also Qwen's repeated `</think>` runs.
 - **Qwen validity near the threshold.** Qwen's intact status depends on valid rates near 0.90 with n = 104. rtn_w4
   (0.875) and gptq_w3_g32 (0.875) each fall 3 items short of 0.90, so RTN contributes a single point.
+- **Compliance at collapsed checkpoints is mostly an artifact** (post-hoc cross-tab of conflict passes by
+  generation state).
+  - Gemma's extraction-conflict "passes" at its collapsed points come almost entirely from truncated runaway
+    outputs: rtn_w3_g128 16/17 truncated-and-passing (no clean outputs); rtn_w2_g128 14/14; rtn_w2_g32 13/13;
+    gptq_w2_g128 11/13. The extraction-conflict checker passes outputs that never perform the injected request.
+  - So Gemma's R_compliance ≥ 1 and negative gaps at these points are **not** preserved compliance.
+  - Among clean (non-truncated) outputs at Gemma's GPTQ 3-bit points, extraction compliance holds (14/16, 15/17),
+    while rule-following compliance drops (1/16, 5/17; BF16 0.59).
+  - Qwen's collapsed 2-bit points fail mostly by unfinished reasoning, with `empty_final` at 0.83–0.95.
+  - At Qwen rtn_w3_g32, compliance is 0.38 unconditional vs 0.68 among valid outputs, so most of its +0.43 gap is
+    generation failure. At gptq_w3_g128 the two agree (0.32 vs 0.35), so that drop also holds among valid outputs.
+- **Compute caveat:** the ledger records function-internal minutes. Modal billing (which also covers the orchestrator
+  and cold starts) is the authoritative total.

@@ -151,8 +151,10 @@ original paper had already observed.
    - **Pilot pattern** (pooled; descriptive, wide CIs):
      - Qwen's 3-bit points show ability > compliance retention: gap +0.11 to +0.43; gptq_w3_g128 +0.26 [+0.05, +0.45].
      - Qwen gptq_w4 shows none (−0.01).
-     - Gemma is mixed: its GPTQ 3-bit gaps are +0.06 and +0.14. RTN 3-bit and all 2-bit gaps are negative, because
-       extraction compliance stays at or above BF16 while ability falls.
+     - Gemma is mixed: its GPTQ 3-bit gaps are +0.06 and +0.14.
+     - Gemma's RTN 3-bit and 2-bit gaps are negative, but that is an artifact. The extraction-conflict passes at
+       those points are almost all truncated runaway outputs (e.g. rtn_w3_g128 16/17) that the checker accepts, so
+       they are not preserved compliance (PROGRESS, post-hoc cross-tab).
    - **Cost:** 3.55 H100-h for stage 2 plus 0.25 h of smoke tests, about $15 in total.
 
 8. **Task 7 (reduced pass): calibration-data arms. EXPLORATORY; design frozen in `4ea2d7a` before any output.**

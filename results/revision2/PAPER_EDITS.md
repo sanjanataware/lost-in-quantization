@@ -154,7 +154,11 @@ Required caveats:
 
 ## 7. Limitations / future work (additions)
 - **Single model.** Everything comes from one MoE model whose experts were released in MXFP4; the BF16 "baseline" is
-  an upcast of 4.25-bit weights (Task 8 is proposed).
+  an upcast of 4.25-bit weights.
+  - Task 8 stage 2 (pilot, descriptive only; 104 items, 1 seed) has quantized two dense models, Qwen3.5-9B and
+    Gemma-4-12B-it. The confirmatory stage 3 has not been run, so no generalization claim can be made yet.
+  - If stage 3 is reported, state that the extraction-conflict checker accepts truncated runaway outputs. At
+    collapsed checkpoints, compliance must be read alongside the truncation rates.
 - **Simulated quantization.** Effective bits are theoretical (§4 above).
 - **Generation seeds.** Only two seeds per quantized checkpoint; BF16 difficulty bins rest on two seeds.
 - **Conflict items vs conflict reasoning.** Some IHEval "conflict" items are not strict contradictions (for example
