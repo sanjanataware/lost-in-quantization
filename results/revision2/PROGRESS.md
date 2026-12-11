@@ -146,3 +146,16 @@ Running total, Phase 2 smoke: **<= 6 of 60 H100-min**.
   - Responses truncated at 8,192 tokens that still have a final channel are scored as written, per the frozen rule.
     Accuracy with every truncated response counted as wrong is reported in `bench_failures.csv` as a sensitivity.
 - **Next:** Tasks 3, 5, 7 and 8 await approval.
+
+## Phase 3 (2026-12-10): user approved Task 3 Tier 1, Task 7 reduced pass (templated replies), Task 8 stages 1–2;
+Task 5 once the rubric document is supplied. Approval covers CPU work and smoke tests; every full run is a separate ask.
+- Task 3 freeze, code, tests and analysis committed in `7e45aa7` before any KL output (§9). No regeneration is needed:
+  the BF16 seed-0 responses for all 900 depth-0 prompts already exist on the rebuilt bf16 checkpoint.
+
+## Phase 3 smoke ledger (budget 60 H100-min)
+| Date | Test | App | H100-min (upper bound) | Outcome |
+|---|---|---|---|---|
+| 2026-12-10 | Task 3 smoke attempt 1 (estimate ~24–30 H100-min, 2×H100) | ap-o1bqM1acutg5B1mYSEYOD6 | 0 (failed locally at image definition, no container started) | FAILED: `pip_install` after `add_local_*`; removed (pyyaml ships with transformers) |
+| 2026-12-10 | Task 3 smoke: 5 uids, bf16-vs-bf16 + rtn_w2, 2×H100 | ap-UbkaV2aKCjkmJbRCofjYAq | <= 8 (1.06 min in function × 2 GPUs + container start) | PASSED: gate holds (BF16-vs-BF16 KL = 0 on all masks; min per-position KL −6e-9 ≥ −1e-6); retok_diff 0 on 5/5; masks populated. Values not analysed (§9.6) |
+
+Running total, Phase 3 smoke: **<= 8 of 60 H100-min**.

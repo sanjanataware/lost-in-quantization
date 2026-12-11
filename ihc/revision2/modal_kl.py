@@ -25,7 +25,7 @@ for p in ("/app/ihc", "/app/ihc/revision2", str(ROOT / "ihc"), str(ROOT / "ihc" 
 import quantize_oss_modal as qom  # noqa: E402
 
 IGN = ["tests", "__pycache__", "revision2/tests", "*.pyc"]
-image = (qom.image.pip_install("pyyaml")
+image = (qom.image  # pyyaml ships with transformers
          .add_local_file(ROOT / "data" / "eval_test_d0.jsonl", "/app/data/eval_test_d0.jsonl")
          .add_local_dir(ROOT / "ihc", "/app/ihc", ignore=IGN))
 app = modal.App("ihc-revision2-kl", image=image)
