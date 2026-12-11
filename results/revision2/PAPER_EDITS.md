@@ -120,6 +120,27 @@ Required caveats:
 
 **Do not claim:** that preserved benchmark scores show a hierarchy-specific mechanism.
 
+## 6c. Assistant-token KL (Task 3): new supplementary analysis, design frozen in-repo before outputs
+**Proposed text:**
+> To test whether a distributional metric tracks the compliance loss, we teacher-forced BF16's own responses to the 900
+> depth-0 prompts through each 2-bit checkpoint and measured per-token KL(P_BF16 ‖ P_Q) over the full vocabulary.
+> Final-answer KL ranks checkpoints by overall damage, but it is not larger on conflict answers than on non-conflict
+> answers for any checkpoint (Δ = conflict − non-conflict: −0.058 to +0.002 nats per token; one Holm-significant
+> difference, which is negative). Per-item KL is essentially uncorrelated with which conflict items fail
+> (|ρ| ≤ 0.13). The disproportionate compliance loss is therefore not visible as extra distributional shift along the
+> BF16 trajectory.
+
+**Table:** `kl.md` (gate, levels, primary, secondary).
+
+**Required qualifiers:**
+- KL is conditional on one BF16 sample per item, and teacher forcing does not capture divergence after the quantized
+  model leaves the BF16 trajectory.
+- The sign differs by task (exploratory): positive for rule-following, negative for extraction, whose conflict answers
+  are short refusals.
+
+**Do not claim:** that KL "explains" or "fails to explain" the hierarchy mechanism. It shows only that average
+token-level shift on BF16 continuations does not single out conflict answers.
+
 ## 7. Limitations / future work (additions)
 - **Single model.** Everything comes from one MoE model whose experts were released in MXFP4; the BF16 "baseline" is
   an upcast of 4.25-bit weights (Task 8 is proposed).

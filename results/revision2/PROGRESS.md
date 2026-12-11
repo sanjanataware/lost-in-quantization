@@ -164,3 +164,13 @@ Task 5 once the rubric document is supplied. Approval covers CPU work and smoke 
 | 2026-12-10 | Task 7 smoke: r2t7_syschat_conflict, dry_layers=1, nothing saved (estimate ~6–8 H100-min) | ap-sM2Uvj6xlvrNGZPcHRR4Vs | <= 6 (0.4 min in function incl. calibration + model load and container start) | PASSED: rebound calibration gives 180 items / 125,036 tokens (= CPU count); layer 0 quantized, no empty experts |
 
 Running total, Phase 3 smoke: **<= 26 of 60 H100-min**.
+
+## Phase 3 full runs
+| Date | Run | App / call | H100-min | Outcome |
+|---|---|---|---|---|
+| 2026-12-10 | Task 3 Tier 1 KL (approved): 900 items × bf16, rtn_w2, gptq_w2, gptq_w2_cal_c4nl, blockap_w2_cal_c4nl; 2×H100 | ap-9yC0gozPMhUlZnROZZ7gQF / fc-01M9H7CRNV9JVVMG3CGH7QDSH0 | about 40–45 (19.3 min in function × 2 GPUs + start) | DONE: gate passed; `kl.md` written; `make revision2` deterministic |
+
+- **Task 8 stage 2 code:** `quant_dense.py` (published RTN/GPTQ kernels per nn.Linear) and its tests pass on a Modal CPU
+  container (`modal run ihc/revision2/modal_t8.py --test-quant-only`).
+- **Note:** `.gitignore` has a blanket `*qwen*` rule from the gpt-oss-only release; an explicit exception was added for
+  `ihc/revision2/configs/qwen3-8b.yaml` only.

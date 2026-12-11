@@ -54,10 +54,10 @@ Task 10, and §7 for the deviation log. Code is in `ihc/revision2/`, outputs in 
 | 2 Effective bits | DONE | `effective_bits.md`: 4b/g32 = 5.0 and 2b/g8 = 6.0 bits, both above MXFP4's 4.25 |
 | 4 Hierarchy controls (confirmatory) | DONE | `controls.md`: H1 supported on 2 of 3 checkpoints; H2 mixed |
 | 10 General benchmarks | DONE | `bench.md`: compliance falls more than GSM8K/MMLU/IFEval in 18/18 cells, significant in 16 |
-| 3 Assistant-token KL | NOT STARTED, needs approval and the responses release | `COMPUTE_PLAN.md` §2 |
-| 5 Failure-stage judge | BLOCKED: `docs/kariyappa_suh_stages.md` missing; needs approval | §3 |
-| 7 Calibration ablation | NOT STARTED, needs approval | §4 |
-| 8 Second-model replication | NOT STARTED, needs approval per stage | §5 |
+| 3 Assistant-token KL (Tier 1) | DONE (§9 freeze `7e45aa7`) | `kl.md`: no checkpoint shows larger final-token KL on conflict answers (gptq_w2 significantly smaller) |
+| 5 Failure-stage judge | APPROVED once the rubric arrives; BLOCKED on `docs/kariyappa_suh_stages.md` | §3 |
+| 7 Calibration ablation (reduced pass) | FROZEN (§11) + smoke passed; full run awaits approval (`modal_t7.py`) | §4 |
+| 8 Second-model replication | FROZEN (§10) + split + stage-1 smoke passed + dense quantizer tested; stage-1 screen awaits approval (`modal_t8.py`) | §5 |
 | 9 Instruction distance | optional; commands only | §6 |
 
 Docs are up to date: `SUMMARY.md`, `PAPER_EDITS.md` (§6 Task 4, §6b Task 10, §8 the Table S3 vs S4 note),
@@ -70,5 +70,6 @@ Docs are up to date: `SUMMARY.md`, `PAPER_EDITS.md` (§6 Task 4, §6b Task 10, �
 - **Compute so far:** roughly 13–16 H100-h in total; check the Modal billing page. No containers are running.
 
 ## Next step
-Ask the user which of Tasks 3, 5, 7 and 8 to approve. Each needs a cost estimate and a smoke test (see
-`COMPUTE_PLAN.md`) before any full run.
+Ask for approval of the Task 7 full reduced pass (deploy `modal_t7.py`, spawn `orchestrate`) and the Task 8 stage-1
+screen (deploy `modal_t8.py`, spawn `screen`). New apps: `ihc-revision2-kl`, `ihc-revision2-t7`, `ihc-revision2-t8`.
+Phase 3 smoke ledger: <= 26 of 60 H100-min.

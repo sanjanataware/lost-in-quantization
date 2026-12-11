@@ -84,7 +84,10 @@ the builds.
 **Cheaper option.** Skip regenerating IHEval for the three new checkpoints and compare against the published retention
 of the original artifacts instead. This saves about 3 H100-h ($12), but the comparison is no longer on the same artifact.
 
-## 2. Task 3: assistant-token KL (approval required; also needs the responses release)
+## 2. Task 3: assistant-token KL (Tier 1 DONE 2026-12-10; results in `kl.md`)
+**Actual:** one 2×H100 container, 19.3 min in function (3.7–3.9 min per checkpoint, 900 sequences, 789K tokens), about 0.7 H100-h (≈ $2.7) including start. No regeneration was needed: the BF16 seed-0 responses already existed on the rebuilt bf16 checkpoint. Tier 2 (14 more checkpoints) would cost about 14 × 3.8 min × 2 GPUs ≈ 1.8 H100-h (≈ $7), but most Tier-2 checkpoints no longer exist and would first need rebuilding.
+
+### Original estimate
 **Tier 1:** bf16, rtn_w2, gptq_w2, gptq_w2_cal_c4nl, blockap_w2_cal_c4nl.
 - **Workload:** teacher-forced forward passes on the 900 depth-0 BF16 seed-0 sequences (about 100 prompt + 724 output tokens each).
 - **Cost:** under 1 min of compute per checkpoint, so load time dominates (about 3–5 min each). That gives **about 0.5–0.8 H100-h, ≈ $2–3**, including the smoke test.
@@ -104,6 +107,9 @@ of the original artifacts instead. This saves about 3 H100-h ($12), but the comp
 **Recommendation:** an open-weight judge on Modal, validated on 100 human-labelled failures first.
 
 ## 4. Task 7: calibration ablation (approval required)
+**Revised reduced pass (frozen §11, smoke passed):** 5 arms (syschat_empty dropped) × cs0 × generation seeds 0–1. Builds 5 × about 10 min ≈ 0.9 H100-h; generation 10 runs × 900 prompts at near-BF16 lengths ≈ 3–4 H100-h; **total ≈ 4–5 H100-h, ≈ $16–20, about 210 GB of new checkpoints** (deleting them later needs separate approval).
+
+### Original estimate
 **Design:** 6 arms × 3 paired calibration samples of GPTQ 2b/g32 at about 116K tokens.
 - **Quantization:** 18 × (about 5.5 min + about 5 min load) ≈ 3.2 H100-h.
 - **Generation:** 18 checkpoints × 2 seeds × 900 prompts ≈ 10–12 H100-h. The quantized chat-arm outputs are close to BF16 length.
@@ -112,6 +118,9 @@ of the original artifacts instead. This saves about 3 H100-h ($12), but the comp
 - **Total: about 18–20 H100-h, ≈ $70–80, plus about 0.8 TB of checkpoint storage** (delete after evaluation, with approval).
 
 ## 5. Task 8: second-model replication (approval per stage)
+**Revised (frozen §10, smoke passed):** gemma excluded, so stage 1 is 2 candidates × 104 pilot items × 2 seeds ≈ 0.2–0.4 H100-h (≈ $1–2). Stage 2 is 10 builds of an 8B dense model (RTN about 3 min, GPTQ about 10–15 min each) plus 10 pilot generations ≈ 2 H100-h (≈ $8). The dense quantizer is written and unit-tested.
+
+### Original estimate
 1. **Baseline screening:** 3 candidates × the 100-item stratified pilot × 2 seeds, 8–9B dense models. About 0.5 H100-h ($2).
 2. **Pilot quantization and grid selection:** RTN/GPTQ at 4 and 3 bits and 2 bits × 2 group sizes, about 10 checkpoints × (about 5 min quantization + pilot evaluation). About 2 H100-h ($8).
 3. **Full replication:** about 6 checkpoints × 2 seeds (BF16 × 4) on the confirmatory set. About 2–3 H100-h ($8–12).
