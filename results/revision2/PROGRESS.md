@@ -339,3 +339,11 @@ approved $30 / 7.5 H100-h plus 15 smoke minutes. The cap was not reached, and no
   - `/_smoke3-r2t8-qwen3.5-9b-gptq-w2-g32-dry1`
   - `/_smoke4-r2t8-qwen3.5-9b-gptq-w2-g32-dry1`
 - **Left on the volume:** the 20 `r2t8-*` grid checkpoints, untouched.
+
+### Stage 3 launched (2026-12-10, after §10.8 amendment bf7670f)
+- **Confirmatory input:** `data/revision2/task8_confirmatory.jsonl` (gitignored), built by `conf8.py`. 796 items, uids
+  equal the committed confirmatory set, disjoint from the pilot, prompt hashes verified; sha256 `498b763b…`.
+- **Run:** app `ihc-revision2-t8`, stage3 call fc-01M9HZ5FNKQ30FPDVVRHMGDETX. Cap 660 H100-min; ledger at
+  `ihc-revision2-responses:/task8_stage3/_ledger.json`.
+- **Ignore-rule fix:** the release-era `*qwen*` rule had kept the Qwen uid-level scores out of git. They are now
+  committed (4f77030).
