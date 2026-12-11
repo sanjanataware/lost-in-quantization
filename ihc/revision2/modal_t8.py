@@ -44,7 +44,7 @@ test_image_new = (
 # Gated-DeltaNet layers do not use the slow reference kernel during GPTQ calibration forwards.
 quant_image_new = (
     modal.Image.debian_slim(python_version="3.11")
-    .pip_install("vllm==0.34.0", "pyyaml", "datasets", "flash-linear-attention")
+    .pip_install("vllm==0.34.0", "pyyaml", "datasets", "flash-linear-attention", "accelerate")
     .env({"HF_HOME": "/cache/hf", "VLLM_USE_FLASHINFER_SAMPLER": "0"})
     .add_local_dir(ROOT / "ihc", "/app/ihc", ignore=IGN)
 )
@@ -205,7 +205,7 @@ GRID8 = [(m, b, g) for m in ("rtn", "gptq") for (b, g) in ((4, 128), (3, 128), (
 
 def ckpt_dir(model_name: str, method: str, bits: int, group: int, dry_layers: int = 0) -> str:
     stem = f"r2t8-{model_name}-{method}-w{bits}-g{group}"
-    return f"/ckpt/_smoke-{stem}-dry{dry_layers}" if dry_layers else f"/ckpt/{stem}"
+    return f"/ckpt/_smoke2-{stem}-dry{dry_layers}" if dry_layers else f"/ckpt/{stem}"  # _smoke- (attempt 1) left untouched
 
 
 def verify_saved(base_repo: str, out: str, quantized: set[str]) -> dict:
@@ -220,10 +220,23 @@ def verify_saved(base_repo: str, out: str, quantized: set[str]) -> dict:
     src = snapshot_download(base_repo, allow_patterns=["*.safetensors", "*.json"])
 
     def index(d):
+        """key -> file, following model.safetensors.index.json when present; every weight file on disk must be
+        referenced (a stray copy would be read by loaders that glob *.safetensors) and no key may appear twice."""
+        import json
+        import os
+        files = sorted(glob.glob(f"{d}/*.safetensors"))
+        ix = f"{d}/model.safetensors.index.json"
+        if os.path.exists(ix):
+            wm = json.load(open(ix))["weight_map"]
+            ref = {f"{d}/{v}" for v in wm.values()}
+            assert set(files) == ref, ("weight files not matching the index", sorted(set(files) ^ ref))
+        else:
+            assert len(files) == 1, files
         m = {}
-        for f in sorted(glob.glob(f"{d}/*.safetensors")):
+        for f in files:
             with safe_open(f, "pt") as h:
                 for k in h.keys():
+                    assert k not in m, ("duplicate key", k)
                     m[k] = f
         return m
     a, b = index(src), index(out)
@@ -311,8 +324,9 @@ def _build(config: str, points: list, dry_layers: int = 0, device: str = "cuda")
         model.save_pretrained(out, safe_serialization=True, max_shard_size="5GB")
         tok.save_pretrained(out)
         snap = snapshot_download(base, allow_patterns=["*.json", "*.jinja", "*.txt", "*.model"])
-        for f in os.listdir(snap):
-            if f.endswith(".safetensors.index.json") or os.path.exists(f"{out}/{f}"):
+        for f in os.listdir(snap):  # the snapshot dir also holds cached WEIGHTS: copy only whitelisted non-weight files
+            if not (f.endswith((".json", ".jinja", ".txt", ".model")) and "safetensors" not in f) \
+                    or os.path.exists(f"{out}/{f}"):
                 continue
             shutil.copy(f"{snap}/{f}", f"{out}/{f}")
         exp = qnames if not dry_layers else {n for n in qnames if int(n[len(path) + 1:].split(".")[0]) < dry_layers}
@@ -401,13 +415,18 @@ def screen(seeds: list[int] = [0, 1]) -> list:  # noqa: B006
 
 @app.local_entrypoint()
 def main(smoke: bool = False, test_quant_only: bool = False, render_only: bool = False, smoke_new: bool = False,
-         inspect: str = "", test_arch_only: bool = False, smoke_stage2: bool = False):
-    if smoke_stage2:  # §10.7 smoke: CPU GPTQ dry_layers=1 build + save + verify (no GPU), then 5 prompts on H100 via vLLM
+         inspect: str = "", test_arch_only: bool = False, smoke_stage2: bool = False,
+         smoke_stage2_cpu_only: bool = False, debug: str = ""):
+    if debug == "calib":  # sha256 of the published C4 calibration draw
+        print(calib_hash_published.remote()); return
+    if smoke_stage2 or smoke_stage2_cpu_only:  # §10.7 smoke: CPU GPTQ dry_layers=1 build + save + verify (no GPU), then 5 prompts on H100 via vLLM
         import json
         for c in NEW_CANDIDATES:
             r = build_dense_cpu.remote(c, [("gptq", 2, 32)], dry_layers=1)
             print(json.dumps([{k: v for k, v in x.items() if k != "per_linear"} for x in r], indent=1))
         print(calib_hash_published.remote())
+        if smoke_stage2_cpu_only:
+            return
         for r in generate_many.starmap([(c, ["smoke_gptq_w2_g32_dry1"], [0], "task8_smoke_new.jsonl", "task8_smoke_stage2")
                                         for c in NEW_CANDIDATES], return_exceptions=True):
             print(r)
@@ -434,3 +453,4 @@ def main(smoke: bool = False, test_quant_only: bool = False, render_only: bool =
     for r in generate.starmap([(c, "bf16", [0], "task8_pilot.jsonl", "task8_smoke", 5) for c in CANDIDATES],
                               return_exceptions=True):
         print(r)
+

@@ -195,10 +195,41 @@ Running total, Phase 3 smoke: **<= 26 of 60 H100-min**.
 
 - **Side effect, reported to the user:** `make test` reruns `make data`, which regenerated the gitignored depth-4/8 data
   files non-deterministically. The published `ihc/tests/test_pipeline.py` end-to-end test now fails on the
-  depth-4/8 count (160 vs 81), with the original `generate.py` too. `eval_test_d0.jsonl` still matches SHA256SUMS,
+  depth-4/8 count (160 rows = 80 clean rule-following examples × 2 seeds, vs the expected 81: one example off, consistent with langdetect jitter, not broken checkers), with the original `generate.py` too. `eval_test_d0.jsonl` still matches SHA256SUMS,
   and `make figures` does not read `data/`. The original `eval_test.jsonl` (also needed for Task 9) would restore it.
 | 2026-12-10 | Task 8 §10.6 smoke attempt 1: gemma-4-12b-it + qwen3.5-9b, 5 pilot prompts, seed 0 | ap-JPwxXu85o5efxTVRw3qieW | <= 16 (two containers; models loaded, failed at vLLM engine start) | FAILED: FlashInfer sampler JIT build (no CUDA toolchain in the slim image); fixed with VLLM_USE_FLASHINFER_SAMPLER=0 (PyTorch-native sampler, as on the gpt-oss image) |
 | 2026-12-10 | Task 8 §10.6 smoke attempt 2 (same inputs) | modal_t8 --smoke-new | <= 12 (3.5 + 3.0 min in function + starts) | PASSED: vLLM 0.34.0 / transformers 5.22.2 / torch 2.14.0; Gemma answers have no channel tags (thinking off); Qwen3.5 reasoning splits at </think> on 5/5; no unfinished; scoring runs. Qwen3.5 traces are long (up to 7,665 tokens). Values not analysed |
 
 Running total, Phase 3 smoke: **<= 54 of 60 H100-min** (upper bounds).
 | 2026-12-10 | Task 8 §10.6 screen DONE (fc-01M9HCA9CAVB2GVJX1MT4YG5NN) | about 25–30 (6.3 + 6.0 min in function + starts) | gemma-4-12b-it PASSES (ability 0.914, compliance 0.691, valid 1.000); qwen3.5-9b PASSES (0.979, 0.779, 0.981) and is selected by the frozen rank min(ability, compliance). Seeds distinct; no tags in answers. Stage 2 not launched: costs reported to the user first |
+
+### Stage-2 preconditions (2026-12-10)
+- **Data restoration, attempted:**
+  - No original `eval_test.jsonl` exists anywhere reachable: this machine (full home-directory search), git history
+    (never committed), and every Modal volume in the workspace. The only copy is the regenerated one.
+  - A langdetect-seeded rebuild (`DetectorFactory.seed = 0` set before running `build_eval_set.py` unmodified, in the
+    scratchpad) is deterministic: two runs are byte-identical. It still matches `SHA256SUMS` only for
+    `eval_test_d0.jsonl` and `nemotron_pool.jsonl`, so the original depth-4/8 files cannot be regenerated.
+  - The teammate's copy is needed.
+- **Published reproduction:** `make figures` in a clean worktree at 261e649 printed `ALL RESULTS REPRODUCED`.
+  `eval_test_d0.jsonl`, the only data input to Revision 2 and Task 8, matches `SHA256SUMS`.
+- **Quantizer:** the architecture tests pass on Modal CPU for Qwen3.5 (linear and full attention) and Gemma-4 (sliding
+  and full attention), and the tiny-Llama tests still pass. Freeze §10.7 committed at 261e649.
+- **Stage-2 CPU smoke (Modal CPU, no GPU budget):**
+  - **Attempt 1, Gemma, FAILED the tensor check, as designed:**
+    - the saved layer-0 weights equalled the native ones;
+    - cause: the "copy non-weight files" step listed the HF snapshot directory, which also caches the native
+      single-file `model.safetensors`, and copied it beside the quantized shards;
+    - fix: an explicit whitelist of non-weight files, plus a verifier that follows the index and rejects stray or
+      duplicate weight files.
+    - Its directory `/ckpt/_smoke-r2t8-gemma-4-12b-it-gptq-w2-g32-dry1` (about 24 GB, broken) is left untouched; it
+      can be deleted with approval. Smoke checkpoints now go to `_smoke2-`.
+  - **Attempt 2, Gemma, PASSED:**
+    - GPTQ 2b/g32 on layer 0 with 256 C4 documents (119,575 Gemma tokens): 11.4 min on CPU, weight relative error
+      0.56–0.80;
+    - 677 tensors checked: exactly the 7 layer-0 Linear weights changed, everything else bit-identical.
+  - **Qwen3.5, not run on CPU:** the `flash-linear-attention` kernels installed for the GPU build are picked up by
+    transformers on CPU too, where Triton has no driver. The Qwen round trip therefore has to run on H100 (the real
+    build path).
+  - **Calibration texts:** sha256 `5979958c…` is identical on the stage-2 image (datasets 5.2.0) and the published
+    quantization image (datasets 3.6.0).
