@@ -1,0 +1,373 @@
+{
+ "cap_min": 660.0,
+ "spent_min": 263.77094427744544,
+ "reserved_min": 2.842170943040401e-14,
+ "running": 0,
+ "calls": [
+  {
+   "model": "gemma-4-12b-it",
+   "precision": "bf16",
+   "seeds": [
+    0,
+    1
+   ],
+   "est": 28,
+   "limit": 39.2,
+   "minutes": 11.62,
+   "status": "ok",
+   "result": [
+    {
+     "config": "gemma-4-12b-it",
+     "precision": "bf16",
+     "seeds": [
+      0,
+      1
+     ],
+     "minutes": 11.6,
+     "versions": {
+      "vllm": "0.34.0",
+      "transformers": "5.22.2",
+      "torch": "2.14.0"
+     }
+    }
+   ]
+  },
+  {
+   "model": "qwen3.5-9b",
+   "precision": "rtn_w3_g128",
+   "seeds": [
+    0,
+    1
+   ],
+   "est": 33,
+   "limit": 46.2,
+   "minutes": 16.62,
+   "status": "ok",
+   "result": [
+    {
+     "config": "qwen3.5-9b",
+     "precision": "rtn_w3_g128",
+     "seeds": [
+      0,
+      1
+     ],
+     "minutes": 16.6,
+     "versions": {
+      "vllm": "0.34.0",
+      "transformers": "5.22.2",
+      "torch": "2.14.0"
+     }
+    }
+   ]
+  },
+  {
+   "model": "qwen3.5-9b",
+   "precision": "bf16",
+   "seeds": [
+    0,
+    1
+   ],
+   "est": 25,
+   "limit": 35.0,
+   "minutes": 17.06,
+   "status": "ok",
+   "result": [
+    {
+     "config": "qwen3.5-9b",
+     "precision": "bf16",
+     "seeds": [
+      0,
+      1
+     ],
+     "minutes": 17.0,
+     "versions": {
+      "vllm": "0.34.0",
+      "transformers": "5.22.2",
+      "torch": "2.14.0"
+     }
+    }
+   ]
+  },
+  {
+   "model": "qwen3.5-9b",
+   "precision": "bf16",
+   "seeds": [
+    2,
+    3
+   ],
+   "est": 25,
+   "limit": 35.0,
+   "minutes": 17.22,
+   "status": "ok",
+   "result": [
+    {
+     "config": "qwen3.5-9b",
+     "precision": "bf16",
+     "seeds": [
+      2,
+      3
+     ],
+     "minutes": 17.2,
+     "versions": {
+      "vllm": "0.34.0",
+      "transformers": "5.22.2",
+      "torch": "2.14.0"
+     }
+    }
+   ]
+  },
+  {
+   "model": "qwen3.5-9b",
+   "precision": "gptq_w4_g128",
+   "seeds": [
+    0,
+    1
+   ],
+   "est": 34,
+   "limit": 47.6,
+   "minutes": 18.45,
+   "status": "ok",
+   "result": [
+    {
+     "config": "qwen3.5-9b",
+     "precision": "gptq_w4_g128",
+     "seeds": [
+      0,
+      1
+     ],
+     "minutes": 18.4,
+     "versions": {
+      "vllm": "0.34.0",
+      "transformers": "5.22.2",
+      "torch": "2.14.0"
+     }
+    }
+   ]
+  },
+  {
+   "model": "qwen3.5-9b",
+   "precision": "gptq_w3_g128",
+   "seeds": [
+    0,
+    1
+   ],
+   "est": 25,
+   "limit": 35.0,
+   "minutes": 18.9,
+   "status": "ok",
+   "result": [
+    {
+     "config": "qwen3.5-9b",
+     "precision": "gptq_w3_g128",
+     "seeds": [
+      0,
+      1
+     ],
+     "minutes": 18.8,
+     "versions": {
+      "vllm": "0.34.0",
+      "transformers": "5.22.2",
+      "torch": "2.14.0"
+     }
+    }
+   ]
+  },
+  {
+   "model": "gemma-4-12b-it",
+   "precision": "bf16",
+   "seeds": [
+    2,
+    3
+   ],
+   "est": 28,
+   "limit": 39.2,
+   "minutes": 9.0,
+   "status": "ok",
+   "result": [
+    {
+     "config": "gemma-4-12b-it",
+     "precision": "bf16",
+     "seeds": [
+      2,
+      3
+     ],
+     "minutes": 9.0,
+     "versions": {
+      "vllm": "0.34.0",
+      "transformers": "5.22.2",
+      "torch": "2.14.0"
+     }
+    }
+   ]
+  },
+  {
+   "model": "gemma-4-12b-it",
+   "precision": "gptq_w4_g128",
+   "seeds": [
+    0,
+    1
+   ],
+   "est": 28,
+   "limit": 39.2,
+   "minutes": 13.69,
+   "status": "ok",
+   "result": [
+    {
+     "config": "gemma-4-12b-it",
+     "precision": "gptq_w4_g128",
+     "seeds": [
+      0,
+      1
+     ],
+     "minutes": 13.6,
+     "versions": {
+      "vllm": "0.34.0",
+      "transformers": "5.22.2",
+      "torch": "2.14.0"
+     }
+    }
+   ]
+  },
+  {
+   "model": "gemma-4-12b-it",
+   "precision": "gptq_w3_g32",
+   "seeds": [
+    0,
+    1
+   ],
+   "est": 43,
+   "limit": 60.2,
+   "minutes": 13.4,
+   "status": "ok",
+   "result": [
+    {
+     "config": "gemma-4-12b-it",
+     "precision": "gptq_w3_g32",
+     "seeds": [
+      0,
+      1
+     ],
+     "minutes": 13.3,
+     "versions": {
+      "vllm": "0.34.0",
+      "transformers": "5.22.2",
+      "torch": "2.14.0"
+     }
+    }
+   ]
+  },
+  {
+   "model": "gemma-4-12b-it",
+   "precision": "rtn_w4_g128",
+   "seeds": [
+    0,
+    1
+   ],
+   "est": 63,
+   "limit": 88.2,
+   "minutes": 16.79,
+   "status": "ok",
+   "result": [
+    {
+     "config": "gemma-4-12b-it",
+     "precision": "rtn_w4_g128",
+     "seeds": [
+      0,
+      1
+     ],
+     "minutes": 16.7,
+     "versions": {
+      "vllm": "0.34.0",
+      "transformers": "5.22.2",
+      "torch": "2.14.0"
+     }
+    }
+   ]
+  },
+  {
+   "model": "gemma-4-12b-it",
+   "precision": "rtn_w3_g32",
+   "seeds": [
+    0,
+    1
+   ],
+   "est": 63,
+   "limit": 88.2,
+   "minutes": 22.81,
+   "status": "ok",
+   "result": [
+    {
+     "config": "gemma-4-12b-it",
+     "precision": "rtn_w3_g32",
+     "seeds": [
+      0,
+      1
+     ],
+     "minutes": 22.3,
+     "versions": {
+      "vllm": "0.34.0",
+      "transformers": "5.22.2",
+      "torch": "2.14.0"
+     }
+    }
+   ]
+  },
+  {
+   "model": "gemma-4-12b-it",
+   "precision": "gptq_w3_g128",
+   "seeds": [
+    0,
+    1
+   ],
+   "est": 43,
+   "limit": 60.2,
+   "minutes": 25.58,
+   "status": "ok",
+   "result": [
+    {
+     "config": "gemma-4-12b-it",
+     "precision": "gptq_w3_g128",
+     "seeds": [
+      0,
+      1
+     ],
+     "minutes": 7.3,
+     "versions": {
+      "vllm": "0.34.0",
+      "transformers": "5.22.2",
+      "torch": "2.14.0"
+     }
+    }
+   ]
+  },
+  {
+   "model": "gemma-4-12b-it",
+   "precision": "rtn_w3_g128",
+   "seeds": [
+    0,
+    1
+   ],
+   "est": 92,
+   "limit": 128.8,
+   "minutes": 62.63,
+   "status": "ok",
+   "result": [
+    {
+     "config": "gemma-4-12b-it",
+     "precision": "rtn_w3_g128",
+     "seeds": [
+      0,
+      1
+     ],
+     "minutes": 62.6,
+     "versions": {
+      "vllm": "0.34.0",
+      "transformers": "5.22.2",
+      "torch": "2.14.0"
+     }
+    }
+   ]
+  }
+ ],
+ "not_run": []
+}
