@@ -56,7 +56,7 @@ Task 10, and §7 for the deviation log. Code is in `ihc/revision2/`, outputs in 
 | 10 General benchmarks | DONE | `bench.md`: compliance falls more than GSM8K/MMLU/IFEval in 18/18 cells, significant in 16 |
 | 3 Assistant-token KL (Tier 1) | DONE (§9 freeze `7e45aa7`) | `kl.md`: pooled Δ_KL never significantly positive (3 inconclusive, gptq_w2 negative, not robust); exploratory rule-following Δ_KL positive on all 4 |
 | 5 Failure-stage judge | APPROVED once the rubric arrives; BLOCKED on `docs/kariyappa_suh_stages.md` | §3 |
-| 7 Calibration ablation (reduced pass) | FROZEN (§11) + smoke passed; full run awaits approval (`modal_t7.py`) | §4 |
+| 7 Calibration ablation (reduced pass) | DONE (exploratory) | `calib7.md`: gap persists in every arm; only matched-vs-shuffled differs (+0.11), within draw-to-draw noise |
 | 8 Second-model replication | FROZEN (§10) + split + stage-1 smoke passed + dense quantizer tested; stage-1 screen awaits approval (`modal_t8.py`) | §5 |
 | 9 Instruction distance | optional; commands only | §6 |
 

@@ -142,6 +142,16 @@ Required caveats:
   equivalence;
 - that KL "explains" the hierarchy mechanism.
 
+## 6d. Calibration-data ablation (Task 7, reduced pass): supplementary, exploratory only
+**Proposed text (only if included):**
+> In an exploratory ablation with one calibration sample per arm, every chat-calibrated GPTQ 2-bit variant retained a
+> compliance–ability gap. Adding templated conflict-resolution turns to the calibration chats did not narrow the gap
+> relative to length-matched compatible turns. Matching each chat's system prompt to its conversation (vs a shuffled
+> system prompt) widened the gap, but the size of that difference is comparable to the variation between calibration
+> draws, so we do not interpret it.
+
+**Do not claim:** that calibration data content causes or cures the gap. There is one draw per arm.
+
 ## 7. Limitations / future work (additions)
 - **Single model.** Everything comes from one MoE model whose experts were released in MXFP4; the BF16 "baseline" is
   an upcast of 4.25-bit weights (Task 8 is proposed).

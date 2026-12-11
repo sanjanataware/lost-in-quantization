@@ -106,7 +106,7 @@ of the original artifacts instead. This saves about 3 H100-h ($12), but the comp
 
 **Recommendation:** an open-weight judge on Modal, validated on 100 human-labelled failures first.
 
-## 4. Task 7: calibration ablation (approval required)
+## 4. Task 7: calibration ablation (reduced pass DONE 2026-12-10, about 2 H100-h; results in `calib7.md`)
 **Revised reduced pass (frozen §11, smoke passed):** 5 arms (syschat_empty dropped) × cs0 × generation seeds 0–1. Builds 5 × about 10 min ≈ 0.9 H100-h; generation 10 runs × 900 prompts; published gptq_w2_cal_syschat / _nosys outputs average 792 / 1,034 tokens (BF16 715), i.e. 0.7–0.9M tokens per run, 20–34 min each with start ≈ 3.3–5.7 H100-h; **total ≈ 4.2–6.6 H100-h, ≈ $17–26, about 210 GB of new checkpoints** (deleting them later needs separate approval).
 
 ### Original estimate

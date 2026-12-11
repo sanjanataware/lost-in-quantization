@@ -191,3 +191,9 @@ Running total, Phase 3 smoke: **<= 26 of 60 H100-min**.
 - Task 8 stage-1 screen: app `ihc-revision2-t8`, `screen` call fc-01M9H9P350GDARF266FCCWKYW5; outputs `/task8_screen`.
   Estimate 0.2–0.4 H100-h.
 | 2026-12-10 | Task 8 stage-1 screen DONE (fc-01M9H9P350GDARF266FCCWKYW5) | 4.2 + 3.1 min in function (≈ 0.15 H100-h incl. start) | qwen3-8b fails the compliance floor (0.103 < 0.15); llama-3.1-8b-instruct passes (ability 0.657, compliance 0.176, valid 1.000) and is selected by the frozen rule. Seeds verified distinct (0/104 identical Qwen outputs; equal per-seed pass rates are coincidental). `task8_screen.md` |
+| 2026-12-10 | Task 7 reduced pass DONE (fc-01M9H9P2XMAY06E908ZWY509VE) | about 120 (5 builds × 5.0–5.8 min + 10 generations × 7.8–9.8 min, plus starts) | all §11.1 calibration gates passed; `r2t7_syschat` weight error = published 0.5778982; 9,000 rows scored to `scored_t7/`; `calib7.md` (deterministic) |
+
+- **Side effect, reported to the user:** `make test` reruns `make data`, which regenerated the gitignored depth-4/8 data
+  files non-deterministically. The published `ihc/tests/test_pipeline.py` end-to-end test now fails on the
+  depth-4/8 count (160 vs 81), with the original `generate.py` too. `eval_test_d0.jsonl` still matches SHA256SUMS,
+  and `make figures` does not read `data/`. The original `eval_test.jsonl` (also needed for Task 9) would restore it.
