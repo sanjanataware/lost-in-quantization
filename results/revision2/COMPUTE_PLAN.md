@@ -128,7 +128,16 @@ of the original artifacts instead. This saves about 3 H100-h ($12), but the comp
 - **Storage:** about 433 GB of checkpoints on `ihc-revision2-checkpoints` (10 × 19.3 GB Qwen, 10 × 24.0 GB Gemma),
   plus four layer-0 smoke dirs.
 
-### Stage 3 estimate (not approved; confirmatory 796 items = 7.65 × pilot)
+### Actual stage 3 (2026-12-11, both models; approved cap $44 / 11 H100-h = 660 min)
+- **Spent:** 263.8 ledger min = 4.40 H100-h, about $18 at $4/H100-h. Qwen 88.2 min (estimate 142), Gemma 175.5 min
+  (estimate 388). 13/13 units ok.
+- Ledger minutes are per-call wall time, including cold start and model load, so they overstate in-container
+  generation (244.4 min). Modal billing is the authoritative figure.
+- **Task 8 total (stages 1–3):** stage 2 about 3.8 H100-h plus stage 3 4.4 H100-h, plus stage 1 and smoke tests.
+- No checkpoints were built or deleted in stage 3; the 20 `r2t8-*` checkpoints (about 433 GB) remain. Deleting them
+  needs separate approval.
+
+### Stage 3 estimate (approved 2026-12-10; confirmatory 796 items = 7.65 × pilot)
 Scaled from the measured stage-2 generation time per checkpoint, minus about 1.5 min of load, × 7.65 per seed.
 The design is the original one: the selected checkpoints × 2 seeds, plus BF16 × 4 seeds.
 

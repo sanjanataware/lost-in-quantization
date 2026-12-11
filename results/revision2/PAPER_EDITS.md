@@ -152,13 +152,47 @@ Required caveats:
 
 **Do not claim:** that calibration data content causes or cures the gap. There is one draw per arm.
 
+## 6e. Second-model replication (Task 8 stage 3): main text or a short section; confirmatory
+**Proposed text:**
+> To test generality, we repeated the analysis on two dense instruction-tuned models, quantized with RTN and GPTQ to
+> 3–4 bits, on 796 held-out IHEval items. Checkpoints were chosen on ability retention alone, using a disjoint
+> 104-item pilot, and the analysis was preregistered. Because the pilot showed that the extraction checker accepts
+> truncated runaway outputs, we amended the protocol before any confirmatory generation: token-limit stops, long
+> character repetition and repeated reasoning delimiters now count as failures, and the original scoring is reported
+> alongside. On Qwen3.5-9B (primary), compliance fell more than ability at both checkpoints that retained about half
+> their ability (gap +0.20 [+0.13, +0.26] and +0.26 [+0.20, +0.32], Holm-adjusted p ≤ 0.003). The gap held among
+> valid generations and after difficulty matching (+0.13, +0.14), but it was not detected at near-lossless GPTQ
+> 4-bit (+0.04 [−0.02, +0.11]). On Gemma-4-12B-it (complementary) the effect did not replicate: five of six
+> checkpoints were inconclusive, and one (RTN 3-bit, g32) showed the opposite sign (−0.30 [−0.45, −0.18]). Under the
+> original scoring, Gemma's result is "contradicted", but that rests on a checkpoint whose outputs are 87% truncated.
+> Gemma's pooled result also averages opposite task-level patterns: quantization raised extraction conflict
+> compliance and lowered rule-following compliance more than ability.
+
+**Required alongside it:** the validity rates and the per-checkpoint threshold failures (Qwen gptq_w3_g128 0.72;
+Gemma rtn_w3_g128 0.13, rtn_w3_g32 0.88, gptq_w3_g128 0.88), both protocols' tables (`task8_stage3.md`), and the raw
+drop gaps, which are smaller than the ratio gaps (Qwen rtn_w3_g128 +0.06 [−0.00, +0.13]).
+
+**Do not claim:**
+- that the gap "generalizes across models": it replicated on one of two;
+- that quantization has "no effect" on Gemma or at Qwen 4-bit: these are inconclusive, not equivalence;
+- that Gemma's extraction-compliance increase or the task split is a finding: it was noticed after unblinding and
+  is descriptive;
+- a magnitude at near-lossless precision.
+
+**Wording elsewhere:** in the abstract and conclusion, replace any phrasing that implies model-general degradation
+of instruction hierarchy with "in gpt-oss-20b, and in one of two dense models tested". Present the Gemma null and
+the negative checkpoint in the same paragraph as the Qwen replication, not in a footnote.
+
 ## 7. Limitations / future work (additions)
 - **Single model.** Everything comes from one MoE model whose experts were released in MXFP4; the BF16 "baseline" is
   an upcast of 4.25-bit weights.
   - Task 8 stage 2 (pilot, descriptive only; 104 items, 1 seed) has quantized two dense models, Qwen3.5-9B and
-    Gemma-4-12B-it. The confirmatory stage 3 has not been run, so no generalization claim can be made yet.
-  - If stage 3 is reported, state that the extraction-conflict checker accepts truncated runaway outputs. At
-    collapsed checkpoints, compliance must be read alongside the truncation rates.
+    Gemma-4-12B-it. Stage 3 (confirmatory, §6e) replicated the gap on Qwen3.5-9B but not on Gemma-4-12B-it. Two
+    dense models, two quantizer families and one benchmark remain a narrow base for generality.
+  - The extraction-conflict checker accepts truncated runaway outputs. The corrected protocol (§10.8) treats them as
+    failures; state that the protocol was amended after the pilot and before confirmatory generation, and report
+    both protocols.
+  - Gemma's task-level pattern (extraction compliance rising under quantization) is unexplained and post hoc.
 - **Simulated quantization.** Effective bits are theoretical (§4 above).
 - **Generation seeds.** Only two seeds per quantized checkpoint; BF16 difficulty bins rest on two seeds.
 - **Conflict items vs conflict reasoning.** Some IHEval "conflict" items are not strict contradictions (for example

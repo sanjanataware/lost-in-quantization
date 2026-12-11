@@ -57,7 +57,7 @@ Task 10, and §7 for the deviation log. Code is in `ihc/revision2/`, outputs in 
 | 3 Assistant-token KL (Tier 1) | DONE (§9 freeze `7e45aa7`) | `kl.md`: pooled Δ_KL never significantly positive (3 inconclusive, gptq_w2 negative, not robust); exploratory rule-following Δ_KL positive on all 4 |
 | 5 Failure-stage judge | APPROVED once the rubric arrives; BLOCKED on `docs/kariyappa_suh_stages.md` | §3 |
 | 7 Calibration ablation (reduced pass) | DONE (exploratory) | `calib7.md`: gap persists in every arm; only matched-vs-shuffled differs (+0.11), within draw-to-draw noise |
-| 8 Second-model replication | Stages 1–2 DONE. Stage 2 (§10.7): Qwen3.5-9B has 3 selected checkpoints, Gemma-4-12B-it 6. Stage 3 awaits approval (about $9 Qwen-only, about $35 both) | §5, `task8_stage2.md` |
+| 8 Second-model replication | Stages 1–3 DONE (§10.8 amendment `bf7670f`). Corrected (primary): Qwen3.5-9B replicated (2 of 3 checkpoints, both ~50% ability; gptq_w4 inconclusive); Gemma-4-12B-it not replicated (rtn_w3_g32 negative). Original: Qwen replicated, Gemma contradicted | `task8_stage3.md`, SUMMARY 7c |
 | 9 Instruction distance | optional; commands only | §6 |
 
 Docs are up to date: `SUMMARY.md`, `PAPER_EDITS.md` (§6 Task 4, §6b Task 10, §8 the Table S3 vs S4 note),
@@ -94,3 +94,10 @@ Phase 3 smoke ledger: <= 26 of 60 H100-min.
   expectations are deliberately **not** changed. Task 9 (depths 4/8) and the IHEval-train calibration arm are also
   affected.
 - **Fix:** restore the four files from the teammate's original copy and rerun `shasum -c data/SHA256SUMS`.
+
+## Next step (updated after Task 8 stage 3, 2026-12-11)
+- **Stage 3 is complete; no further Task 8 stage exists.** Do not launch calibration experiments or expand the grid.
+- **Pending user decisions:** whether to adopt the manuscript revisions in `PAPER_EDITS.md` §6e and §7; whether to
+  delete the 20 `r2t8-*` checkpoints (about 433 GB), which reproducibility no longer needs because raw outputs are kept.
+- **Do not change** `validity8.py`, the 0.90 threshold or the verdict rules. Any further look at stage-3 outputs, such
+  as why Gemma extraction compliance rises, is post hoc and exploratory.

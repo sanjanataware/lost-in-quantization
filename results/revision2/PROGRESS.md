@@ -347,3 +347,23 @@ approved $30 / 7.5 H100-h plus 15 smoke minutes. The cap was not reached, and no
   `ihc-revision2-responses:/task8_stage3/_ledger.json`.
 - **Ignore-rule fix:** the release-era `*qwen*` rule had kept the Qwen uid-level scores out of git. They are now
   committed (4f77030).
+
+### Stage 3 done (2026-12-11)
+- **Run:** 13/13 units `ok`, none skipped or incomplete. Ledger 263.8 of 660 H100-min (Qwen 88.2, Gemma 175.5);
+  committed as `task8_stage3_ledger.json`.
+- **Raw outputs:** 26 files × 796 rows, 796 unique uids each, kept gitignored in `responses_revision2/task8_stage3/`
+  and on `ihc-revision2-responses:/task8_stage3`. The sha256 manifest is `task8_stage3_raw_sha256.txt` (82612a3).
+  Both protocols are rescored from these files without GPU (`score_controls.py`, `validity8.py`, `stage3_8.py`).
+- **Ledger anomaly:** Gemma gptq_w3_g128 shows 25.6 wall min against 7.3 in-container min, and the seed-0 and
+  seed-1 files were written 13 min apart. This is consistent with one container restart, with the restarted attempt
+  resuming through `generate.py`'s uid-level resume and its same-checkpoint/same-decoding guard. It is inferred from
+  timestamps, not confirmed in Modal logs. Both files are complete with no duplicate uids.
+- **Freeze check:** `git log bf7670f^..HEAD` on stage3_8, validity8, common2, difficulty, score_controls, score and
+  conf8 shows only bf7670f and d8f63ac (the `bool()` display fix for the validity flag column), both before the
+  launch commit 7108ce3. No analysis code changed after the data existed.
+- **Results:** `task8_stage3.md` and SUMMARY item 7c. Corrected: Qwen replicated, Gemma not replicated
+  (rtn_w3_g32 negative). Original: Qwen replicated, Gemma contradicted.
+- **Reproducibility:** `make test-revision2` passes; `make revision2` leaves the tree clean, so outputs are byte-identical;
+  stage3_8 is deterministic (md5 rerun). In a clean worktree at 2b03dd8, `make figures` prints ALL RESULTS REPRODUCED
+  (with the known `oss_dose_response.pdf` metadata diff), and `pilot8_analysis.py` and `stage3_8.py` reproduce their
+  committed outputs byte-identically from the committed uid-level files.
