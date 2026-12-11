@@ -321,3 +321,21 @@ approved $30 / 7.5 H100-h plus 15 smoke minutes. The cap was not reached, and no
     generation failure. At gptq_w3_g128 the two agree (0.32 vs 0.35), so that drop also holds among valid outputs.
 - **Compute caveat:** the ledger records function-internal minutes. Modal billing (which also covers the orchestrator
   and cold starts) is the authoritative total.
+
+### Smoke directories deleted (user approval, 2026-12-10)
+- **Inspected first** (file listings):
+  - `_smoke2` (Gemma) and `_smoke4` (Qwen) held layer-0-only weight shards, copied tokenizer and config files, and
+    `ihc_quant_meta.json`;
+  - `_smoke2` and `_smoke3` (Qwen) are failed attempts with no metadata.
+- **Unique artifacts:** only the two metadata files. Both are saved in `results/revision2/task8_smoke_meta/`, and their
+  tensor checks read 7/7 and 8/8. The smoke responses are kept in `responses_revision2/task8_smoke_stage2/`.
+- **References removed:** the `smoke_gptq_w2_g32_dry1` precision is gone from both configs (`decoding` and every other
+  precision are unchanged, checked by parsing), and the `--smoke-stage2` entrypoint now exits.
+  - No Modal container was running.
+  - No stage-3 job references them.
+- **Deleted, by exact path:**
+  - `/_smoke2-r2t8-gemma-4-12b-it-gptq-w2-g32-dry1`
+  - `/_smoke2-r2t8-qwen3.5-9b-gptq-w2-g32-dry1`
+  - `/_smoke3-r2t8-qwen3.5-9b-gptq-w2-g32-dry1`
+  - `/_smoke4-r2t8-qwen3.5-9b-gptq-w2-g32-dry1`
+- **Left on the volume:** the 20 `r2t8-*` grid checkpoints, untouched.

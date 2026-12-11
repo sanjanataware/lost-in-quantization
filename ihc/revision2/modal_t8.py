@@ -553,6 +553,8 @@ def main(smoke: bool = False, test_quant_only: bool = False, render_only: bool =
     if debug == "calib":  # sha256 of the published C4 calibration draw
         print(calib_hash_published.remote()); return
     if smoke_stage2 or smoke_stage2_cpu_only:  # §10.7 smoke: CPU GPTQ dry_layers=1 build + save + verify (no GPU), then 5 prompts on H100 via vLLM
+        raise SystemExit("stage-2 smoke retired (§10.8): its /ckpt/_smoke* dirs and config entries were deleted; the "
+                         "metadata is kept in results/revision2/task8_smoke_meta/")
         import json
         import time
         for c in NEW_CANDIDATES:

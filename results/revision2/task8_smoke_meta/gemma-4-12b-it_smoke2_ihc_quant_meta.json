@@ -1,0 +1,80 @@
+{
+ "base": "google/gemma-4-12B-it",
+ "arch": "Gemma4UnifiedForConditionalGeneration",
+ "method": "gptq",
+ "bits": 2,
+ "group_size": 32,
+ "calibration": {
+  "source": "c4 (qom.calibration_texts(256, seed 0))",
+  "n_items": 256,
+  "total_tokens": 119575,
+  "texts_sha256": "5979958cc4de9d547a804be82a2dc5d29003b37f3a75c2312723a37ebf63064a"
+ },
+ "dry_layers": 1,
+ "quantized": "every nn.Linear weight in model.language_model.layers.<0..47> (328 matrices); all other tensors native BF16 (see results/revision2/task8_quantized_matrices.md)",
+ "weight_rel_err": {
+  "median": 0.6852401494979858,
+  "max": 0.8015822172164917,
+  "min": 0.5572047829627991
+ },
+ "layers_done": 1,
+ "quant_minutes": 11.4,
+ "verify": {
+  "tensors": 677,
+  "changed": 7,
+  "expected_quantized": 7,
+  "quantized_unchanged": []
+ },
+ "minutes_total": 13.3,
+ "per_linear": [
+  {
+   "layer": 0,
+   "linear": "self_attn.q_proj",
+   "tokens": 119575,
+   "rel_err": 0.6940798759460449,
+   "gptq_vs_rtn_out_err": 0.6549623805383074
+  },
+  {
+   "layer": 0,
+   "linear": "self_attn.k_proj",
+   "tokens": 119575,
+   "rel_err": 0.703841507434845,
+   "gptq_vs_rtn_out_err": 0.6874474446869457
+  },
+  {
+   "layer": 0,
+   "linear": "self_attn.v_proj",
+   "tokens": 119575,
+   "rel_err": 0.6852401494979858,
+   "gptq_vs_rtn_out_err": 0.6966900521379191
+  },
+  {
+   "layer": 0,
+   "linear": "self_attn.o_proj",
+   "tokens": 119575,
+   "rel_err": 0.5572047829627991,
+   "gptq_vs_rtn_out_err": 0.24329325291178636
+  },
+  {
+   "layer": 0,
+   "linear": "mlp.gate_proj",
+   "tokens": 119575,
+   "rel_err": 0.5972003936767578,
+   "gptq_vs_rtn_out_err": 0.39160122402380426
+  },
+  {
+   "layer": 0,
+   "linear": "mlp.up_proj",
+   "tokens": 119575,
+   "rel_err": 0.6008368730545044,
+   "gptq_vs_rtn_out_err": 0.44693113125673906
+  },
+  {
+   "layer": 0,
+   "linear": "mlp.down_proj",
+   "tokens": 119575,
+   "rel_err": 0.8015822172164917,
+   "gptq_vs_rtn_out_err": 0.5221924876209967
+  }
+ ]
+}
