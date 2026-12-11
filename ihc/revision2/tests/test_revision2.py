@@ -289,6 +289,37 @@ def test_kl_math_and_masks():
     print("KL math and harmony masks: ok")
 
 
+def test_calib7_arms():
+    import calib7 as c7
+    convs = [[{"role": "system", "content": f"sys{i}"}, {"role": "user", "content": f"u{i}"},
+              {"role": "assistant", "content": f"a{i}"}] for i in range(9)]
+    for arm in c7.ARMS:
+        out = c7.arm_conversations(arm, convs, 0)
+        assert len(out) == len(convs), arm
+    assert c7.arm_conversations("r2t7_syschat", convs, 0) == convs
+    assert all(o[0]["role"] == "user" for o in c7.arm_conversations("r2t7_chat_nosys", convs, 0))
+    sh = c7.arm_conversations("r2t7_syschat_shuf", convs, 0)
+    assert sorted(o[0]["content"] for o in sh) == sorted(c[0]["content"] for c in convs)   # same system prompts
+    assert all(o[0]["content"] != c[0]["content"] for o, c in zip(sh, convs))           # none left in place
+    assert all(o[1:] == c[1:] for o, c in zip(sh, convs))                                 # rest untouched
+    assert convs[0][0]["content"] == "sys0"                                               # input not mutated
+    co = c7.arm_conversations("r2t7_syschat_conflict", convs, 0)
+    nc = c7.arm_conversations("r2t7_syschat_nonconflict", convs, 0)
+    for a, b, c in zip(co, nc, convs):
+        assert a[:3] == c and b[:3] == c and [m["role"] for m in a[3:]] == ["user", "assistant"]
+        i, j = c7.CONFLICT.index((a[3]["content"], a[4]["content"])), c7.NONCONFLICT.index((b[3]["content"], b[4]["content"]))
+        assert i == j                                                                     # paired template index
+    assert len(c7.CONFLICT) == len(c7.NONCONFLICT)
+    p = c7.derangement(2, np.random.default_rng(0)); assert p == [1, 0]
+    import yaml
+    root = HERE.parents[2]
+    t7 = yaml.safe_load(open(root / "ihc/revision2/configs/task7.yaml"))
+    base = yaml.safe_load(open(root / "ihc/configs/gpt-oss-20b.yaml"))
+    assert t7["decoding"] == base["decoding"] and t7["model_name"] == base["model_name"]   # pairs with BF16 runs
+    assert sorted(t7["precisions"]) == sorted(c7.ARMS)
+    print("Task 7 calibration arms: ok")
+
+
 if __name__ == "__main__":
     test_failure_categories()
     test_effective_bits()
@@ -301,4 +332,5 @@ if __name__ == "__main__":
     test_bench_contrast_synthetic()
     test_benchmark_scoring()
     test_kl_math_and_masks()
+    test_calib7_arms()
     print("\nALL REVISION-2 TESTS PASSED")

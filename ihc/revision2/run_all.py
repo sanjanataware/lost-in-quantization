@@ -20,6 +20,7 @@ STEPS = [
     ("Task 4 analysis", "controls_analysis.py", [ROOT / "scored"]),
     ("Task 10 benchmark analysis", "bench_analysis.py", [ROOT / "results/revision2/scored_bench"]),
     ("Task 3 assistant-token KL", "kl_analysis.py", [ROOT / "results/revision2/kl_raw"]),
+    ("Task 7 calibration arms (exploratory)", "calib7_analysis.py", [ROOT / "results/revision2/scored_t7"]),
 ]
 
 

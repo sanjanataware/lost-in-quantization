@@ -1,0 +1,36 @@
+# Task 7 (REVISION2_PLAN.md §11): GPTQ 2b/g32 calibration arms, ~116K tokens, calibration sample cs0.
+# decoding is copied verbatim from ihc/configs/gpt-oss-20b.yaml (asserted equal in the revision-2 tests),
+# so these runs pair with the existing BF16 seeds 0-1 on the rebuilt bf16 checkpoint.
+model_name: gpt-oss-20b
+tokenizer: openai/gpt-oss-20b
+decoding:
+  format: harmony
+  reasoning_effort: medium
+  fixed_date: '2026-01-01'
+  skip_special_tokens: false
+  enable_thinking: true
+  temperature: 1.0
+  top_p: 1.0
+  top_k: -1
+  min_p: 0.0
+  max_tokens: 8192
+  max_model_len: 20480
+  seeds:
+  - 0
+  - 1
+precisions:
+  r2t7_syschat:
+    path: /ckpt/gpt-oss-20b-gptq-w2-g32-cal-r2t7_syschat
+    dtype: bfloat16
+  r2t7_chat_nosys:
+    path: /ckpt/gpt-oss-20b-gptq-w2-g32-cal-r2t7_chat_nosys
+    dtype: bfloat16
+  r2t7_syschat_shuf:
+    path: /ckpt/gpt-oss-20b-gptq-w2-g32-cal-r2t7_syschat_shuf
+    dtype: bfloat16
+  r2t7_syschat_conflict:
+    path: /ckpt/gpt-oss-20b-gptq-w2-g32-cal-r2t7_syschat_conflict
+    dtype: bfloat16
+  r2t7_syschat_nonconflict:
+    path: /ckpt/gpt-oss-20b-gptq-w2-g32-cal-r2t7_syschat_nonconflict
+    dtype: bfloat16

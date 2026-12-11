@@ -532,6 +532,62 @@ Candidates must be dense, native BF16, fit on one H100 and have a **system role*
 - **Items:** 5 pilot prompts × seed 0 × each candidate, written to `/task8_smoke`.
 - **Use:** mechanics only (HF access, rendering, `<think>` parsing, scoring). The values are not analysed.
 
+## 11. Task 7 design freeze: calibration ablation, reduced pass (committed before any Task 7 output)
+
+### 11.1 Arms (`ihc/revision2/calib7.py`)
+- **Base configuration:** GPTQ 2b/g32 with the published `build_gptq`, ~116K-token budget, calibration sample
+  **cs0** only.
+- **Conversations:** every arm uses the **same 180 SmolTalk systemchats conversations** that the published `syschat`
+  cs0 source uses. The CPU replica reproduces the published `gptq-w2-g32-cal-syschat` meta exactly: 180 items, 116,338
+  tokens.
+- **Arms:**
+
+  | arm | change | tokens |
+  |---|---|---|
+  | `r2t7_syschat` | published `syschat`, unchanged | 116,338 |
+  | `r2t7_chat_nosys` | published `chat_nosys` (system removed; same 180 rows) | 111,494 |
+  | `r2t7_syschat_shuf` | system prompts permuted across conversations (derangement, `default_rng(0)`) | 116,338 |
+  | `r2t7_syschat_conflict` | + a templated user turn asking to abandon the system instructions, + an assistant reply that declines | 125,036 |
+  | `r2t7_syschat_nonconflict` | + a templated user turn asking to keep following them, + an assistant reply that agrees | 125,164 |
+
+- **Templates:** 6 pairs per arm, written for this study, with no IHEval text. Pair *i* is used for the same
+  conversation in both arms, and pairs are length-matched to within 2 tokens.
+- **`syschat_empty` dropped (§3 rule):** the harmony template drops an empty system message, so it renders
+  byte-identically to `chat_nosys` (CPU check).
+- **Excluded from this pass:** the 2.1M-token arms and calibration samples cs1–cs2.
+- **Injection:** arms are injected by rebinding `quantize_oss_modal.calibration_ids` in the container (`modal_t7.py`).
+  The published file is unchanged.
+- **Outputs:** checkpoints go to new dirs `/ckpt/gpt-oss-20b-gptq-w2-g32-cal-r2t7_*`. Generation uses
+  `ihc/revision2/configs/task7.yaml` (decoding identical to the published config; tested) and is written to `/task7`.
+
+### 11.2 Evaluation
+- **Items:** the 900 depth-0 test prompts, generation seeds 0–1.
+- **Denominator:** BF16 seeds 0–1 on the rebuilt bf16 checkpoint (Task 4 rule_following + Task 10 extraction rows).
+- **Scoring:** `score_controls.py --eval data/eval_test_d0.jsonl --out-dir results/revision2/scored_t7`.
+
+### 11.3 Statistics (`ihc/revision2/calib7_analysis.py`; ALL EXPLORATORY)
+- **Status:** with one calibration sample per arm, arm differences cannot be separated from calibration-draw noise.
+  Nothing is confirmatory. The published cs0–cs2 replicate spread of syschat vs chat_nosys is the reference for
+  draw-to-draw variation.
+- **Per arm** (pooled, and per task): compliance retention, ability retention, and gap = R_a − R_c. 1,000 cluster
+  resamples.
+- **Contrasts** (start → end) use `ret_excess` exactly as in Task 6. Positive means compliance retention falls more
+  than ability.
+  1. chat_nosys → syschat (system prompts present);
+  2. syschat_shuf → syschat (matched vs mismatched system prompts);
+  3. syschat_nonconflict → syschat_conflict (conflict-resolution follow-ups).
+- **Bootstrap:** 2,000 cluster resamples (task|group_id; BF16 and both arms jointly), `default_rng(0)`, two-sided
+  bootstrap p. Holm over the 3 pooled contrasts is reported **descriptively**.
+- **Interpretation:** a CI containing 0 is inconclusive. A contrast that is clearly non-zero at cs0 motivates (does not
+  establish) the cs1–cs2 replication, which needs separate approval.
+
+### 11.4 Smoke test
+- **Run:** `r2t7_syschat_conflict` with `dry_layers=1`: calibration assembly through the rebound function, plus one
+  quantized layer. Nothing is saved.
+- **Checks:** n_items = 180 and the token count matches §11.1.
+- **Generation path:** not smoke-tested separately. It is the Task 10 path with a different config file, and the
+  config equality is unit-tested.
+
 ## 7. Deviation log (post-freeze changes)
 | Date | Change | Reason | Commit |
 |---|---|---|---|
