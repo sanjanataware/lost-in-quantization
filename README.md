@@ -75,9 +75,7 @@ make score    # fetch_data.sh (IHEval + eval set), fetch_responses.sh, score.py,
 `score.py` refuses any response whose prompt hash doesn't match the rebuilt eval set, so this
 also checks that the eval set was rebuilt identically.
 
-> **Currently unavailable:** the release URL in `scripts/fetch_responses.sh` returns 404, so level 2 cannot be run
-> from a fresh clone until the responses are re-released. Levels 1 and 3 are unaffected. `make score` rewrites
-> `scored/` in place; never run it with extra response files in `responses/`.
+> `make score` rewrites `scored/` in place; never run it with extra response files in `responses/`.
 
 ### Level 3: full rerun
 

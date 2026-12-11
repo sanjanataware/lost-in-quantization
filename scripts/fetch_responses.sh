@@ -3,7 +3,7 @@
 # checkpoint) from the GitHub Release and check them. Only needed to re-score (make score).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-REPO=${REPO:-sanjanataware/182project}
+REPO=${REPO:-sanjanataware/lost-in-quantization}
 TAG=${TAG:-v1.1}
 ASSET=gpt-oss-20b-responses.tar.gz
 URL="https://github.com/$REPO/releases/download/$TAG/$ASSET"
