@@ -13,6 +13,7 @@ responses_excluded/
 *qwen*
 # revision-2 Task 8 candidate config (code only; no Qwen responses or checkpoints are committed)
 !ihc/revision2/configs/qwen3-8b.yaml
+!ihc/revision2/configs/qwen3.5-9b.yaml
 ihc/configs/models.yaml
 ihc/quantize_modal.py
 results/clean_subset/

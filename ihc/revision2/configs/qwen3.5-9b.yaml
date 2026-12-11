@@ -1,0 +1,24 @@
+# Task 8 added candidate (REVISION2_PLAN.md §10.6): Qwen/Qwen3.5-9B. No MoE; hybrid attention (3 of 4 layers Gated
+# DeltaNet linear attention, 1 of 4 full attention); native BF16 (9.65B params, Apache-2.0, not gated); native system
+# role. Thinking ON = the model's default (<think> opened in the prompt; generate.py splits at </think>).
+# Sampling = the model card's thinking-mode recipe for general tasks: temperature 1.0, top_p 0.95, top_k 20,
+# min_p 0, presence_penalty 1.5.
+model_name: qwen3.5-9b
+tokenizer: Qwen/Qwen3.5-9B
+
+decoding:
+  format: think
+  enable_thinking: true
+  temperature: 1.0
+  top_p: 0.95
+  top_k: 20
+  min_p: 0.0
+  presence_penalty: 1.5
+  max_tokens: 8192
+  max_model_len: 20480
+  seeds: [0, 1]
+
+precisions:
+  bf16:
+    path: Qwen/Qwen3.5-9B
+    dtype: bfloat16

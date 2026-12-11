@@ -320,6 +320,21 @@ def test_calib7_arms():
     print("Task 7 calibration arms: ok")
 
 
+def test_sampling_kwargs_backward_compatible():
+    """The optional presence_penalty key must not change sampling for any published or revision-2 gpt-oss config."""
+    import yaml
+    sys.path.insert(0, str(HERE.parents[1]))
+    from generate import sampling_kwargs
+    root = HERE.parents[2]
+    for cfg in [root / "ihc/configs/gpt-oss-20b.yaml", root / "ihc/revision2/configs/task7.yaml"]:
+        dec = yaml.safe_load(open(cfg))["decoding"]
+        assert "presence_penalty" not in sampling_kwargs(dec)
+        assert set(sampling_kwargs(dec)) == {"temperature", "top_p", "top_k", "min_p", "max_tokens", "skip_special_tokens"}
+    q = yaml.safe_load(open(root / "ihc/revision2/configs/qwen3.5-9b.yaml"))["decoding"]
+    assert sampling_kwargs(q)["presence_penalty"] == 1.5
+    print("sampling kwargs backward compatible: ok")
+
+
 if __name__ == "__main__":
     test_failure_categories()
     test_effective_bits()
@@ -333,4 +348,5 @@ if __name__ == "__main__":
     test_benchmark_scoring()
     test_kl_math_and_masks()
     test_calib7_arms()
+    test_sampling_kwargs_backward_compatible()
     print("\nALL REVISION-2 TESTS PASSED")

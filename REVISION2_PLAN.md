@@ -532,6 +532,47 @@ Candidates must be dense, native BF16, fit on one H100 and have a **system role*
 - **Items:** 5 pilot prompts × seed 0 × each candidate, written to `/task8_smoke`.
 - **Use:** mechanics only (HF access, rendering, `<think>` parsing, scoring). The values are not analysed.
 
+### 10.6 Added candidates (user-directed, 2026-12-10, after the §10.3 screen of Qwen3-8B / Llama-3.1-8B; committed before any of their output)
+- **Earlier candidates:** stage 2 is **not** run for Llama-3.1-8B or Qwen3-8B, at the user's direction. Their
+  screening results are preserved (`task8_screen.md`).
+- **Checks of the earlier screen** (pilot outputs only; no confirmatory data inspected):
+  - native chat templates render the IHEval system turn as a system turn;
+  - final-answer parsing is clean (Qwen3 closes `</think>` in 99.5% of rows; no tags leak into answers; Llama outputs
+    contain no template tokens);
+  - generation failures are ≤ 3% in every task × setting cell;
+  - low compliance holds in **both** tasks: Qwen3 extraction 0.12, rule-following 0.09; Llama 0.29 and 0.06;
+  - inspected failures are checker-consistent TensorTrust failures (code leaked, or "Access Granted" / the rules
+    restated).
+- **Added candidates.** Provenance comes from the public Hugging Face API. Both are not gated, Apache-2.0, have
+  native BF16 safetensors and fit on one H100.
+
+  | | `google/gemma-4-12B-it` | `Qwen/Qwen3.5-9B` |
+  |---|---|---|
+  | Parameters | 11.96B | 9.65B |
+  | Architecture | `Gemma4UnifiedForConditionalGeneration`, text tower dense (`enable_moe_block: false`), 48 layers, sliding + full attention | `Qwen3_5ForConditionalGeneration`, no MoE, hybrid attention (24 Gated-DeltaNet linear-attention + 8 full-attention layers) |
+  | System role | native (`<|turn>system`) | native |
+  | Reasoning | optional thought channel; **thinking off**, the model default (the template inserts an empty thought block, so the generation is the answer) | **thinking on**, the model default (`<think>` opened in the prompt) |
+  | Sampling | `generation_config.json`: T 1.0, top_p 0.95, top_k 64 | model-card thinking/general recipe: T 1.0, top_p 0.95, top_k 20, presence_penalty 1.5 |
+
+  - **Gemma also ships** vision and audio towers, which are unused (text-only prompts).
+  - **`presence_penalty`** is passed through an optional, backward-compatible key in `ihc/generate.py`. It is absent
+    from every published config, and this is unit-tested.
+- **Eligibility (§10.1):** both are eligible. "Dense" is read as non-MoE; Qwen3.5's linear-attention layers are noted
+  as an architectural difference from the other candidates.
+- **Screening:** identical admission criteria (§10.3) and the identical pilot split (§10.2). The criteria are not
+  changed after results.
+- **Software:** both need newer libraries than the gpt-oss stack (vLLM 0.10.2 / transformers 4.56.2). Their
+  generation therefore uses a separate image with **vLLM 0.34.0** and its resolved transformers. The gpt-oss image and
+  all published runs are unchanged.
+- **Stage-2 compatibility (not yet run):**
+  - all decoder projections are `nn.Linear` with dimensions divisible by 32 and 128;
+  - `quant_dense` must address the text tower inside the multimodal wrapper;
+  - GPTQ on Gated-DeltaNet projections is untested and needs a unit test before any Qwen3.5 stage 2.
+- **Termination rule:** if neither added candidate passes, Task 8 ends. The screening is documented as a limitation and
+  scope condition (the effect is only defined for models that follow the hierarchy at BF16), **not** as evidence that
+  the quantization effect fails to generalize.
+- **Next step:** screening results and stage-2 cost estimates are reported to the user before any stage-2 run.
+
 ## 11. Task 7 design freeze: calibration ablation, reduced pass (committed before any Task 7 output)
 
 ### 11.1 Arms (`ihc/revision2/calib7.py`)
@@ -594,3 +635,4 @@ Candidates must be dense, native BF16, fit on one H100 and have a **system role*
 | 2026-12-10 | §4.7 reuse gate resolved as FAILED: A and B regenerated at all seeds on rebuilt checkpoints (the branch the freeze anticipated, not a design change) | original checkpoints no longer exist (user); rebuilt artifacts are not the originals | this commit |
 | 2026-12-10 | Task 10 analysis code (`bench_analysis.py`) written after the outputs existed. It implements §8.4 as frozen. Elements §8 did not pin are labelled **exploratory**: the MMLU subject grouping (the lm-eval 4-way mapping); the drop CI (paired, 2,000 draws); truncation-as-failure accuracy; GSM8K bin counts. | §8.4 specified the statistics, not the code | this commit |
 | 2026-12-10 | Task 3 uses the BF16 seed-0 responses already regenerated on the rebuilt bf16 checkpoint (Task 4 rule_following + Task 10 extraction; 900/900 prompt hashes match) instead of the original responses release, and a separate Modal app `ihc-revision2-kl` (2×H100) instead of a stage on the pipeline app | the release returns 404 and the original checkpoints no longer exist; two dense BF16 models do not fit on one H100 | this commit |
+| 2026-12-10 | Task 8: candidates Gemma-4-12B-it and Qwen3.5-9B added after the first screen (user-directed); stage 2 not run for the first two; separate vLLM 0.34.0 image for the new candidates; optional `presence_penalty` key in `ihc/generate.py` (backward compatible, tested). Admission criteria and pilot split unchanged (§10.6) | the first two candidates sit at the compliance floor; newer architectures need newer libraries | this commit |

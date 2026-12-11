@@ -23,6 +23,14 @@ gen_image = (
     .add_local_dir(ROOT / "ihc", "/app/ihc", ignore=IGN)
     .add_local_dir(ROOT / "data" / "revision2", "/app/data/revision2", ignore=["*.md", "bench_src"])
 )
+# §10.6: the added candidates (Gemma-4, Qwen3.5) need newer libraries; separate image, gpt-oss stack untouched
+gen_image_new = (
+    modal.Image.debian_slim(python_version="3.11")
+    .pip_install("vllm==0.34.0", "pyyaml")
+    .env({"HF_HOME": "/cache/hf", "VLLM_LOGGING_LEVEL": "WARNING"})
+    .add_local_dir(ROOT / "ihc", "/app/ihc", ignore=IGN)
+    .add_local_dir(ROOT / "data" / "revision2", "/app/data/revision2", ignore=["*.md", "bench_src"])
+)
 import sys  # noqa: E402
 
 for _p in ("/app/ihc", str(ROOT / "ihc")):
@@ -37,6 +45,7 @@ ckpts = modal.Volume.from_name("ihc-revision2-checkpoints")
 hf_cache = modal.Volume.from_name("ihc-revision2-hf-cache")
 responses = modal.Volume.from_name("ihc-revision2-responses")
 CANDIDATES = ["qwen3-8b", "llama-3.1-8b-instruct"]  # gemma-2-9b-it excluded: no system role (§10.1)
+NEW_CANDIDATES = ["gemma-4-12b-it", "qwen3.5-9b"]    # §10.6
 
 
 @app.function(gpu="H100", timeout=4 * 60 * 60, secrets=[modal.Secret.from_name("huggingface")],
@@ -60,6 +69,29 @@ def generate(config: str, precision: str, seeds: list[int], input: str, subdir: 
         responses.commit()
         hf_cache.commit()
     return dict(config=config, precision=precision, seeds=seeds, minutes=round((time.time() - t0) / 60, 1))
+
+
+@app.function(image=gen_image_new, gpu="H100", timeout=4 * 60 * 60, secrets=[modal.Secret.from_name("huggingface")],
+              volumes={"/cache": hf_cache, "/out": responses})
+def generate_new(config: str, precision: str, seeds: list[int], input: str, subdir: str, limit: int = 0) -> dict:
+    """As `generate`, on the vLLM 0.34.0 image (§10.6); also records the library versions used."""
+    import importlib.metadata as md
+    r = generate.local(config, precision, seeds, input, subdir, limit)
+    r["versions"] = {p: md.version(p) for p in ("vllm", "transformers", "torch")}
+    return r
+
+
+@app.function(timeout=8 * 60 * 60)
+def screen_new(seeds: list[int] = [0, 1]) -> list:  # noqa: B006
+    """§10.6 screen: the added candidates, native BF16, the 104-item pilot, seeds 0-1, in parallel."""
+    calls = [generate_new.spawn(c, "bf16", seeds, "task8_pilot.jsonl", "task8_screen") for c in NEW_CANDIDATES]
+    out = []
+    for c in calls:
+        try:
+            out.append(c.get())
+        except Exception as e:  # noqa: BLE001
+            out.append(dict(error=f"{type(e).__name__}: {e}"))
+    return out
 
 
 @app.function(cpu=2, memory=4 * 1024, timeout=20 * 60, secrets=[modal.Secret.from_name("huggingface")],
@@ -157,7 +189,12 @@ def screen(seeds: list[int] = [0, 1]) -> list:  # noqa: B006
 
 
 @app.local_entrypoint()
-def main(smoke: bool = False, test_quant_only: bool = False, render_only: bool = False):
+def main(smoke: bool = False, test_quant_only: bool = False, render_only: bool = False, smoke_new: bool = False):
+    if smoke_new:  # §10.6 smoke: 5 pilot prompts (every task x setting incl. both conflict cells) x seed 0 x each added candidate
+        for r in generate_new.starmap([(c, "bf16", [0], "task8_smoke_new.jsonl", "task8_smoke_new") for c in NEW_CANDIDATES],
+                                      return_exceptions=True):
+            print(r)
+        return
     if render_only:
         import json
         print(json.dumps(render_check.remote(), indent=1)); return

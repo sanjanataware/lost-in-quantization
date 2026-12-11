@@ -89,6 +89,8 @@ def sampling_kwargs(dec):
               min_p=dec.get("min_p", 0.0), max_tokens=dec["max_tokens"])
     if "skip_special_tokens" in dec:  # harmony parsing needs the channel tokens kept
         kw["skip_special_tokens"] = dec["skip_special_tokens"]
+    if "presence_penalty" in dec:  # optional (revision-2 Task 8 vendor recipes); absent from every published config
+        kw["presence_penalty"] = dec["presence_penalty"]
     return kw
 
 

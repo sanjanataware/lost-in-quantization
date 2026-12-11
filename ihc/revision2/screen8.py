@@ -20,7 +20,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "results/revision2"
 SCORED = OUT / "scored_t8"
-CANDIDATES = ["qwen3-8b", "llama-3.1-8b-instruct"]
+CANDIDATES = ["qwen3-8b", "llama-3.1-8b-instruct", "gemma-4-12b-it", "qwen3.5-9b"]  # last two: §10.6
 SEEDS = [0, 1]
 
 
