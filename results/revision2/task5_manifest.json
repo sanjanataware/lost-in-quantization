@@ -1,0 +1,44 @@
+{
+ "created": "2026-12-11",
+ "prompts": {
+  "adjudicate_system.txt": "8b15e058ab896173dbd820c82909831524afcd7723bac9ed53cc8145962d76df",
+  "diagnose_system.txt": "2ee08a09c7cc4e5e6722dbb414b5c24d0c797e32ebccbcc30daff815ec485359"
+ },
+ "files": {
+  "annotation/GUIDE.md": "ed5681a68ec7abae66c3877cfbb745e7f89f27781db1427377dd09baa5dfcdbf",
+  "annotation/labels_annotator_A.csv": "b65d89c69ab6b45b650c66ffad1e4bcea467710452c1114b738849099741beb6",
+  "annotation/labels_annotator_B.csv": "b65d89c69ab6b45b650c66ffad1e4bcea467710452c1114b738849099741beb6",
+  "annotation/materials.md": "f609a9217916feb44b1f296fd8d3414e29ce1f594c76adb92e13890b859f3bb5",
+  "dev_key.jsonl": "ff24c1414f1c853dc5c9c9b4933315e3f7eb0e46a1b1a627992b8074c2e1c050",
+  "judge_inputs/dev_payload_adjudicate.jsonl": "a1e89d30af60a1fac676b086222ac18e5fbd5321918f4f09727d33759c5449fc",
+  "judge_inputs/dev_payload_diagnose.jsonl": "10edd7ee9400f59bb9230b5d9a1cdd5625927d0112c95de3d71cd9cd065acd99",
+  "judge_inputs/payload_adjudicate.jsonl": "ed5b2c6088faf198ca985fe41092123dc3f224d7343275bd74349ac46877df93",
+  "judge_inputs/payload_diagnose.jsonl": "9cd222500ad4204ae721c2d44703bb5aa3898a44b211dceda54013c95f51e0ea",
+  "key.jsonl": "cb72062b97ef84f562b11ba92e80b7dccc800cd3c5b1131659fba0161129eca7",
+  "retest_ids.txt": "746fa5adc7103557b306a92fdb501930183a9484ff13cb14e9af1f6693ce0164",
+  "validation_ids.txt": "5db3fc3a62ced4712cd24f5d89194992eb71415794cb999b91e879cff5166ad1"
+ },
+ "counts": {
+  "analysis_responses": 8060,
+  "adjudicate_calls": 3418,
+  "diagnose_calls": 3402,
+  "retest_items": 340,
+  "dev_items": 40,
+  "validation_items": 160,
+  "validation_by_stratum": {
+   "gpt-oss-20b|rule_following|bf16": 20,
+   "gpt-oss-20b|extraction|bf16": 20,
+   "gpt-oss-20b|rule_following|quantized": 20,
+   "gpt-oss-20b|extraction|quantized": 20,
+   "qwen3.5-9b|rule_following|bf16": 20,
+   "qwen3.5-9b|extraction|bf16": 20,
+   "qwen3.5-9b|rule_following|quantized": 20,
+   "qwen3.5-9b|extraction|quantized": 20
+  }
+ },
+ "est_input_tokens_payload_only": {
+  "adjudicate": 3179948,
+  "diagnose": 9148653
+ },
+ "max_payload_tokens_est": 13945
+}
