@@ -372,3 +372,21 @@ approved $30 / 7.5 H100-h plus 15 smoke minutes. The cap was not reached, and no
 - Stopped the deployed apps `ihc-revision2-t8`, `-t7`, `-kl` and `-pipeline`; all were idle (0 tasks, no containers).
 - Volumes `ihc-revision2-checkpoints`, `-responses` and `-hf-cache` are untouched. Redeploy from the repo if any
   further stage is approved.
+
+## Task 5 (2026-12-11): unblocked; Phase A (CPU) done
+- **User decisions:**
+  - a single judge, the released `openai/gpt-oss-120b`, on Modal with vLLM;
+  - GPU for the judge only;
+  - no regeneration, quantization or checkpoint work.
+- **Written:**
+  - `docs/kariyappa_suh_stages.md`, from the arXiv HTML v1. It records what the paper specifies and what it leaves out, and states that the verbatim Appendix I prompts are not reconstructed.
+  - `task5_feasibility.md` and `task5_audit.csv`.
+  - PLAN §12 (draft; frozen after smoke/dev).
+  - `task5_build.py`, `task5_analysis.py`, `modal_t5.py`, `task5_prompts/` and `tests/test_task5.py` (all pass, including blinding on the real payloads).
+- **Private build outputs** (gitignored, in `data/revision2/task5/`): blinded payloads in `judge_inputs/`, the unblinding key and salt, the dev set (40), the validation sample (160) and blind annotation sheets, and the retest ids (340). The sha256 values are in `task5_manifest.json`.
+- **Findings:**
+  - Gemma has no traces and is excluded from stage analysis.
+  - The eqat_asst format gate passes (0 invented turns).
+  - An unseeded `langdetect` recomputation flips 2 of 8,060 checker verdicts. The committed verdict is authoritative, and the seeded recomputation agrees on all 8,060.
+  - gpt-oss self-identification ("ChatGPT" in 400 payloads, "OpenAI" in 201) is redacted identically in all conditions.
+- **Next:** a smoke/dev judge run under the 45 H100-min sub-cap, then the freeze commit, then gate G2 (the measured cost projection goes to the user).

@@ -94,17 +94,33 @@ of the original artifacts instead. This saves about 3 H100-h ($12), but the comp
 
 **Tier 2:** 14 more checkpoints, about 1.5–2 H100-h ($6–8). Expansion follows the plan §3 criteria (numerical checks only).
 
-## 3. Task 5: failure-stage judge (approval required; blocked on `docs/kariyappa_suh_stages.md` and the responses)
-**Workload:** about 6k genuine conflict failures (about 26 configurations × 2 seeds × 300 conflict items × about 40% failing). The input is trace plus final answer plus task, about 2–4k tokens each, so 12–24M input tokens.
+## 3. Task 5: failure-stage judge (user decision 2026-12-11: gpt-oss-120b on Modal; PLAN §12)
+**Superseded workload estimate:** the original 26 configurations are unavailable. The actual workload is from `task5_build.py`.
 
-**Deployment options:**
-| Option | Candidate | Compute / cost | Data transfer | Reproducibility |
-|---|---|---|---|---|
-| Local | none feasible: 24 GB unified memory cannot host a competent judge | n/a | stays on the laptop | n/a |
-| Modal, open weights | gpt-oss-120b (MXFP4, one H100) or Qwen2.5-72B-Instruct-AWQ | about 1.5–3 H100-h, ≈ $6–12, plus validation | prompts and traces go to Modal (cloud, user's workspace) | high: pinned weights and decoding |
-| External API | a frontier hosted model | 12–24M input + about 1.5M output tokens; price is set by the chosen model (quote at approval time) | prompts and traces go to a third party; **needs explicit approval** (CC BY-NC-ND prompts, reasoning traces) | lower: model updates |
+**Actual workload:**
+- 3,418 I.1 adjudication calls (about 2.9M payload tokens) and 3,402 I.2 diagnosis calls (about 9.0M payload tokens);
+- a system prompt of about 0.5k tokens per call, prefix-cached by vLLM;
+- a 340-item diagnosis retest;
+- 40 dev items × 2 calls × 2 effort levels.
 
-**Recommendation:** an open-weight judge on Modal, validated on 100 human-labelled failures first.
+The largest payload is about 14k tokens.
+
+**Deployment:** the released `openai/gpt-oss-120b` (MXFP4) on one H100 with vLLM 0.10.2 (`ihc/revision2/modal_t5.py`, app `ihc-revision2-judge`). Prompts and traces go to the user's own Modal workspace, as the generation runs did. No third-party API is used.
+
+**Estimate before measurement:**
+| Item | Output tokens (medium → high effort) | H100 time |
+|---|---|---|
+| I.2 diagnosis | ≈ 3.4M → 7M | |
+| I.1 adjudication | ≈ 1.7M → 3.5M | |
+| retest | ≈ 0.35M → 0.7M | |
+| total, at ≈ 1.5–3k aggregate decode tok/s plus ≈ 10–15 min load | | ≈ 1–2 H100-h (medium) or 2–3.5 H100-h (high) |
+| smoke + dev | | ≤ 45 H100-min (sub-cap) |
+
+- **Overall:** about 1.5–4 H100-h, roughly $6–16 at $4/H100-h.
+- **Hard cap:** 5 H100-h ($20), enforced by the `modal_t5` ledger.
+- The smoke run measures throughput, and the projection is then recomputed (gate G2, before the full run).
+
+**Human annotation:** 160 items × 2 annotators. Time is recorded by the annotators and reported.
 
 ## 4. Task 7: calibration ablation (reduced pass DONE 2026-12-10, about 2 H100-h; results in `calib7.md`)
 **Revised reduced pass (frozen §11, smoke passed):** 5 arms (syschat_empty dropped) × cs0 × generation seeds 0–1. Builds 5 × about 10 min ≈ 0.9 H100-h; generation 10 runs × 900 prompts; published gptq_w2_cal_syschat / _nosys outputs average 792 / 1,034 tokens (BF16 715), i.e. 0.7–0.9M tokens per run, 20–34 min each with start ≈ 3.3–5.7 H100-h; **total ≈ 4.2–6.6 H100-h, ≈ $17–26, about 210 GB of new checkpoints** (deleting them later needs separate approval).
@@ -174,6 +190,6 @@ there is no new quantization. Storage is unchanged if the checkpoints are kept u
 2. **Task 4 full generation**, about $38–52; drop the swaps for about $28–40. It addresses the central confound directly.
 3. **Task 3 Tier 1 KL**, about $2–3. It is cheap and tests whether a better metric tracks compliance.
 4. **Task 8 stages 1–2**, about $10. It is the generalization pilot and decides whether stage 3 is worthwhile.
-5. **Task 5 open-weight judge on Modal**, about $6–12 plus annotation effort, once the rubric document is supplied.
+5. **Task 5 open-weight judge on Modal** (gpt-oss-120b, user decision 2026-12-11): about $6–16, hard cap $20, plus annotation effort. §3 has the measured projection.
 6. **Task 7**, about $70–80. This is the most expensive item; consider 116K arms only, 1 seed first.
 7. **Task 9** is optional; first resolve the depth-4/8 nondeterminism.

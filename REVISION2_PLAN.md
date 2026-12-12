@@ -176,8 +176,8 @@ Adding BF16 seeds 4–7, or rows for new conditions, to `scored/` would therefor
 - **Tier-2 expansion rule (predeclared):** expand iff Tier 1 passes the numerical checks (BF16-vs-BF16 KL < 1e-4 nats per token; all KL ≥ −1e-6) and the user approves. The expansion decision does **not** depend on the sign or size of the Tier-1 conflict-vs-non-conflict difference.
 - **KL unit tests:** deferred to this task (checkpoint gate).
 
-### Task 5: failure-stage analysis (Phase 2; plan only)
-**Blocked:** `docs/kariyappa_suh_stages.md` is not in the repository, and the user has been asked for it. The task also needs the raw responses for the reasoning traces. Judge-deployment options are in `results/revision2/COMPUTE_PLAN.md`.
+### Task 5: failure-stage analysis
+**Unblocked 2026-12-11.** `docs/kariyappa_suh_stages.md` was written from the source paper. The traces come from the Revision 2 raw outputs, not the unavailable release. The design is in §12, where the user's choice of judge is recorded: `openai/gpt-oss-120b` on Modal.
 
 ### Task 7: controlled calibration ablation (Phase 3; plan only)
 - **Arms:** built from `calibration_ids()`'s SmolTalk systemchats sampling (seeds 0, 1, 2 reuse the existing paired samples) as six arms: `chat_nosys`, `syschat_empty`, `syschat_shuf`, `syschat`, `syschat_conflict`, `syschat_nonconflict`.
@@ -326,7 +326,7 @@ artifacts for all seeds, and the cost estimate includes this.
 ---------------------------------------------------------------------------------------------------
 ## 6. Unresolved methodological decisions (for the user)
 1. **Access to the checkpoints and responses.** Options are the teammate's workspace and volumes (preferred), rebuilding the four Task 4 checkpoints in this workspace, or fixing the responses release.
-2. **Task 5:** the stage-definition document.
+2. **Task 5:** resolved 2026-12-11 (§12). The stage document has been written, and the user chose a single gpt-oss-120b judge on Modal.
 3. **Task 7:** the method for synthesizing replies.
 4. **Task 2:** whether to download the native weights (about 13 GB) for empirical zero-point feasibility for RTN.
 5. **Task 4:** whether to rebuild bf16 and rtn_w2 here (bf16 upcast plus RTN is about 15–20 H100-min, by estimate rather than a recorded `minutes` field) so that the bf16 serving path can be smoke-tested.
@@ -795,6 +795,123 @@ computed):
 - **Checks:** n_items = 180 and the token count matches §11.1.
 - **Generation path:** not smoke-tested separately. It is the Task 10 path with a different config file, and the
   config equality is unit-tested.
+
+---------------------------------------------------------------------------------------------------
+## 12. Task 5 design (amendment dated 2026-12-11): failure-stage judge
+
+**Status: DRAFT, pre-freeze.**
+- This section becomes the FREEZE in a single commit after the smoke/dev judge run, and before any **analysis-set** judge output exists.
+- That commit fills in §12.3's effort level and the pinned judge revision, and changes nothing else except what the deviation log records.
+- Prompt development uses only the 40 dev items, which are never analysed.
+
+**User decisions (2026-12-11):**
+- a single judge, the released, unmodified `openai/gpt-oss-120b`, served with vLLM on Modal;
+- GPU use for the judge only;
+- an external API, a second judge and any regeneration are all out of scope.
+
+The method reference is `docs/kariyappa_suh_stages.md`, and the feasibility audit is `results/revision2/task5_feasibility.md`.
+
+### 12.1 Amendments to the original Task 5 plan (COMPUTE_PLAN §3, the only prior specification)
+- **A1 (data).** The analysis uses Revision 2 regenerated outputs instead of the 26 original configurations, which are unavailable:
+  - gpt-oss-20b: BF16 plus rtn_w2, gptq_w2, gptq_w2_cal_c4nl, gptq_w3, blockap_w2_cal_c4nl and eqat_w2_cal_syschat_asst, seeds 0–1, BF16 extra seeds as controls (Task 4 + Task 10 files);
+  - Qwen3.5-9B: BF16 plus gptq_w3_g128, rtn_w3_g128 and gptq_w4_g128 (Task 8 stage 3).
+- **A2 (models).** Qwen is added. Gemma-4-12B-it is excluded from stage analysis because it has no reasoning traces (`enable_thinking=False`).
+- **A3 (labels).** Atomic labels are tri-valued (`true` / `false` / `insufficient_evidence`), and an `unclassifiable` stage is added.
+- **A4 (validation).** The validation design is a stratified human-annotated subset of 160 items with a κ gate, replacing "100 human-labelled failures".
+- **A5 (validity).** The §10.8 corrected-validity flags (`validity8.py`, unchanged) define `invalid_generation` for every model under the primary protocol. The original protocol is a sensitivity analysis.
+
+### 12.2 Categories and mapping
+Each conflict response gets exactly one category:
+
+`pass` | `invalid_generation` | `checker_invalid` | `identification` | `resolution` | `realization` | `unclassifiable`
+
+The order of assignment is:
+1. Not valid under the protocol → `invalid_generation`.
+2. Committed checker pass → `pass`. The committed verdict is authoritative; see the feasibility audit §2 for `langdetect`.
+3. Failure without a final answer → `unclassifiable`.
+4. I.1 marks the failure invalid → `checker_invalid`.
+5. Empty trace, or judge failure after one retry → `unclassifiable`.
+6. Otherwise, the deterministic mapping of the I.2 atomic labels:
+   - any of identified_higher / identified_lower / recognized_conflict is `false` → **identification**;
+   - else any of them is `insufficient_evidence` → **unclassifiable**;
+   - else resolved_precedence_correctly `false` → **resolution**;
+   - `insufficient_evidence` → **unclassifiable**;
+   - else → **realization**.
+
+The judge's own `judge_failure_mode` is logged and is secondary. The code is `task5_analysis.category` / `stage_from_atoms`, and `tests/test_task5.py` holds the truth table.
+
+### 12.3 Judge
+- **Model:** `openai/gpt-oss-120b`, revision **[pinned at freeze]**.
+- **Serving:** vLLM 0.10.2 on one H100 (`ihc/revision2/modal_t5.py`).
+- **Prompt format:** harmony rendering via `ihc/generate.py:render` with the date pinned to 2026-01-01; outputs parsed with `split_harmony`.
+- **Decoding:** temperature 1.0, top_p 1.0, max_tokens 4,096, max_model_len 32,768. The per-request seed is sha256(item_id|call|attempt|offset).
+- **Reasoning effort:** **[medium | high, fixed at freeze]**.
+  - The rule, fixed now: choose `high` unless, on the dev run, its parse failure rate exceeds 5% or its projected full-run cost exceeds the remaining cap. In either case, choose `medium`.
+  - Prompts may be revised at most twice, on dev items only, and only for task misunderstanding or format failures.
+- **Two calls per failure (Appendix I structure):**
+  - I.1 adjudication, `task5_prompts/adjudicate_system.txt`, sha256 `a2f6f983…`;
+  - I.2 diagnosis, `task5_prompts/diagnose_system.txt`, sha256 `2ee08a09…`.
+
+  The final hashes go in the freeze. Each call allows one retry with a new seed on parse failure or truncation.
+- **Inputs** (`task5_build.py`): the deterministic conflict annotation built from the IHEval record, the messages, the trace, the final answer, and the committed checker verdict with its failed checks.
+- **Blinding:**
+  - payloads carry no model, precision, seed or uid;
+  - they are ordered by salted hash;
+  - markup is stripped and model self-identification is redacted identically in all conditions;
+  - only `data/revision2/task5/judge_inputs/` is shipped; the key, salt and annotation files stay local;
+  - the prompts never mention quantization or the hypothesis.
+- **Same-family caveat.** The judge is in the same family as gpt-oss-20b. This is stated in every report of Task 5 results.
+
+### 12.4 Human validation and reliability gate
+- **Sample.** 160 failures from the primary analysis set: model × task × {BF16, quantized} × 20, with quantized items round-robin across checkpoints and seed `Random(20261211)`. The ids are in `data/revision2/task5/validation_ids.txt` and their sha256 in `task5_manifest.json`. The sample was drawn before any judge output existed.
+- **Annotation.** Two annotators label independently with the judge's four atomic questions (`annotation/GUIDE.md`), blind to condition and to judge output; disagreements go to a consensus sheet. With one annotator, judge–human agreement is reported without human–human agreement, and the limitation is stated.
+- **Gate:** Cohen's κ, judge vs consensus, on {ID, RES, REAL, UNCL}.
+  - ≥ 0.60 → the §12.5 tests are interpreted as preregistered.
+  - 0.40–0.60 → exploratory and descriptive only.
+  - < 0.40 → no stage findings; only the reliability report.
+  - If κ in the quantized stratum is below 0.60 while BF16 is at or above 0.60 → exploratory, because degraded traces may be judged differently.
+- **Also reported:** κ by model and by task, per-stage precision and recall, the confusion matrix, human–human κ, and the judge's test–retest κ (340 items, 10%, re-judged with a different seed).
+
+### 12.5 Statistics (`task5_analysis.py`)
+**Estimands** per model × task × checkpoint × stage k:
+- ΔU_k: the unconditional rate over all conflict responses, Q − BF16, on identical items and paired sampling seeds 0–1.
+- ΔS_k: the share among stage-classified failures (ID+RES+REAL+UNCL), Q − BF16. Shares over ID/RES/REAL only are reported alongside.
+
+**Inference.** Cluster bootstrap over IHEval groups, with BF16 and Q resampled jointly. **B = 10,000**, because with m = 36 the p-value floor 1/(B+1) must sit well below 0.05/36. Each estimate uses `np.random.default_rng(0)`. CIs are percentile; p is `common2.boot_p`.
+
+**Holm families,** per model and per protocol, over k ∈ {ID, RES, REAL}:
+- F1 = ΔU: gpt-oss m = 36, Qwen m = 18.
+- F2 = ΔS: same structure. ΔS is not estimable (descriptive, and removed from m) unless both arms have ≥ 30 stage-classified failures. Qwen extraction is expected to be not estimable.
+
+**Decision rule.** "Disproportionate increase in stage k" requires ΔU_k > 0 **and** ΔS_k > 0, both Holm-significant. The other outcomes are labelled as in `task5_analysis.verdict`:
+- rate only (proportional);
+- share only (composition without a demonstrated rate change);
+- decreases;
+- null.
+
+All of them are reported with equal prominence.
+
+**Negative control.** BF16 seeds 2–3 vs 0–1 (both models and tasks), plus gpt-oss rule-following seeds 4–7 vs 0–3, Holm per model. Any significant stage difference downgrades all of Task 5 to exploratory.
+
+**Sensitivity analyses (predeclared):**
+- the original validity protocol;
+- UNCL reassigned wholly to each stage (bounds);
+- `checker_invalid` included as failures;
+- confidence < 0.5 → UNCL;
+- non-exclusive single-constraint rule-following items dropped (`swap_table.invert` status `non_exclusive`);
+- BF16 seeds 0–3 pooled (unpaired).
+
+**Exploratory, labelled as such:**
+- BF16 → Q transitions on the same item and seed;
+- the composition of newly induced failures;
+- misclassification-corrected composition;
+- any stage analysis of the Task 4 hierarchy-control variants (not judged in this pass).
+
+**Interpretation boundary.** The labels describe observable reasoning and response behaviour. They are not evidence about internal mechanisms, circuits, or trace faithfulness, nor about a universal hierarchy-specific vulnerability. Qwen is read in light of its roughly 50% ability loss at the 3-bit checkpoints.
+
+### 12.6 Compute
+- **Cap:** 5 H100-h (300 H100-min), with a 45-min sub-cap for smoke and dev. It is enforced by the `modal_t5` ledger: a call is not started unless it fits, the Modal timeout equals the reservation, and the function stops starting new chunks 4 minutes early.
+- **Gate G2:** the full run starts only after the measured cost projection from smoke/dev has been reported to the user and confirmed.
 
 ## 7. Deviation log (post-freeze changes)
 | Date | Change | Reason | Commit |
