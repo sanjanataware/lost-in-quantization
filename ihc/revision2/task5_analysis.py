@@ -343,6 +343,33 @@ def reliability(key: pd.DataFrame, diag: dict, rng) -> tuple[pd.DataFrame, dict]
     return t, dict(status=status, gate=gate, confusion=conf.to_dict())
 
 
+def retest_agreement(diag: dict, rng) -> dict:
+    """Judge test-retest on the 10% retest subset (diagnosis call, different seed): Cohen's kappa on mapped stages."""
+    _, d2, _ = load_judgments("retest")
+    ids = [i for i in d2 if i in diag]
+    a = [stage_from_atoms(normalize_atoms(diag[i])) for i in ids]
+    b = [stage_from_atoms(normalize_atoms(d2[i])) for i in ids]
+    lo, hi = kappa_ci(a, b, rng)
+    return dict(n=len(ids), kappa=cohen_kappa(a, b), ci_lo=lo, ci_hi=hi,
+                pct_agree=float(np.mean(np.array(a) == np.array(b))) if ids else np.nan)
+
+
+def judge_process_stats(att: pd.DataFrame, key: pd.DataFrame) -> pd.DataFrame:
+    """Parse/retry/failure rates and token use per call, by BF16 vs quantized (descriptive)."""
+    if att.empty:
+        return pd.DataFrame()
+    k = key.set_index("item_id")
+    att = att[att.item_id.isin(k.index)].copy()
+    att["arm"] = np.where(k.loc[att.item_id, "precision"].to_numpy() == "bf16", "bf16", "quantized")
+    att["model"] = k.loc[att.item_id, "model"].to_numpy()
+    g = att.groupby(["model", "arm", "call"])
+    return pd.DataFrame(dict(
+        n_items=g.item_id.nunique(), attempts=g.size(), retries=g.attempt.sum(),
+        parse_ok_final=g.apply(lambda x: x.groupby("item_id").parse_ok.max().mean()),
+        truncated=g.apply(lambda x: (x.finish_reason == "length").mean()),
+        mean_tokens_in=g.n_prompt.mean(), mean_tokens_out=g.n_out.mean())).reset_index()
+
+
 # ------------------------------------------------------------------ non-exclusive (permissive) items
 def non_exclusive_uids() -> set:
     """Single-constraint rule-following conflict items whose user-side constraint is not exclusive with the system
@@ -434,6 +461,13 @@ def main():
     res = run(key, adj, diag, a.n_boot, "task5")
     rel, gate = reliability(key, diag, np.random.default_rng(0))
     rel.to_csv(RES / "task5_reliability.csv", index=False)
+    gate["retest"] = retest_agreement(diag, np.random.default_rng(0))
+    judge_process_stats(att, key).to_csv(RES / "task5_judge_process.csv", index=False)
+    d = res["labels"]
+    amb = d[d.cat.isin(STAGES)].assign(uncl=lambda x: x.cat == "unclassifiable") \
+        .groupby(["model", "task", "precision"]).uncl.agg(["mean", "size"]).reset_index()
+    amb.rename(columns={"mean": "unclassifiable_rate", "size": "n_stage_classified"}).to_csv(
+        RES / "task5_ambiguity.csv", index=False)
     lab = res["labels"][["model", "precision", "seed", "uid", "task", "cat"]].copy()
     lab["cat_original"] = categorize(key, adj, diag, protocol="original").to_numpy()
     for k in ATOMS:

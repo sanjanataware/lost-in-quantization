@@ -120,6 +120,11 @@ The largest payload is about 14k tokens.
 - **Hard cap:** 5 H100-h ($20), enforced by the `modal_t5` ledger.
 - The smoke run measures throughput, and the projection is then recomputed (gate G2, before the full run).
 
+**Measured projection (dev3, medium effort, strict H100, 2026-12-12):**
+- **Measured on dev:** about 545 output tokens per adjudication and 720 per diagnosis. Aggregate decode was about 950–1,400 tok/s at 40 concurrent requests. Model load takes about 3 min per container.
+- **Full run plus retest:** about 4.8M output tokens including retries, giving **about 45–75 H100-min** (upper bound 90), or about $3–6. Remaining under the cap: 273 min.
+- Smoke and dev used 26.6 H100-min (`task5_ledger.json`).
+
 **Human annotation:** 160 items × 2 annotators. Time is recorded by the annotators and reported.
 
 ## 4. Task 7: calibration ablation (reduced pass DONE 2026-12-10, about 2 H100-h; results in `calib7.md`)

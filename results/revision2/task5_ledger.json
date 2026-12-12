@@ -1,0 +1,171 @@
+{
+ "cap_total_min": 300.0,
+ "cap_smoke_dev_min": 45.0,
+ "spent_min": 26.575088103612266,
+ "spent_smoke_dev_min": 26.575088103612266,
+ "calls": [
+  {
+   "run": "dev_medium",
+   "effort": "medium",
+   "minutes": 8.48,
+   "limit": 25,
+   "result": "error: RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}",
+   "revision": null,
+   "chunks": null,
+   "seconds_load": null,
+   "date": "2026-12-12T05:19:54Z"
+  },
+  {
+   "run": "dev_medium",
+   "effort": "medium",
+   "minutes": 4.46,
+   "limit": 25,
+   "result": "ok",
+   "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+   "chunks": [
+    {
+     "call": "adjudicate",
+     "attempt": 0,
+     "n": 20,
+     "tokens_in": 23076,
+     "tokens_out": 9618,
+     "seconds": 16.6
+    },
+    {
+     "call": "diagnose",
+     "attempt": 0,
+     "n": 20,
+     "tokens_in": 71398,
+     "tokens_out": 15046,
+     "seconds": 18.7
+    },
+    {
+     "call": "diagnose",
+     "attempt": 1,
+     "n": 6,
+     "tokens_in": 14345,
+     "tokens_out": 4765,
+     "seconds": 9.0
+    }
+   ],
+   "seconds_load": 200.8,
+   "date": "2026-12-12T05:25:20Z"
+  },
+  {
+   "run": "dev2_medium",
+   "effort": "medium",
+   "minutes": 4.14,
+   "limit": 20,
+   "result": "ok",
+   "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+   "chunks": [
+    {
+     "call": "adjudicate",
+     "attempt": 0,
+     "n": 40,
+     "tokens_in": 47898,
+     "tokens_out": 20626,
+     "seconds": 21.5
+    },
+    {
+     "call": "diagnose",
+     "attempt": 0,
+     "n": 40,
+     "tokens_in": 137009,
+     "tokens_out": 29156,
+     "seconds": 23.9
+    },
+    {
+     "call": "diagnose",
+     "attempt": 1,
+     "n": 2,
+     "tokens_in": 3879,
+     "tokens_out": 2771,
+     "seconds": 9.7
+    }
+   ],
+   "seconds_load": 176.6,
+   "date": "2026-12-12T05:30:32Z"
+  },
+  {
+   "run": "dev2_high",
+   "effort": "high",
+   "minutes": 5.43,
+   "limit": 20,
+   "result": "ok",
+   "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+   "chunks": [
+    {
+     "call": "adjudicate",
+     "attempt": 0,
+     "n": 40,
+     "tokens_in": 47898,
+     "tokens_out": 63791,
+     "seconds": 52.8
+    },
+    {
+     "call": "adjudicate",
+     "attempt": 1,
+     "n": 2,
+     "tokens_in": 3131,
+     "tokens_out": 5805,
+     "seconds": 20.6
+    },
+    {
+     "call": "diagnose",
+     "attempt": 0,
+     "n": 40,
+     "tokens_in": 137009,
+     "tokens_out": 120487,
+     "seconds": 72.6
+    },
+    {
+     "call": "diagnose",
+     "attempt": 1,
+     "n": 14,
+     "tokens_in": 50987,
+     "tokens_out": 46527,
+     "seconds": 44.6
+    }
+   ],
+   "seconds_load": 132.8,
+   "date": "2026-12-12T05:35:58Z"
+  },
+  {
+   "run": "dev3_medium",
+   "effort": "medium",
+   "minutes": 4.06,
+   "limit": 20,
+   "result": "ok",
+   "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+   "chunks": [
+    {
+     "call": "adjudicate",
+     "attempt": 0,
+     "n": 40,
+     "tokens_in": 54483,
+     "tokens_out": 21795,
+     "seconds": 23.0
+    },
+    {
+     "call": "diagnose",
+     "attempt": 0,
+     "n": 40,
+     "tokens_in": 139214,
+     "tokens_out": 28761,
+     "seconds": 20.4
+    },
+    {
+     "call": "diagnose",
+     "attempt": 1,
+     "n": 2,
+     "tokens_in": 3983,
+     "tokens_out": 2037,
+     "seconds": 6.6
+    }
+   ],
+   "seconds_load": 174.6,
+   "date": "2026-12-12T05:43:00Z"
+  }
+ ]
+}

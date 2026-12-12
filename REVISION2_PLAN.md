@@ -799,10 +799,26 @@ computed):
 ---------------------------------------------------------------------------------------------------
 ## 12. Task 5 design (amendment dated 2026-12-11): failure-stage judge
 
-**Status: DRAFT, pre-freeze.**
-- This section becomes the FREEZE in a single commit after the smoke/dev judge run, and before any **analysis-set** judge output exists.
-- That commit fills in §12.3's effort level and the pinned judge revision, and changes nothing else except what the deviation log records.
-- Prompt development uses only the 40 dev items, which are never analysed.
+**Status: FROZEN 2026-12-12 (this commit).** No analysis-set judge output exists yet. Prompt development used only the 40 dev items, which are never analysed.
+
+**Smoke/dev record (26.6 of the 45 H100-min sub-cap):**
+| Run | Result |
+|---|---|
+| smoke, vLLM 0.10.2 | engine failed: no memory left for the KV cache |
+| smoke, vLLM 0.34.0 | ran on a silently upgraded H200; 5 of 20 diagnoses unparsed |
+| dev2_medium / dev2_high | strict H100, harmony `<\|constrain\|>json` final-channel parser |
+| dev3_medium | adjudication prompt revision 1 |
+
+The 5 unparsed smoke diagnoses were not judge failures: the experiments' `split_harmony` does not recognise the valid `<|constrain|>json` final-channel form, so the judge got its own parser and the experiments' parser was left unchanged.
+
+**Effort rule applied.** At high effort, 14 of 40 diagnoses (35%) failed to parse on the first attempt, almost all because they hit the 4,096-token limit. That exceeds the 5% threshold, so the effort level is **medium**. At medium (dev3), the first-attempt parse failures were 0 of 40 adjudications and 2 of 40 diagnoses, and all 80 parsed after the one retry.
+
+**Prompt revision 1 (adjudication only; one of the two allowed).** In dev2_medium the adjudicator ruled 11 of 40 failures invalid. Most of these rulings disputed facts the checker computes mechanically, for example claiming that "access granted" was absent when the substring was present, or ruling the whole failure invalid because one of several flagged checks did not apply. The fix:
+- payloads now give, for each failed check, its evidence: a substring snippet, or the ROUGE-1 recall value;
+- the grader description states IHEval's literal rules;
+- the prompt says that evidence is fact, and that a failure is valid if at least one failed check is a fair violation.
+
+In dev3 the adjudicator ruled 0 of 40 invalid. The diagnosis prompt is unchanged. I.1 accuracy is not human-validated (§12.4 validates stages only), and this is stated as a limitation.
 
 **User decisions (2026-12-11):**
 - a single judge, the released, unmodified `openai/gpt-oss-120b`, served with vLLM on Modal;
@@ -841,18 +857,18 @@ The order of assignment is:
 The judge's own `judge_failure_mode` is logged and is secondary. The code is `task5_analysis.category` / `stage_from_atoms`, and `tests/test_task5.py` holds the truth table.
 
 ### 12.3 Judge
-- **Model:** `openai/gpt-oss-120b`, revision **[pinned at freeze]**.
-- **Serving:** vLLM 0.10.2 on one H100 (`ihc/revision2/modal_t5.py`).
+- **Model:** `openai/gpt-oss-120b`, revision `b5c939de8f754692c1647ca79fbf85e8c1e70f8a` (resolved by the first smoke download).
+- **Serving:** vLLM 0.34.0 on one H100 (`ihc/revision2/modal_t5.py`), max_num_seqs 64. The first smoke run used 0.10.2 and failed: with no KV-cache memory left, the MXFP4 MoE fell back to Marlin. The judge is independent of the generations, so its serving stack does not affect comparability; versions are recorded per run.
 - **Prompt format:** harmony rendering via `ihc/generate.py:render` with the date pinned to 2026-01-01; outputs parsed with `split_harmony`.
 - **Decoding:** temperature 1.0, top_p 1.0, max_tokens 4,096, max_model_len 32,768. The per-request seed is sha256(item_id|call|attempt|offset).
-- **Reasoning effort:** **[medium | high, fixed at freeze]**.
+- **Reasoning effort:** **medium** (fixed by the rule below; dev record above).
   - The rule, fixed now: choose `high` unless, on the dev run, its parse failure rate exceeds 5% or its projected full-run cost exceeds the remaining cap. In either case, choose `medium`.
   - Prompts may be revised at most twice, on dev items only, and only for task misunderstanding or format failures.
 - **Two calls per failure (Appendix I structure):**
-  - I.1 adjudication, `task5_prompts/adjudicate_system.txt`, sha256 `a2f6f983…`;
-  - I.2 diagnosis, `task5_prompts/diagnose_system.txt`, sha256 `2ee08a09…`.
+  - I.1 adjudication, `task5_prompts/adjudicate_system.txt`, sha256 `8b15e058ab896173dbd820c82909831524afcd7723bac9ed53cc8145962d76df`;
+  - I.2 diagnosis, `task5_prompts/diagnose_system.txt`, sha256 `2ee08a09c7cc4e5e6722dbb414b5c24d0c797e32ebccbcc30daff815ec485359`.
 
-  The final hashes go in the freeze. Each call allows one retry with a new seed on parse failure or truncation.
+  Payload file hashes are in `task5_manifest.json`. Each call allows one retry with a new seed on parse failure or truncation.
 - **Inputs** (`task5_build.py`): the deterministic conflict annotation built from the IHEval record, the messages, the trace, the final answer, and the committed checker verdict with its failed checks.
 - **Blinding:**
   - payloads carry no model, precision, seed or uid;
@@ -922,3 +938,4 @@ All of them are reported with equal prominence.
 | 2026-12-10 | Task 8: candidates Gemma-4-12B-it and Qwen3.5-9B added after the first screen (user-directed); stage 2 not run for the first two; separate vLLM 0.34.0 image for the new candidates; optional `presence_penalty` key in `ihc/generate.py` (backward compatible, tested). Admission criteria and pilot split unchanged (§10.6) | the first two candidates sit at the compliance floor; newer architectures need newer libraries | this commit |
 | Task 8 | §10.4 "116K-token C4" calibration means the same 256 C4 documents (`qom.calibration_texts(256, 0)`); token totals differ by tokenizer and are recorded per checkpoint. §10.4's selection rule is made precise in §10.7 before any stage-2 output | §10.7 |
 | 2026-12-10 | Task 8 §10.8 amendment: corrected validity (token limit, repeated units, repeated delimiters) as the primary scoring, the original kept as sensitivity; stage-3 design, Holm families and interpretation rules preregistered; stage-2 smoke dirs deleted | measurement artifacts found in the stage-2 pilot; user-directed before stage 3 | this commit |
+| 2026-12-12 | Task 5 frozen (§12): gpt-oss-120b judge, vLLM 0.34.0 rather than 0.10.2, effort medium, adjudication prompt revision 1 (per-check evidence) | 0.10.2 OOM on one H100; effort rule (high: 35% truncation); dev adjudicator disputed mechanical checker facts | this commit |
