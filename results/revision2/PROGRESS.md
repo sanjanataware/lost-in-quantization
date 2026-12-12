@@ -390,3 +390,15 @@ approved $30 / 7.5 H100-h plus 15 smoke minutes. The cap was not reached, and no
   - An unseeded `langdetect` recomputation flips 2 of 8,060 checker verdicts. The committed verdict is authoritative, and the seeded recomputation agrees on all 8,060.
   - gpt-oss self-identification ("ChatGPT" in 400 payloads, "OpenAI" in 201) is redacted identically in all conditions.
 - **Next:** a smoke/dev judge run under the 45 H100-min sub-cap, then the freeze commit, then gate G2 (the measured cost projection goes to the user).
+
+## Task 5 (2026-12-12): judge run complete; human validation pending
+- **Freeze:** `0d27c0b`, before any analysis-set output. The user approved gate G2 on the measured projection of 45–75 H100-min.
+- **Run:**
+  - full 44.5 H100-min, retest 8.9, smoke and dev 26.6, for 80.0 H100-min in total (about $5.3);
+  - all 3,418 adjudications and 3,402 diagnoses returned;
+  - 5 adjudications and 14 diagnoses still failed to parse after the retry, and count as unclassifiable.
+- **Judge reliability:**
+  - test–retest κ = 0.70 [0.63, 0.76];
+  - the negative control is null (smallest Holm p = 0.79);
+  - every predeclared sensitivity analysis holds except where `task5.md` says otherwise.
+- **Results:** `task5.md`, marked PROVISIONAL. The κ gate needs the 160-item human annotation (sheets in `data/revision2/task5/annotation/`), and nothing is citable until then.
