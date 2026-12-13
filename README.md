@@ -154,7 +154,14 @@ byte for byte from committed files. Two exceptions:
   (`bash scripts/fetch_responses.sh`); without it those rows are skipped and the run says so.
 - Task 5 is not part of `make revision2`. Its analysis needs the unblinding key (`data/revision2/task5/key.jsonl`)
   and the judge outputs (`responses_revision2/task5/`), which contain IHEval-derived text and are not committed.
-  With those in place, `python ihc/revision2/task5_analysis.py` reproduces the committed Task 5 outputs exactly;
+  They are in release `v1.2`:
+
+  ```bash
+  make data                  # eval_test_d0.jsonl and IHEval, also read by the Task 5 analysis
+  make revision2-responses   # fetch_revision2_responses.sh: download, checksum, unpack, check sha256 manifests
+  python ihc/revision2/task5_analysis.py   # reproduces results/revision2/task5* exactly
+  ```
+
   `--synthetic` runs the analysis on synthetic labels without them. `task5_build.py` writes the blinded judge inputs
   and the human-annotation packet (materials, guide and blank label sheets) under `data/revision2/task5/`.
 
@@ -171,10 +178,12 @@ function is then spawned; configs for the second models are in `ihc/revision2/co
 committed: `data/revision2/`, `responses_revision2/` and `results/revision2/private/` are gitignored. Committed
 per-prompt files (`results/revision2/scored*/`, `flags_t8*/`, `kl_raw/`) hold uid-level scores and flags only. Raw
 Task 8 stage-3 responses are kept outside git, with a sha256 manifest in `results/revision2/task8_stage3_raw_sha256.txt`
-(likewise `task5_raw_sha256.txt` for the Task 5 judge outputs). Raw Revision 2 responses are on the Modal volume
-`ihc-revision2-responses`, and Revision 2 checkpoints (gpt-oss-20b, Qwen3.5-9B and Gemma-4-12B-it variants, 20-42 GB
-each) are on `ihc-revision2-checkpoints`. Neither is in a GitHub release; the checkpoints are rebuilt by the
-`ihc/revision2/modal_*.py` apps.
+(likewise `task5_raw_sha256.txt` for the Task 5 judge outputs). The raw Revision 2 outputs (`responses_revision2/`
+without smoke runs, `data/revision2/task5/` and `data/revision2/task8_confirmatory.jsonl`; 161 MB compressed) are the
+release `v1.2` asset `revision2-responses.tar.gz`, like the main responses in `v1.1`. `make revision2-responses`
+fetches them and checks them against both manifests. Revision 2 checkpoints (gpt-oss-20b, Qwen3.5-9B and
+Gemma-4-12B-it variants, 20-42 GB each) are not released; they are on the Modal volume `ihc-revision2-checkpoints`
+and are rebuilt by the `ihc/revision2/modal_*.py` apps.
 
 ## Data
 
@@ -232,7 +241,7 @@ ihc/
 scored/                  per-prompt pass/fail for every checkpoint and seed (input to level 1)
 results/                 CSVs, figures, recorded GPU outputs (heldout_ce.json, eqat/, meta/)
   revision2/             Revision 2 outputs, uid-level scores and text reports
-scripts/                 fetch_data.sh, fetch_responses.sh
+scripts/                 fetch_data.sh, fetch_responses.sh, fetch_revision2_responses.sh
 ```
 
 ## Notes

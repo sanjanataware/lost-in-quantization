@@ -22,10 +22,14 @@ score: data
 revision2:
 	$(PY) ihc/revision2/run_all.py
 
+# Revision 2 raw outputs (GitHub Release v1.2): Task 5 judge outputs and key, raw generations.
+revision2-responses:
+	bash scripts/fetch_revision2_responses.sh
+
 test-revision2:
 	$(PY) ihc/revision2/tests/test_revision2.py
 
 test: data
 	$(PY) ihc/tests/test_pipeline.py
 
-.PHONY: figures all data score test revision2 test-revision2
+.PHONY: figures all data score test revision2 revision2-responses test-revision2
