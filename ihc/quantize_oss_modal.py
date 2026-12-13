@@ -878,8 +878,8 @@ def build_eqat(bits: int = 2, group: int = 32, calib: str = "c4", n_train: int =
         r = dict(step=step, n=len(outs),
                  invents_turn=sum(bool(_re.search(r"<\|start\|>(user|developer|system)", o)) for o in outs),
                  skips_reasoning=sum(not o.startswith("<|channel|>analysis") for o in outs),
-                 reaches_final=sum("<|channel|>final" in o for o in outs),
-                 examples=outs[:3])
+                 reaches_final=sum("<|channel|>final" in o for o in outs))
+        # no response text is stored: the probe prompts are IHEval-derived (CC BY-NC-ND) and the curves are committed
         return r
 
     curve = dict(config=dict(calib=calib, loss_mask=loss_mask, ce_every=ce_every, probe_every=probe_every,

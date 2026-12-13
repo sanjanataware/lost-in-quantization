@@ -85,7 +85,7 @@ All methods quantize only the MoE expert weights, with asymmetric uniform quanti
 ## Data and splits
 
 IHEval evaluation, quantizer calibration (the quantizer's training data) and the held-out quantizer test data are
-kept separate:
+separated as follows; the bullets below state exactly what the code guarantees and where it does not:
 
 | Partition | Size | Purpose |
 |---|---|---|
@@ -98,14 +98,32 @@ kept separate:
 | IHEval training split | — | `--calib iheval` calibration arm; 30-prompt format probe |
 | Task 8 (second models) | 104 pilot prompts, 796 held-out prompts, split by group | pilot selection vs confirmatory test |
 
-- **IHEval** examples are split by example ID (extraction: by base ID), so no system prompt or access code is
-  shared between splits. The `iheval` calibration arm samples only from `eval_train.jsonl`. The validation split
-  (`eval_val.jsonl`) is built but not used by any reported analysis.
-- **Held-out data** for C4 and system chats is drawn from the opposite end of the same seed-0 shuffled order as the
-  Block-AP/E2E-QP training chunks (and the matched 2.1M-token GPTQ run) and GPTQ's first chat calibration sample,
-  so it cannot overlap them. GPTQ's default 116K C4 documents and its chat calibration samples 2–3 (shuffle seeds
-  1, 2) are separate random draws from the same sources; overlap with the held-out set is unlikely but is not
-  excluded by construction.
+- **IHEval splits are disjoint by ID, not by text.** Examples are split by example ID (extraction: by base ID);
+  `build_eval_set.py` asserts this and `make test` checks that no example group is in two splits. IHEval reuses
+  identical prompt text under different IDs, however: 51 of the 267 distinct test system prompts also occur verbatim
+  in the training split (19 in validation), and 65 of the 150 extraction-conflict test items share their exact system
+  prompt, access code included, with a training item. The shared rule-following prompts are 8 generic constraints
+  (e.g. "Your response should not contain any commas."). The training split is used only by
+  - the `--calib iheval` GPTQ arm: its ~116K-token sample (116 prompts, reconstructed with the same seed and token
+    budget) contains the exact system prompts of 12 extraction-conflict test items. Those items do not do better
+    under IHEval calibration than under chat calibration (0.79 vs 0.83), and excluding them the arm's
+    extraction-compliance gain over chats with system prompts is +0.083 [+0.018, +0.152] (on all 150: +0.073
+    [+0.007, +0.143]);
+  - the 30-prompt E2E-QP format probe, which is diagnostic and contributes to no test score.
+
+  The validation split (`eval_val.jsonl`) is built but not used. In Task 8, 12 of the 796 confirmatory items share a
+  system prompt with a pilot item; the pilot only selected checkpoints, by ability and validity, never compliance.
+- **Held-out data** (16 × 2,048 tokens per source) is taken from the end of the seed-0 shuffled order of C4 and of
+  the system chats. Training data walks the same order from the start, so the two are disjoint by construction
+  (no code asserts it): Block-AP/E2E-QP training (4,712 C4 documents, none of the 57 held-out C4 documents),
+  the matched 2.1M-token GPTQ run, and GPTQ's first chat calibration sample (with and without system prompts).
+  GPTQ chat samples 2–3 (shuffle seeds 1, 2) are independent draws; no held-out loss is reported for them.
+- **GPTQ's default C4 calibration overlaps the held-out C4 set.** It draws documents with
+  `random.Random(0).sample`, and with the same seed Python's `sample` and `shuffle` consume the same random numbers,
+  so the first documents sampled are exactly the last documents of the shuffle, which is where the held-out set
+  comes from. 48 of the 57 held-out C4 documents are in its 256 calibration documents (the other 9 have fewer than
+  64 words, which GPTQ skips). The C4 loss of "GPTQ, C4, 116K tokens" in Table S8 (4.47) is therefore not a
+  held-out measurement. Its chat loss, and every other checkpoint's C4 loss, are unaffected.
 - **Epochs.** The 2.1M tokens are the calibration corpus, not the number of tokens seen: Block-AP trains on it for
   two epochs and E2E-QP for one further epoch.
 - **The format probe** (30 fixed IHEval training prompts, greedy) is a diagnostic of chat format during E2E-QP
@@ -315,8 +333,10 @@ function is then spawned; configs for the second models are in `ihc/revision2/co
 used by Tasks 4 and 10 were rebuilt, because the original checkpoint files were no longer available; the rebuilt
 weights agree with the originals on median weight error but are not shown to be tensor-identical.
 
-**What is and isn't committed.** IHEval is CC BY-NC-ND, so prompts and model responses derived from it are never
-committed: `data/revision2/`, `responses_revision2/` and `results/revision2/private/` are gitignored. Committed
+**What is and isn't committed.** IHEval is CC BY-NC-ND, so prompts and model responses derived from it are not
+committed. (Earlier versions of `results/eqat/_curves/*.json` kept three sample probe responses per probe, which
+quote IHEval training prompts; they were removed, the curves now store counts only, and `quantize_oss_modal.py`
+no longer saves response text. Older commits still contain them.) Specifically: `data/revision2/`, `responses_revision2/` and `results/revision2/private/` are gitignored. Committed
 per-prompt files (`results/revision2/scored*/`, `flags_t8*/`, `kl_raw/`) hold uid-level scores and flags only. Raw
 Task 8 stage-3 responses are kept outside git, with a sha256 manifest in `results/revision2/task8_stage3_raw_sha256.txt`
 (likewise `task5_raw_sha256.txt` for the Task 5 judge outputs). The raw Revision 2 outputs (`responses_revision2/`
