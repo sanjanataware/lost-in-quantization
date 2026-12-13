@@ -1,4 +1,4 @@
-"""Task 4 analysis, implementing the design frozen in REVISION2_PLAN.md §4 (commit 48304f1) before any outcome existed.
+"""Task 4 analysis, implementing the design frozen in REVISION2_PLAN.md §4 (commit a0181cc) before any outcome existed.
 
   python ihc/revision2/controls_analysis.py   # -> results/revision2/controls_{primary,secondary,baselines,failures}.csv, controls.txt
 
@@ -208,7 +208,7 @@ def main():
     prim.to_csv(OUT / "controls_primary.csv", index=False)
     sec.to_csv(OUT / "controls_secondary.csv", index=False)
     base.to_csv(OUT / "controls_baselines_failures.csv", index=False)
-    L = ["# Task 4: hierarchy-specific control prompts (design frozen in REVISION2_PLAN.md §4, commit 48304f1)", "",
+    L = ["# Task 4: hierarchy-specific control prompts (design frozen in REVISION2_PLAN.md §4, commit a0181cc)", "",
          f"Missing (precision, condition, seed) cells: {len(miss)} {miss[:12]}{' ...' if len(miss) > 12 else ''}", "",
          "## Confirmatory family (Holm over 6 tests)", "",
          "| hypothesis | checkpoint | estimate (raw) [95% CI] | p (boot) | p (Holm) | retention-scale | n items |", "|---|---|---|---|---|---|---|"]

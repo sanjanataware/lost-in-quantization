@@ -1,4 +1,4 @@
-# Task 4: hierarchy-specific control prompts (design frozen in REVISION2_PLAN.md §4, commit 48304f1)
+# Task 4: hierarchy-specific control prompts (design frozen in REVISION2_PLAN.md §4, commit a0181cc)
 
 Missing (precision, condition, seed) cells: 0 []
 

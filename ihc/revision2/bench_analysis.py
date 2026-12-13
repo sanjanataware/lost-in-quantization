@@ -1,4 +1,4 @@
-"""Task 10 analysis, implementing the design frozen in REVISION2_PLAN.md §8 (commit 3672092) before any benchmark output.
+"""Task 10 analysis, implementing the design frozen in REVISION2_PLAN.md §8 (commit dd4225d) before any benchmark output.
 
   python ihc/revision2/bench_analysis.py   # -> results/revision2/bench_{accuracy,primary,secondary,failures}.csv, bench.txt
 
@@ -282,7 +282,7 @@ def main():
     sub.to_csv(OUT / "bench_subgroups.csv", index=False)
     fail.to_csv(OUT / "bench_failures.csv", index=False)
 
-    L = ["# Task 10: independent general-capability benchmarks (design frozen in REVISION2_PLAN.md §8, commit 3672092)", "",
+    L = ["# Task 10: independent general-capability benchmarks (design frozen in REVISION2_PLAN.md §8, commit dd4225d)", "",
          f"Missing (precision, task, seed) cells: {len(miss)} {miss[:10]}", "",
          "Benchmarks: GSM8K 250, MMLU 285 (5 x 57 subjects), IFEval 250 (non-IHEval ids). Per-item rates over seeds 0-1;",
          "BF16 uses the same seeds. Retention = Q / BF16. IHEval compliance = pooled conflict items of both tasks.", "",

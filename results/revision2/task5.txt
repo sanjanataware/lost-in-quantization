@@ -3,7 +3,7 @@
 **Status.**
 - The judge run is complete. Human validation (§12.4) has **not** been done, so the reliability gate is undetermined.
 - No result below may be called confirmatory or cited in the manuscript until the gate is computed from the 160 annotated items. If κ is below 0.40, the stage results are withdrawn.
-- Protocol: REVISION2_PLAN §12, frozen in `0d27c0b` before any analysis-set judge output existed.
+- Protocol: REVISION2_PLAN §12, frozen in `bd5837b` before any analysis-set judge output existed.
 
 **Interpretation boundary.**
 - The stages are the judge's reading of the visible reasoning trace and response. They are not evidence about internal mechanisms or trace faithfulness, nor about a universal vulnerability.
