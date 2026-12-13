@@ -111,8 +111,8 @@ def main():
                          expert_GB=pc["expert_weights"] * bits / 8 / 1e9, whole_model_GB=gb(bits), feasibility="realized"))
     df = pd.DataFrame(rows)
     df.to_csv(OUT / "effective_bits.csv", index=False)
-    (OUT / "effective_bits.md").write_text(report(df, pc, mx_bytes, zstats))
-    print("wrote", OUT / "effective_bits.csv", OUT / "effective_bits.md")
+    (OUT / "effective_bits.txt").write_text(report(df, pc, mx_bytes, zstats))
+    print("wrote", OUT / "effective_bits.csv", OUT / "effective_bits.txt")
 
 
 def report(df, pc, mx_bytes, zstats):

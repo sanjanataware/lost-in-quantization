@@ -12,8 +12,8 @@ There are three levels. Level 1 is all a reviewer needs to regenerate every tabl
 
 | Level | Command | Needs | Time |
 |---|---|---|---|
-| 1. Tables + figures from saved per-prompt scores | `make figures` | laptop, Python 3.11 | ~30 min (mostly the `difficulty.py` bootstrap) |
-| 2. Re-score the raw model responses with the IHEval checkers | `make score` | laptop, 84 MB download | ~20 min |
+| 1. Tables + figures from saved per-prompt scores | `make figures` | laptop, Python 3.11 | ~5 min on a recent laptop (mostly the `difficulty.py` bootstrap) |
+| 2. Re-score the raw model responses with the IHEval checkers | `make score` | laptop, 84 MB download | ~10 min; matches to within 0.1% of rows (see below) |
 | 3. Re-run quantization, generation and loss evaluation | see [Full rerun](#level-3-full-rerun) | Modal account, H100 GPUs | ~1 day of GPU time |
 | Revision 2 analyses (reviewer response) from saved per-prompt scores | `make revision2` | laptop; `make data` for Task 4 | see [Revision 2](#revision-2-reviewer-response) |
 
@@ -22,7 +22,6 @@ There are three levels. Level 1 is all a reviewer needs to regenerate every tabl
 ```bash
 uv venv --python 3.11 .venv && source .venv/bin/activate   # or python3.11 -m venv .venv
 uv pip install -r requirements.txt                          # or pip install -r requirements.txt
-uv pip install scipy                                        # used by revision_analysis.py and table_heldout_loss.py, not yet in requirements.txt
 ```
 
 ### Level 1: every table and figure
@@ -77,6 +76,12 @@ also checks that the eval set was rebuilt identically.
 
 > `make score` rewrites `scored/` in place; never run it with extra response files in `responses/`.
 
+**Level 2 is not bit-exact.** Three IFEval checks (`change_case:english_lowercase`, `change_case:english_capital`,
+`language:response_language`) call `langdetect`, which samples at random and is not seeded by IHEval. Re-scoring
+the 54,000 responses flips 59 rule-following rows (0.1%), so `reproduce.py` then reports `SOME RESULTS DIFFER`,
+with table entries moving by at most ~0.01. Level 1 (`make figures` on the committed `scored/`) is the exact check.
+To get the committed scores back after a re-score, run `git checkout scored/ results/`.
+
 ### Level 3: full rerun
 
 All GPU stages run on [Modal](https://modal.com) (`modal token new` once). Images pin
@@ -119,9 +124,9 @@ and resumable.
 
 ## Revision 2 (reviewer response)
 
-Additional analyses and experiments run for the revision. The published pipeline above is unchanged: no existing
-script, config, scored file or result was modified, and `make figures` still prints `ALL RESULTS REPRODUCED`.
-Designs were frozen in `REVISION2_PLAN.md` (with a dated deviation log) before any outcome was inspected.
+Additional analyses and experiments run for the revision. The published pipeline above is unchanged: no scored file
+or result was modified, and `make figures` still prints `ALL RESULTS REPRODUCED`.
+Designs were frozen before any outcome was inspected.
 
 ```bash
 make revision2         # every Revision 2 analysis from committed uid-level scores (no GPU, no API)
@@ -130,19 +135,28 @@ make test-revision2    # Revision 2 unit tests (needs `make data`)
 
 | Task | What it tests | Script | Output (`results/revision2/`) |
 |---|---|---|---|
-| 1 | Is the compliance–ability gap a generation-failure artifact? | `failures.py` | `generation_failures.{md,csv}` |
-| 2 | Effective bits per weight of each configuration | `effective_bits.py` | `effective_bits.md` |
-| 3 | Assistant-token KL to BF16, conflict vs non-conflict | `kl.py`, `kl_analysis.py` | `kl.md` |
-| 4 | Hierarchy controls: system-prompt reminder vs neutral text, both constraints in one user turn, swapped constraints; confirmatory | `controls.py`, `controls_analysis.py` | `controls.md` |
-| 6 | Paired quantizer comparisons | `paired_quantizers.py` | `paired_quantizer_comparisons.md` |
-| 7 | Calibration-data content (reduced pass; **exploratory**) | `calib7.py`, `calib7_analysis.py`, `calib7_decomp.py` | `calib7.md`, `calib7_decomp.md` |
-| 8 | Second-model replication on Qwen3.5-9B (primary) and Gemma-4-12B-it (complementary): screening, pilot quantization, confirmatory stage | `split8.py`, `quant_dense.py`, `screen8.py`, `pilot8_analysis.py`, `validity8.py`, `stage3_8.py` | `task8_screen.md`, `task8_stage2.md`, `task8_stage3.md` |
-| 10 | General benchmarks (GSM8K, MMLU, IFEval) vs compliance | `benchmarks.py`, `bench_analysis.py` | `bench.md` |
+| 1 | Is the compliance–ability gap a generation-failure artifact? | `failures.py` | `generation_failures.{txt,csv}` |
+| 2 | Effective bits per weight of each configuration | `effective_bits.py` | `effective_bits.txt` |
+| 3 | Assistant-token KL to BF16, conflict vs non-conflict | `kl.py`, `kl_analysis.py` | `kl.txt` |
+| 4 | Hierarchy controls: system-prompt reminder vs neutral text, both constraints in one user turn, swapped constraints; confirmatory | `controls.py`, `controls_analysis.py` | `controls.txt` |
+| 5 | Failure stages in the visible reasoning, judged by gpt-oss-120b (**provisional**: human validation not yet done) | `task5_build.py`, `modal_t5.py`, `task5_analysis.py` | `task5.txt`, `task5_*.csv`, `task5_gate.json` |
+| 6 | Paired quantizer comparisons | `paired_quantizers.py` | `paired_quantizer_comparisons.txt` |
+| 7 | Calibration-data content (reduced pass; **exploratory**) | `calib7.py`, `calib7_analysis.py`, `calib7_decomp.py` | `calib7.txt`, `calib7_decomp.txt` |
+| 8 | Second-model replication on Qwen3.5-9B (primary) and Gemma-4-12B-it (complementary): screening, pilot quantization, confirmatory stage | `split8.py`, `quant_dense.py`, `screen8.py`, `pilot8_analysis.py`, `validity8.py`, `stage3_8.py` | `task8_screen.txt`, `task8_stage2.txt`, `task8_stage3.txt` |
+| 10 | General benchmarks (GSM8K, MMLU, IFEval) vs compliance | `benchmarks.py`, `bench_analysis.py` | `bench.txt` |
 
-Findings, including null and contradictory results, are in `results/revision2/SUMMARY.md`; proposed manuscript
-changes are in `results/revision2/PAPER_EDITS.md`; compute and status are in `COMPUTE_PLAN.md`, `PROGRESS.md` and
-`HANDOFF.md` in the same folder. Task 5 (failure-stage judge) is blocked on a rubric document and Task 9
+Each analysis writes a plain-text report (`.txt`) next to its CSVs in `results/revision2/`. Task 9
 (instruction distance) was not run.
+
+**Reproducibility.** From a fresh clone, `make data && make revision2` regenerates every Task 1-4, 6-8 and 10 output
+byte for byte from committed files. Two exceptions:
+- Task 1 reports invented user turns, final-answer length and extraction subtypes only when `responses/` is present
+  (`bash scripts/fetch_responses.sh`); without it those rows are skipped and the run says so.
+- Task 5 is not part of `make revision2`. Its analysis needs the unblinding key (`data/revision2/task5/key.jsonl`)
+  and the judge outputs (`responses_revision2/task5/`), which contain IHEval-derived text and are not committed.
+  With those in place, `python ihc/revision2/task5_analysis.py` reproduces the committed Task 5 outputs exactly;
+  `--synthetic` runs the analysis on synthetic labels without them. `task5_build.py` writes the blinded judge inputs
+  and the human-annotation packet (materials, guide and blank label sheets) under `data/revision2/task5/`.
 
 **Task 8 scoring.** Stage 3 is reported under two protocols: the corrected protocol (primary; §10.8 amendment,
 committed before any confirmatory generation), which also counts token-limit stops, long character repetition and
@@ -156,7 +170,11 @@ function is then spawned; configs for the second models are in `ihc/revision2/co
 **What is and isn't committed.** IHEval is CC BY-NC-ND, so prompts and model responses derived from it are never
 committed: `data/revision2/`, `responses_revision2/` and `results/revision2/private/` are gitignored. Committed
 per-prompt files (`results/revision2/scored*/`, `flags_t8*/`, `kl_raw/`) hold uid-level scores and flags only. Raw
-Task 8 stage-3 responses are kept outside git, with a sha256 manifest in `results/revision2/task8_stage3_raw_sha256.txt`.
+Task 8 stage-3 responses are kept outside git, with a sha256 manifest in `results/revision2/task8_stage3_raw_sha256.txt`
+(likewise `task5_raw_sha256.txt` for the Task 5 judge outputs). Raw Revision 2 responses are on the Modal volume
+`ihc-revision2-responses`, and Revision 2 checkpoints (gpt-oss-20b, Qwen3.5-9B and Gemma-4-12B-it variants, 20-42 GB
+each) are on `ihc-revision2-checkpoints`. Neither is in a GitHub release; the checkpoints are rebuilt by the
+`ihc/revision2/modal_*.py` apps.
 
 ## Data
 
@@ -190,7 +208,9 @@ invariants, checker unit tests and an end-to-end score/analyze run on fake respo
 - `make data` rebuilds `eval_test_d0.jsonl` byte for byte. It does **not** reproduce `eval_test.jsonl` (depths 4/8),
   `eval_train.jsonl`, `eval_val.jsonl` or `split_manifest.json`: filler selection calls IFEval checkers that use the
   unseeded `langdetect`, and the manifest stores an absolute path. Reported results use depth 0 only and are
-  unaffected; `ihc/tests/test_pipeline.py` can fail on the depth-4/8 counts after a rebuild.
+  unaffected. `scripts/fetch_data.sh` therefore requires an exact match only for `eval_test_d0.jsonl` and
+  `nemotron_pool.jsonl` and prints a note for the other four. The Level 3 `iheval` calibration arm
+  (`--calib iheval`) samples from `eval_train.jsonl`, so that one checkpoint is not byte-reproducible.
 
 ## Repository layout
 
@@ -211,8 +231,7 @@ ihc/
   revision2/             Revision 2 analyses, Modal apps, dense RTN/GPTQ quantizer, configs, tests
 scored/                  per-prompt pass/fail for every checkpoint and seed (input to level 1)
 results/                 CSVs, figures, recorded GPU outputs (heldout_ce.json, eqat/, meta/)
-  revision2/             Revision 2 outputs, uid-level scores, summary, paper edits, compute ledger
-REVISION2_PLAN.md        Revision 2 audit, design freezes, amendments, deviation log
+  revision2/             Revision 2 outputs, uid-level scores and text reports
 scripts/                 fetch_data.sh, fetch_responses.sh
 ```
 

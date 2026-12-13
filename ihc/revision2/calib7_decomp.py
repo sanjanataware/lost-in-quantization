@@ -1,7 +1,7 @@
 """Task 7 follow-up (user request, 2026-12-10; descriptive, no new runs): absolute pass rates behind the retention gaps,
 and the two sources of uncertainty kept apart.
 
-  python ihc/revision2/calib7_decomp.py   # -> results/revision2/calib7_decomp.csv, calib7_decomp.md
+  python ihc/revision2/calib7_decomp.py   # -> results/revision2/calib7_decomp.csv, calib7_decomp.txt
 
 1. Absolute rates per arm x task (extraction, rule_following, pooled): compliance (conflict pass rate) and ability
    (non-conflict pass rate), BF16 and every Task 7 arm, generation seeds 0-1, with each retention value.
@@ -148,7 +148,7 @@ def write_md(df):
         L.append(f"| {r.arm} | {r.task} | {f(r.R_compliance)} | {f(r.R_ability)} | {f(r.gap)} |")
     L += ["", "A difference between two single-draw arms carries draw noise of about √2 × the within-source SD on top of "
           "the evaluation-sample CI in §2. With n = 3 draws per source the SD itself is very imprecise.", ""]
-    (OUT / "calib7_decomp.md").write_text("\n".join(L))
+    (OUT / "calib7_decomp.txt").write_text("\n".join(L))
     print("\n".join(L))
 
 

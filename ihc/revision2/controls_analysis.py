@@ -1,6 +1,6 @@
 """Task 4 analysis, implementing the design frozen in REVISION2_PLAN.md §4 (commit 48304f1) before any outcome existed.
 
-  python ihc/revision2/controls_analysis.py   # -> results/revision2/controls_{primary,secondary,baselines,failures}.csv, controls.md
+  python ihc/revision2/controls_analysis.py   # -> results/revision2/controls_{primary,secondary,baselines,failures}.csv, controls.txt
 
 Inputs
   scored/gpt-oss-20b__{bf16,rtn_w2,gptq_w2,gptq_w2_cal_c4nl}__s*.jsonl   original A and B (reused under the §4.7 gate)
@@ -165,7 +165,7 @@ def main():
                "**No outputs for the new conditions exist yet** (full generation awaits approval and checkpoint access;",
                "see COMPUTE_PLAN.md). Nothing is estimated. Construction: `controls_manifest.json`, `controls_lengths.csv`;",
                f"design: REVISION2_PLAN.md §4. Missing (precision, condition, seed) cells: {len(miss)}.", ""]
-        (OUT / "controls.md").write_text("\n".join(msg))
+        (OUT / "controls.txt").write_text("\n".join(msg))
         print("\n".join(msg)); return
     swap_items = set(d[d.cond == "sB"].example_id)
     manifest = json.loads((OUT / "controls_manifest.json").read_text())
@@ -219,7 +219,7 @@ def main():
                  f"{fmt_ci(r.retention, r.retention_lo, r.retention_hi)} | {r.n_items} |")
     L += ["", "Secondary analyses are exploratory and unadjusted: `controls_secondary.csv`. BF16 baselines and failure categories",
           "per condition: `controls_baselines_failures.csv`.", ""]
-    (OUT / "controls.md").write_text("\n".join(L))
+    (OUT / "controls.txt").write_text("\n".join(L))
     print("\n".join(L))
 
 

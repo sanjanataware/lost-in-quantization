@@ -130,8 +130,8 @@ def main():
         sel = (out.analysis == "primary") & out.intact & (out.metric == m) & (out.task != "pooled")
         out.loc[sel, "p_holm_descriptive"] = holm(out.loc[sel, "p_boot"].values)
     out.to_csv(OUT / "paired_quantizer_comparisons.csv", index=False)
-    (OUT / "paired_quantizer_comparisons.md").write_text(report(out))
-    print("wrote", OUT / "paired_quantizer_comparisons.csv", OUT / "paired_quantizer_comparisons.md")
+    (OUT / "paired_quantizer_comparisons.txt").write_text(report(out))
+    print("wrote", OUT / "paired_quantizer_comparisons.csv", OUT / "paired_quantizer_comparisons.txt")
 
 
 def report(o):

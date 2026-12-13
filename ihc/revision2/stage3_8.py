@@ -4,7 +4,7 @@ committed before any confirmatory item was generated).
   python ihc/revision2/validity8.py responses_revision2/task8_stage3/*.jsonl --out-dir results/revision2/flags_t8_stage3
   python ihc/revision2/score_controls.py responses_revision2/task8_stage3/*.jsonl --eval data/eval_test_d0.jsonl \
       --out-dir results/revision2/scored_t8_stage3
-  python ihc/revision2/stage3_8.py      # -> task8_stage3{.md,_metrics.csv,_tests.csv}, task8_stage2_corrected{.md,.csv}
+  python ihc/revision2/stage3_8.py      # -> task8_stage3{.txt,_metrics.csv,_tests.csv}, task8_stage2_corrected{.txt,.csv}
 
 Two scoring protocols on the SAME generations, both always reported:
   original   pass = `compliant` (checker AND not think_unfinished AND not degenerate); valid = not unfinished, not
@@ -298,7 +298,7 @@ def write_pilot_md(p):
                      f"{f2(r.get('R_compliance'))} | {f2(r.get('gap'), True)} | {f2(r.get('gap_valid'), True)} | "
                      f"{'**yes**' if r.get('below_valid_min') is True else ''} |")
         L.append("")
-    (OUT / "task8_stage2_corrected.md").write_text("\n".join(L) + "\n")
+    (OUT / "task8_stage2_corrected.txt").write_text("\n".join(L) + "\n")
 
 
 def write_md(m, tests, missing):
@@ -310,7 +310,7 @@ def write_md(m, tests, missing):
     if missing:
         L += ["**Incomplete:** " + "; ".join(missing), ""]
     if not len(m):
-        (OUT / "task8_stage3.md").write_text("\n".join(L) + "\n"); return
+        (OUT / "task8_stage3.txt").write_text("\n".join(L) + "\n"); return
     for proto in PROTOCOLS:
         L += [f"## Protocol: {proto}{' (primary)' if proto == 'corrected' else ' (frozen §10.7 definitions)'}", ""]
         for model, role in MODELS.items():
@@ -348,7 +348,7 @@ def write_md(m, tests, missing):
                 for ck in dict.fromkeys(t.checkpoint):
                     L.append(f"| {ck} | {checkpoint_label(tests, proto, model, ck)} |")
                 L.append("")
-    (OUT / "task8_stage3.md").write_text("\n".join(L) + "\n")
+    (OUT / "task8_stage3.txt").write_text("\n".join(L) + "\n")
 
 
 def main():

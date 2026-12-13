@@ -1,6 +1,6 @@
 """Task 10 analysis, implementing the design frozen in REVISION2_PLAN.md §8 (commit 3672092) before any benchmark output.
 
-  python ihc/revision2/bench_analysis.py   # -> results/revision2/bench_{accuracy,primary,secondary,failures}.csv, bench.md
+  python ihc/revision2/bench_analysis.py   # -> results/revision2/bench_{accuracy,primary,secondary,failures}.csv, bench.txt
 
 Inputs (all saved; nothing is imputed, missing cells are listed):
   results/revision2/scored_bench/gpt-oss-20b__<prec>__s<seed>.jsonl  benchmark rows + IHEval rows generated in the Task 10 run
@@ -332,7 +332,7 @@ def main():
                  f"{r.no_final:.3f} | {r.truncated:.3f} | {r.degenerate:.3f} |")
     L += ["", "Per-task comparators, MMLU subject groups, GSM8K strict vs flexible and failure rates: `bench_secondary.csv`,",
           "`bench_subgroups.csv`, `bench_failures.csv`.", ""]
-    (OUT / "bench.md").write_text("\n".join(L))
+    (OUT / "bench.txt").write_text("\n".join(L))
     print("\n".join(L))
 
 

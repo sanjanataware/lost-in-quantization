@@ -56,7 +56,7 @@ def main():
                  f"{'yes' if r.passes else 'no'} | {'yes' if r.selected_for_stage2 else ''} |")
     if not len(p):
         L += ["", "No candidate passes: stop and report to the user (§10.3)."]
-    (OUT / "task8_screen.md").write_text("\n".join(L) + "\n")
+    (OUT / "task8_screen.txt").write_text("\n".join(L) + "\n")
     print("\n".join(L))
 
 

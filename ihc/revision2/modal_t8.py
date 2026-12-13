@@ -392,7 +392,7 @@ def _build(config: str, points: list, dry_layers: int = 0, device: str = "cuda",
         meta = dict(base=base, arch=hc.architectures[0], method=method, bits=bits, group_size=group,
                     calibration=calib if method == "gptq" else None, dry_layers=dry_layers,
                     quantized=f"every nn.Linear weight in {path}.<0..{len(layers) - 1}> ({len(qnames)} matrices); "
-                              "all other tensors native BF16 (see results/revision2/task8_quantized_matrices.md)",
+                              "all other tensors native BF16 (see results/revision2/task8_quantized_matrices.txt)",
                     weight_rel_err=dict(median=rel[len(rel) // 2], max=rel[-1], min=rel[0]),
                     layers_done=len({x["layer"] for x in stats}), quant_minutes=round((time.time() - t1) / 60, 1))
         model.save_pretrained(out, safe_serialization=True, max_shard_size="5GB")

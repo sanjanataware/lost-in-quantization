@@ -3,7 +3,7 @@ stage-2 output).
 
   python ihc/revision2/score_controls.py responses_revision2/task8_stage2/*.jsonl \
       --eval data/eval_test_d0.jsonl --out-dir results/revision2/scored_t8_stage2
-  python ihc/revision2/pilot8_analysis.py   # -> results/revision2/task8_stage2_{metrics,selection}.csv, task8_stage2.md
+  python ihc/revision2/pilot8_analysis.py   # -> results/revision2/task8_stage2_{metrics,selection}.csv, task8_stage2.txt
 
 Items: the 104 PILOT items only (confirmatory uids are asserted absent). Quantized checkpoints: seed 0. BF16 reference:
 the stage-1 screening runs, seeds 0-1 pooled (results/revision2/scored_t8/<model>__bf16__s{0,1}.jsonl).
@@ -194,7 +194,7 @@ def write_md(m, s):
                 L.append(f"| {r.checkpoint} | {f(r.valid)} | {f(r.R_ability)} | {'yes' if r.intact else 'no'} | "
                          f"{'**yes**' if r.selected else ''} |")
             L.append("")
-    (OUT / "task8_stage2.md").write_text("\n".join(L) + "\n")
+    (OUT / "task8_stage2.txt").write_text("\n".join(L) + "\n")
     print("\n".join(L[:12]))
 
 

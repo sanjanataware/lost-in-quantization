@@ -2,7 +2,7 @@
 
   python ihc/revision2/score_controls.py responses_revision2/task7/gpt-oss-20b__r2t7_*.jsonl \
       --eval data/eval_test_d0.jsonl --out-dir results/revision2/scored_t7
-  python ihc/revision2/calib7_analysis.py   # -> results/revision2/calib7_{levels,contrasts}.csv, calib7.md
+  python ihc/revision2/calib7_analysis.py   # -> results/revision2/calib7_{levels,contrasts}.csv, calib7.txt
 
 EXPLORATORY: one calibration sample (cs0) per arm. Items: the 900 depth-0 test prompts; generation seeds 0-1 paired
 with BF16 seeds 0-1 on the rebuilt bf16 checkpoint (rule_following rows from Task 4's scored files, extraction rows from
@@ -127,7 +127,7 @@ def main(t7_dir: Path = T7_SCORED, out_dir: Path = OUT):
         L.append(f"| {label} | {start} → {end} | " + " | ".join(cells)
                  + f" | {c.loc['pooled', 'p_boot']:.3f} | {c.loc['pooled', 'p_holm_descriptive']:.3f} |")
     L += ["", "A CI containing 0 is inconclusive, never equivalence. Full metrics in `calib7_contrasts.csv`."]
-    (out_dir / "calib7.md").write_text("\n".join(L) + "\n")
+    (out_dir / "calib7.txt").write_text("\n".join(L) + "\n")
     print("\n".join(L))
 
 

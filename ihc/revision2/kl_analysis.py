@@ -2,7 +2,7 @@
 
   modal volume get ihc-revision2-responses /task3 responses_revision2/      # after the approved run
   cp responses_revision2/task3/kl__*.jsonl results/revision2/kl_raw/        # uid-level numbers only (no text)
-  python ihc/revision2/kl_analysis.py   # -> results/revision2/kl_{gate,levels,primary,secondary}.csv, kl.md
+  python ihc/revision2/kl_analysis.py   # -> results/revision2/kl_{gate,levels,primary,secondary}.csv, kl.txt
 
 Per item: mean KL(P_bf16 || P_q) over its final-channel tokens. Per checkpoint: item-weighted means over conflict (300)
 and non-conflict (aligned + reference, 600) items. Primary: Delta_KL = conflict - non-conflict, cluster bootstrap over
@@ -193,7 +193,7 @@ def write_md(gate, gate_pass, levels, prim, sec):
     for _, r in sec.iterrows():
         est = f"{r.estimate:+.3f}" if np.isnan(r.lo) else fmt_ci(r.estimate, r.lo, r.hi, 4)
         L.append(f"| {r.precision} | {r.analysis} | {est} | {r.n_items} |")
-    (OUT / "kl.md").write_text("\n".join(L) + "\n")
+    (OUT / "kl.txt").write_text("\n".join(L) + "\n")
     print("\n".join(L))
 
 

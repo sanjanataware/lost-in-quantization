@@ -5,7 +5,7 @@ reliability, sensitivity and exploratory analyses.
   python ihc/revision2/task5_analysis.py --synthetic     # dry run on synthetic judge labels (no judge outputs used)
 
 Inputs (gitignored): data/revision2/task5/key.jsonl (unblinding key), responses_revision2/task5/<run>/judgments_*.jsonl,
-data/revision2/task5/annotation/labels_*.csv. Outputs (committed, no text): results/revision2/task5*.csv, task5.md,
+data/revision2/task5/annotation/labels_*.csv. Outputs (committed, no text): results/revision2/task5*.csv, task5.txt,
 task5_labels.csv (uid-level categories and atomic labels only).
 """
 from __future__ import annotations

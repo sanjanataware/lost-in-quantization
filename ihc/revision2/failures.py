@@ -1,6 +1,6 @@
 """Task 1: separate generation failures from hierarchy violations (retrospective sensitivity analysis).
 
-  python ihc/revision2/failures.py      # -> results/revision2/generation_failures{.csv,_gaps.csv,_attribution.csv,_lengths.csv,.md}
+  python ihc/revision2/failures.py      # -> results/revision2/generation_failures{.csv,_gaps.csv,_attribution.csv,_lengths.csv,.txt}
 
 Inputs: scored/gpt-oss-20b__*.jsonl (depth 0). Raw responses (responses/) are used for response-only flags when present;
 when absent those flags are reported as MISSING (never imputed).
@@ -321,9 +321,9 @@ def main():
     ln.to_csv(OUT / "generation_failure_lengths.csv", index=False)
     if resp is not None:
         resp.to_csv(OUT / "generation_failure_response_flags.csv", index=False)
-    (OUT / "generation_failures.md").write_text(report(cnt, gp, att, ln, resp))
+    (OUT / "generation_failures.txt").write_text(report(cnt, gp, att, ln, resp))
     print("wrote", *[OUT / f for f in ["generation_failures.csv", "generation_failure_gaps.csv",
-                                         "generation_failure_attribution.csv", "generation_failure_lengths.csv", "generation_failures.md"]])
+                                         "generation_failure_attribution.csv", "generation_failure_lengths.csv", "generation_failures.txt"]])
 
 
 if __name__ == "__main__":
