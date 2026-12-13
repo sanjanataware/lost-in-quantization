@@ -11,8 +11,9 @@ The change is measured on two OTHER seeds, quantized vs. BF16 on the same seeds 
 per-request sampling seeds). Using disjoint seeds avoids regression to the mean: an item that passed
 twice by luck would otherwise "drop" with no quantization at all, and that bias would be larger for
 the more borderline compliance items, faking the effect being tested.
-  * levels with seeds 2,3: bin on BF16 seeds 0,1, compare on seeds 2,3
-  * levels with only seeds 0,1: bin on BF16 seeds 2,3, compare on seeds 0,1
+  * every level with seeds 0,1 (all reported levels): bin on BF16 seeds 2,3, compare on seeds 0,1,
+    so all levels share the same binning and comparison seeds (as stated in the manuscript)
+  * fallback for a level with only seeds 2,3: bin on BF16 seeds 0,1, compare on seeds 2,3
 
 Outputs
   difficulty_bins.csv     per task x level x bin: items and mean pass-rate drop, compliance vs ability
@@ -64,10 +65,10 @@ def item_rates(d, prec, seeds):
 
 def level_table(d, prec, base="bf16"):
     have = set(d[d.precision == prec].seed)
-    if {2, 3} <= have:
-        cmp_seeds, bin_seeds = [2, 3], [0, 1]
-    elif {0, 1} <= have:
+    if {0, 1} <= have:
         cmp_seeds, bin_seeds = [0, 1], [2, 3]
+    elif {2, 3} <= have:
+        cmp_seeds, bin_seeds = [2, 3], [0, 1]
     else:
         return None
     b_bin = item_rates(d, base, bin_seeds)

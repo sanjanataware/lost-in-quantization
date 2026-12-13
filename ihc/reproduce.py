@@ -1,4 +1,5 @@
-"""Regenerate every table and figure in the report from the saved per-prompt scores, then check them.
+"""Regenerate the original-experiment tables and figures from the saved per-prompt scores, then check them.
+(Revision 2 analyses: ihc/revision2/run_all.py, `make revision2`.)
 
   python ihc/reproduce.py            # paper tables + figures (a few minutes on a laptop, no GPU)
   python ihc/reproduce.py --all      # also the supplementary analyze.py tables (slower)
@@ -28,19 +29,21 @@ RESULTS = ROOT / "results"
 STEPS = [
     (["plot_oss_curve.py"], ["oss_curve.csv"],
      "retention tables (RTN dose-response, GPTQ vs RTN, calibration, EfficientQAT) + supporting figures"),
-    (["plot_dose_response.py"], ["oss_dose_response_values.csv"], "Figure 1: dose-response"),
+    (["plot_dose_response.py"], ["oss_dose_response_values.csv"], "Figure 2: dose-response"),
     (["calibration_diffs.py"], ["calibration_diffs.csv"], "calibration paired differences"),
     (["difficulty.py"], ["difficulty_bins.csv", "difficulty_matched.csv", "difficulty_counts.csv"],
-     "difficulty-matched gaps and items-lost table"),
-    (["plot_eqat_curves.py"], [], "E2E-QP training curves figure"),
-    (["plot_blockap_layers.py"], ["oss_blockap_layers.csv"], "appendix: Block-AP per-layer error"),
+     "Tables S2, S7: items lost and difficulty-matched gaps"),
+    (["plot_eqat_curves.py"], [], "Figure 3: E2E-QP training curves"),
+    (["plot_blockap_layers.py"], ["oss_blockap_layers.csv"], "supplementary (not in manuscript): Block-AP per-layer error"),
     (["revision_analysis.py"], ["revision_algo_vs_data_retention.csv", "revision_algo_vs_data_diffs.csv",
                                 "revision_calib_replicates_retention.csv", "revision_calib_replicates_diffs.csv",
                                 "revision_calib_replicates_summary.csv", "revision_qat_retention.csv"],
      "revision: algorithm vs data, calibration-sample replicates, assistant-only EfficientQAT"),
-    (["table_gaps_latex.py"], [], "Table S3 (LaTeX): difficulty-matched gaps"),
+    (["plot_retention_scatter.py"], ["retention_scatter_values.csv"],
+     "Figure 1: compliance vs ability retention, every intact 2b/g32 configuration"),
+    (["table_gaps_latex.py"], [], "Table S7 (LaTeX): difficulty-matched gaps"),
     (["table_heldout_loss.py"], ["heldout_loss_table.csv", "heldout_loss_correlations.csv"],
-     "held-out loss vs. IHEval table + Spearman correlations (§3.6)"),
+     "Table S8: held-out loss vs. IHEval + Spearman correlations"),
 ]
 SUPPLEMENTARY = [
     (["analyze.py", *[str(p) for p in sorted((ROOT / "scored").glob("gpt-oss-20b__*.jsonl"))]],

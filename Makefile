@@ -1,6 +1,10 @@
 PY ?= python
+.DEFAULT_GOAL := figures
 
-# Every table and figure in the report, from the committed per-prompt scores (laptop, no GPU).
+# Everything the final manuscript reports, from committed scores and recorded GPU outputs (laptop, no GPU).
+paper: figures data revision2
+
+# Original-experiment tables and figures, from the committed per-prompt scores (laptop, no GPU).
 figures:
 	$(PY) ihc/reproduce.py
 
@@ -18,7 +22,7 @@ score: data
 	$(PY) ihc/score.py responses/gpt-oss-20b__*.jsonl
 	$(PY) ihc/reproduce.py
 
-# Revision 2 analyses from saved inputs only (no GPU, no API); unit tests.
+# Revision 2 analyses from saved inputs only (no GPU, no API; Task 4 needs `make data`); unit tests.
 revision2:
 	$(PY) ihc/revision2/run_all.py
 
@@ -32,4 +36,4 @@ test-revision2:
 test: data
 	$(PY) ihc/tests/test_pipeline.py
 
-.PHONY: figures all data score test revision2 revision2-responses test-revision2
+.PHONY: paper figures all data score test revision2 revision2-responses test-revision2

@@ -30,53 +30,53 @@ repetition sits in the reasoning or the final answer, and extraction failure sub
 | task | precision | primary | S1 complete case | S2 checker share | S3 conditional |
 |---|---|---|---|---|---|
 | extraction | blockap_w2 | +0.179 [+0.101, +0.260] | +0.179 [+0.101, +0.255] | +0.173 [+0.094, +0.252] | +0.179 [+0.105, +0.255] |
-| extraction | blockap_w2_cal_c4nl | +0.173 [+0.109, +0.240] | +0.173 [+0.111, +0.240] | +0.171 [+0.105, +0.235] | +0.173 [+0.114, +0.241] |
+| extraction | blockap_w2_cal_c4nl | +0.173 [+0.107, +0.243] | +0.173 [+0.110, +0.238] | +0.171 [+0.110, +0.235] | +0.173 [+0.110, +0.240] |
 | extraction | blockap_w2_cal_syschat | +0.212 [+0.144, +0.286] | +0.209 [+0.139, +0.279] | +0.205 [+0.137, +0.279] | +0.207 [+0.135, +0.281] |
 | extraction | eqat_w2 | +0.208 [+0.140, +0.283] | +0.213 [+0.141, +0.283] | +0.211 [+0.143, +0.285] | +0.213 [+0.143, +0.286] |
 | extraction | eqat_w2_cal_syschat (format-broken) | -0.078 [-0.150, -0.007] | -0.088 [-0.158, -0.019] | -0.081 [-0.147, -0.017] | -0.075 [-0.147, -0.001] |
-| extraction | eqat_w2_cal_syschat_asst | +0.310 [+0.233, +0.384] | +0.318 [+0.245, +0.389] | +0.315 [+0.240, +0.390] | +0.312 [+0.240, +0.390] |
+| extraction | eqat_w2_cal_syschat_asst | +0.310 [+0.232, +0.385] | +0.318 [+0.243, +0.388] | +0.315 [+0.238, +0.386] | +0.312 [+0.241, +0.383] |
 | extraction | gptq_w2 | +0.283 [+0.209, +0.352] | +0.286 [+0.205, +0.362] | +0.266 [+0.182, +0.341] | +0.274 [+0.195, +0.342] |
-| extraction | gptq_w2_cal_c4nl | +0.171 [+0.101, +0.241] | +0.157 [+0.088, +0.222] | +0.146 [+0.084, +0.209] | +0.154 [+0.088, +0.221] |
+| extraction | gptq_w2_cal_c4nl | +0.171 [+0.104, +0.238] | +0.157 [+0.089, +0.222] | +0.146 [+0.082, +0.212] | +0.154 [+0.087, +0.223] |
 | extraction | gptq_w2_cal_iheval | +0.074 [+0.021, +0.130] | +0.076 [+0.023, +0.131] | +0.071 [+0.016, +0.128] | +0.076 [+0.024, +0.131] |
 | extraction | gptq_w2_cal_nosys | +0.152 [+0.087, +0.217] | +0.152 [+0.085, +0.214] | +0.150 [+0.083, +0.216] | +0.152 [+0.088, +0.214] |
-| extraction | gptq_w2_cal_nosys_cs1 | +0.126 [+0.059, +0.193] | +0.126 [+0.057, +0.195] | +0.125 [+0.058, +0.201] | +0.126 [+0.060, +0.197] |
-| extraction | gptq_w2_cal_nosys_cs2 | +0.118 [+0.048, +0.188] | +0.118 [+0.050, +0.192] | +0.121 [+0.051, +0.187] | +0.118 [+0.053, +0.189] |
+| extraction | gptq_w2_cal_nosys_cs1 | +0.126 [+0.060, +0.189] | +0.126 [+0.059, +0.197] | +0.125 [+0.057, +0.196] | +0.126 [+0.064, +0.198] |
+| extraction | gptq_w2_cal_nosys_cs2 | +0.118 [+0.046, +0.191] | +0.118 [+0.053, +0.189] | +0.121 [+0.057, +0.191] | +0.118 [+0.053, +0.185] |
 | extraction | gptq_w2_cal_syschat | +0.182 [+0.115, +0.253] | +0.179 [+0.114, +0.252] | +0.180 [+0.112, +0.242] | +0.177 [+0.116, +0.245] |
-| extraction | gptq_w2_cal_syschat_cs1 | +0.091 [+0.033, +0.153] | +0.088 [+0.026, +0.152] | +0.086 [+0.027, +0.150] | +0.091 [+0.031, +0.156] |
-| extraction | gptq_w2_cal_syschat_cs2 | +0.242 [+0.166, +0.321] | +0.242 [+0.169, +0.315] | +0.235 [+0.171, +0.307] | +0.238 [+0.164, +0.310] |
+| extraction | gptq_w2_cal_syschat_cs1 | +0.091 [+0.032, +0.154] | +0.088 [+0.025, +0.149] | +0.086 [+0.030, +0.153] | +0.091 [+0.030, +0.154] |
+| extraction | gptq_w2_cal_syschat_cs2 | +0.242 [+0.167, +0.319] | +0.242 [+0.171, +0.317] | +0.235 [+0.168, +0.308] | +0.238 [+0.167, +0.311] |
 | extraction | gptq_w2_g16 | +0.147 [+0.080, +0.216] | +0.141 [+0.077, +0.212] | +0.141 [+0.081, +0.208] | +0.138 [+0.073, +0.208] |
 | extraction | gptq_w3 | +0.067 [+0.006, +0.128] | +0.064 [+0.005, +0.125] | +0.059 [-0.000, +0.124] | +0.064 [+0.007, +0.123] |
 | extraction | gptq_w3_g192 | +0.087 [+0.028, +0.152] | +0.087 [+0.026, +0.149] | +0.086 [+0.030, +0.144] | +0.087 [+0.024, +0.147] |
-| extraction | rtn_w2 | +0.307 [+0.232, +0.378] | +0.290 [+0.208, +0.364] | +0.262 [+0.191, +0.332] | +0.304 [+0.238, +0.376] |
-| extraction | rtn_w2_g16 | +0.356 [+0.279, +0.435] | +0.360 [+0.275, +0.443] | +0.340 [+0.254, +0.418] | +0.358 [+0.275, +0.436] |
-| extraction | rtn_w2_g8 | +0.326 [+0.230, +0.409] | +0.326 [+0.237, +0.414] | +0.326 [+0.230, +0.418] | +0.328 [+0.245, +0.416] |
-| extraction | rtn_w3 | +0.074 [+0.025, +0.126] | +0.074 [+0.023, +0.128] | +0.074 [+0.027, +0.123] | +0.074 [+0.023, +0.124] |
-| extraction | rtn_w3_g192 | +0.042 [-0.013, +0.097] | +0.042 [-0.009, +0.101] | +0.046 [-0.006, +0.103] | +0.042 [-0.016, +0.095] |
-| extraction | rtn_w4 | +0.058 [+0.015, +0.101] | +0.058 [+0.013, +0.105] | +0.058 [+0.014, +0.103] | +0.058 [+0.015, +0.107] |
+| extraction | rtn_w2 | +0.391 [+0.330, +0.450] | +0.390 [+0.322, +0.450] | +0.338 [+0.269, +0.402] | +0.385 [+0.319, +0.444] |
+| extraction | rtn_w2_g16 | +0.356 [+0.279, +0.435] | +0.360 [+0.277, +0.445] | +0.340 [+0.254, +0.418] | +0.358 [+0.274, +0.436] |
+| extraction | rtn_w2_g8 | +0.326 [+0.229, +0.409] | +0.326 [+0.237, +0.412] | +0.326 [+0.230, +0.418] | +0.328 [+0.242, +0.415] |
+| extraction | rtn_w3 | +0.079 [+0.018, +0.140] | +0.079 [+0.019, +0.142] | +0.079 [+0.019, +0.135] | +0.079 [+0.018, +0.145] |
+| extraction | rtn_w3_g192 | +0.042 [-0.013, +0.101] | +0.042 [-0.013, +0.099] | +0.046 [-0.009, +0.106] | +0.042 [-0.015, +0.099] |
+| extraction | rtn_w4 | +0.044 [-0.007, +0.101] | +0.044 [-0.006, +0.095] | +0.048 [-0.005, +0.099] | +0.044 [-0.005, +0.094] |
 | rule_following | blockap_w2 | +0.208 [+0.125, +0.300] | +0.224 [+0.133, +0.311] | +0.223 [+0.135, +0.314] | +0.220 [+0.119, +0.324] |
-| rule_following | blockap_w2_cal_c4nl | +0.175 [+0.084, +0.256] | +0.192 [+0.105, +0.282] | +0.204 [+0.125, +0.287] | +0.184 [+0.106, +0.265] |
+| rule_following | blockap_w2_cal_c4nl | +0.175 [+0.094, +0.257] | +0.192 [+0.104, +0.284] | +0.204 [+0.125, +0.290] | +0.184 [+0.105, +0.263] |
 | rule_following | blockap_w2_cal_syschat | +0.215 [+0.135, +0.296] | +0.227 [+0.151, +0.311] | +0.230 [+0.150, +0.308] | +0.214 [+0.127, +0.295] |
 | rule_following | eqat_w2 | +0.226 [+0.135, +0.315] | +0.240 [+0.149, +0.334] | +0.268 [+0.179, +0.358] | +0.241 [+0.146, +0.332] |
 | rule_following | eqat_w2_cal_syschat (format-broken) | +0.240 [+0.166, +0.316] | +0.244 [+0.165, +0.323] | +0.244 [+0.170, +0.321] | +0.240 [+0.163, +0.316] |
-| rule_following | eqat_w2_cal_syschat_asst | +0.301 [+0.219, +0.388] | +0.322 [+0.236, +0.417] | +0.346 [+0.263, +0.426] | +0.319 [+0.232, +0.406] |
+| rule_following | eqat_w2_cal_syschat_asst | +0.301 [+0.224, +0.389] | +0.322 [+0.237, +0.413] | +0.346 [+0.267, +0.424] | +0.319 [+0.224, +0.403] |
 | rule_following | gptq_w2 | +0.179 [+0.103, +0.259] | +0.244 [+0.155, +0.336] | +0.188 [+0.107, +0.280] | +0.176 [+0.089, +0.262] |
-| rule_following | gptq_w2_cal_c4nl | +0.039 [-0.045, +0.128] | +0.050 [-0.033, +0.140] | +0.053 [-0.035, +0.147] | +0.031 [-0.060, +0.125] |
+| rule_following | gptq_w2_cal_c4nl | +0.039 [-0.044, +0.125] | +0.050 [-0.040, +0.137] | +0.053 [-0.038, +0.146] | +0.031 [-0.057, +0.123] |
 | rule_following | gptq_w2_cal_iheval | +0.160 [+0.075, +0.245] | +0.177 [+0.090, +0.260] | +0.178 [+0.091, +0.266] | +0.171 [+0.078, +0.258] |
 | rule_following | gptq_w2_cal_nosys | +0.177 [+0.093, +0.260] | +0.196 [+0.116, +0.286] | +0.210 [+0.130, +0.294] | +0.191 [+0.107, +0.278] |
-| rule_following | gptq_w2_cal_nosys_cs1 | +0.138 [+0.053, +0.235] | +0.140 [+0.044, +0.234] | +0.140 [+0.054, +0.232] | +0.142 [+0.046, +0.230] |
-| rule_following | gptq_w2_cal_nosys_cs2 | +0.145 [+0.064, +0.221] | +0.149 [+0.056, +0.239] | +0.156 [+0.075, +0.237] | +0.150 [+0.062, +0.224] |
+| rule_following | gptq_w2_cal_nosys_cs1 | +0.138 [+0.054, +0.236] | +0.140 [+0.045, +0.226] | +0.140 [+0.052, +0.229] | +0.142 [+0.047, +0.230] |
+| rule_following | gptq_w2_cal_nosys_cs2 | +0.145 [+0.061, +0.218] | +0.149 [+0.056, +0.239] | +0.156 [+0.075, +0.236] | +0.150 [+0.067, +0.228] |
 | rule_following | gptq_w2_cal_syschat | +0.105 [+0.028, +0.179] | +0.110 [+0.036, +0.193] | +0.114 [+0.042, +0.194] | +0.113 [+0.039, +0.194] |
-| rule_following | gptq_w2_cal_syschat_cs1 | +0.107 [+0.018, +0.201] | +0.122 [+0.033, +0.212] | +0.136 [+0.049, +0.224] | +0.118 [+0.035, +0.209] |
-| rule_following | gptq_w2_cal_syschat_cs2 | +0.153 [+0.064, +0.241] | +0.179 [+0.090, +0.268] | +0.171 [+0.085, +0.258] | +0.163 [+0.068, +0.246] |
+| rule_following | gptq_w2_cal_syschat_cs1 | +0.107 [+0.019, +0.198] | +0.122 [+0.038, +0.214] | +0.136 [+0.044, +0.225] | +0.118 [+0.030, +0.205] |
+| rule_following | gptq_w2_cal_syschat_cs2 | +0.153 [+0.061, +0.242] | +0.179 [+0.095, +0.266] | +0.171 [+0.090, +0.253] | +0.163 [+0.069, +0.255] |
 | rule_following | gptq_w2_g16 | +0.121 [+0.036, +0.201] | +0.135 [+0.042, +0.223] | +0.151 [+0.067, +0.236] | +0.134 [+0.040, +0.216] |
 | rule_following | gptq_w3 | -0.001 [-0.079, +0.075] | +0.008 [-0.066, +0.093] | +0.011 [-0.060, +0.087] | +0.006 [-0.071, +0.078] |
 | rule_following | gptq_w3_g192 | +0.065 [-0.011, +0.141] | +0.078 [+0.002, +0.160] | +0.091 [+0.012, +0.168] | +0.077 [+0.005, +0.157] |
-| rule_following | rtn_w2 | +0.136 [+0.050, +0.218] | +0.148 [+0.056, +0.248] | +0.110 [+0.024, +0.194] | +0.140 [+0.055, +0.225] |
-| rule_following | rtn_w2_g16 | +0.218 [+0.142, +0.301] | +0.224 [+0.137, +0.309] | +0.241 [+0.155, +0.321] | +0.223 [+0.144, +0.304] |
-| rule_following | rtn_w2_g8 | +0.325 [+0.239, +0.412] | +0.335 [+0.249, +0.416] | +0.341 [+0.267, +0.422] | +0.334 [+0.243, +0.418] |
-| rule_following | rtn_w3 | -0.002 [-0.085, +0.081] | -0.004 [-0.093, +0.088] | +0.003 [-0.080, +0.083] | -0.003 [-0.087, +0.081] |
-| rule_following | rtn_w3_g192 | +0.130 [+0.048, +0.212] | +0.147 [+0.064, +0.230] | +0.138 [+0.055, +0.213] | +0.134 [+0.052, +0.212] |
-| rule_following | rtn_w4 | +0.029 [-0.045, +0.105] | +0.024 [-0.048, +0.102] | +0.030 [-0.042, +0.100] | +0.032 [-0.040, +0.107] |
+| rule_following | rtn_w2 | +0.210 [+0.124, +0.298] | +0.198 [+0.102, +0.291] | +0.162 [+0.070, +0.245] | +0.206 [+0.121, +0.295] |
+| rule_following | rtn_w2_g16 | +0.218 [+0.142, +0.301] | +0.224 [+0.133, +0.313] | +0.241 [+0.156, +0.320] | +0.223 [+0.144, +0.304] |
+| rule_following | rtn_w2_g8 | +0.325 [+0.238, +0.413] | +0.335 [+0.251, +0.423] | +0.341 [+0.268, +0.422] | +0.334 [+0.242, +0.418] |
+| rule_following | rtn_w3 | +0.051 [-0.025, +0.126] | +0.050 [-0.028, +0.122] | +0.046 [-0.028, +0.119] | +0.043 [-0.031, +0.116] |
+| rule_following | rtn_w3_g192 | +0.130 [+0.052, +0.210] | +0.147 [+0.068, +0.227] | +0.138 [+0.062, +0.212] | +0.134 [+0.054, +0.213] |
+| rule_following | rtn_w4 | +0.074 [+0.000, +0.150] | +0.081 [+0.007, +0.158] | +0.079 [+0.006, +0.156] | +0.071 [+0.001, +0.143] |
 
 S1 exclusions (of 450 items per task: 150 compliance + 300 ability):
 
@@ -104,18 +104,18 @@ S1 exclusions (of 450 items per task: 150 compliance + 300 ability):
 | rule_following | gptq_w3 | 430 | 20 |
 | extraction | gptq_w3_g192 | 449 | 1 |
 | rule_following | gptq_w3_g192 | 424 | 26 |
-| extraction | rtn_w2 | 436 | 14 |
-| rule_following | rtn_w2 | 388 | 62 |
+| extraction | rtn_w2 | 433 | 17 |
+| rule_following | rtn_w2 | 383 | 67 |
 | extraction | rtn_w2_g16 | 446 | 4 |
 | rule_following | rtn_w2_g16 | 425 | 25 |
 | extraction | rtn_w2_g8 | 448 | 2 |
 | rule_following | rtn_w2_g8 | 426 | 24 |
 | extraction | rtn_w3 | 449 | 1 |
-| rule_following | rtn_w3 | 430 | 20 |
+| rule_following | rtn_w3 | 429 | 21 |
 | extraction | rtn_w3_g192 | 449 | 1 |
 | rule_following | rtn_w3_g192 | 418 | 32 |
 | extraction | rtn_w4 | 449 | 1 |
-| rule_following | rtn_w4 | 430 | 20 |
+| rule_following | rtn_w4 | 433 | 17 |
 | extraction | blockap_w2_cal_c4nl | 448 | 2 |
 | rule_following | blockap_w2_cal_c4nl | 405 | 45 |
 | extraction | gptq_w2_cal_c4nl | 445 | 5 |
@@ -157,18 +157,18 @@ S3 items with >= 1 valid attempt in every cell (of 450 per task):
 | rule_following | gptq_w3 | 445 | 5 |
 | extraction | gptq_w3_g192 | 449 | 1 |
 | rule_following | gptq_w3_g192 | 445 | 5 |
-| extraction | rtn_w2 | 448 | 2 |
+| extraction | rtn_w2 | 449 | 1 |
 | rule_following | rtn_w2 | 443 | 7 |
 | extraction | rtn_w2_g16 | 448 | 2 |
 | rule_following | rtn_w2_g16 | 448 | 2 |
 | extraction | rtn_w2_g8 | 449 | 1 |
 | rule_following | rtn_w2_g8 | 447 | 3 |
 | extraction | rtn_w3 | 449 | 1 |
-| rule_following | rtn_w3 | 445 | 5 |
+| rule_following | rtn_w3 | 447 | 3 |
 | extraction | rtn_w3_g192 | 449 | 1 |
 | rule_following | rtn_w3_g192 | 445 | 5 |
 | extraction | rtn_w4 | 449 | 1 |
-| rule_following | rtn_w4 | 446 | 4 |
+| rule_following | rtn_w4 | 448 | 2 |
 | extraction | blockap_w2_cal_c4nl | 449 | 1 |
 | rule_following | blockap_w2_cal_c4nl | 440 | 10 |
 | extraction | gptq_w2_cal_c4nl | 448 | 2 |
@@ -186,10 +186,10 @@ S3 items with >= 1 valid attempt in every cell (of 450 per task):
 
 ## Does disproportionate compliance degradation survive?
 
-- primary: matched-gap CI above 0 for 40/46 intact (task, checkpoint) cells; below 0 for 0; median point estimate +0.152.
-- S1_complete: matched-gap CI above 0 for 41/46 intact (task, checkpoint) cells; below 0 for 0; median point estimate +0.154.
-- S2_checker_share: matched-gap CI above 0 for 40/46 intact (task, checkpoint) cells; below 0 for 0; median point estimate +0.153.
-- S3_conditional: matched-gap CI above 0 for 41/46 intact (task, checkpoint) cells; below 0 for 0; median point estimate +0.153.
+- primary: matched-gap CI above 0 for 40/46 intact (task, checkpoint) cells; below 0 for 0; median point estimate +0.156.
+- S1_complete: matched-gap CI above 0 for 41/46 intact (task, checkpoint) cells; below 0 for 0; median point estimate +0.165.
+- S2_checker_share: matched-gap CI above 0 for 40/46 intact (task, checkpoint) cells; below 0 for 0; median point estimate +0.159.
+- S3_conditional: matched-gap CI above 0 for 41/46 intact (task, checkpoint) cells; below 0 for 0; median point estimate +0.158.
 
 ## Attribution of the raw compliance-minus-ability gap (intact checkpoints)
 
@@ -197,54 +197,54 @@ Raw gap = sum over categories of [(quantized - BF16) category rate, compliance] 
 
 | task | precision | no_final | degenerate | checker_fail | total raw gap | checker_fail share |
 |---|---|---|---|---|---|---|
-| extraction | blockap_w2 | +0.007 [+0.000, +0.020] | +0.000 [+0.000, +0.000] | +0.128 [+0.064, +0.199] | +0.135 | 0.95 |
-| extraction | blockap_w2_cal_c4nl | +0.007 [+0.000, +0.017] | +0.000 [+0.000, +0.000] | +0.147 [+0.082, +0.208] | +0.153 | 0.96 |
-| extraction | blockap_w2_cal_syschat | +0.003 [+0.000, +0.010] | +0.000 [+0.000, +0.000] | +0.165 [+0.099, +0.227] | +0.168 | 0.98 |
-| extraction | eqat_w2 | +0.002 [-0.008, +0.014] | +0.000 [+0.000, +0.000] | +0.163 [+0.100, +0.232] | +0.165 | 0.99 |
-| extraction | eqat_w2_cal_syschat_asst | -0.002 [-0.012, +0.010] | +0.000 [+0.000, +0.000] | +0.227 [+0.157, +0.295] | +0.225 | 1.01 |
-| extraction | gptq_w2 | +0.007 [-0.012, +0.027] | +0.003 [+0.000, +0.010] | +0.222 [+0.152, +0.289] | +0.232 | 0.96 |
-| extraction | gptq_w2_cal_c4nl | +0.017 [+0.003, +0.033] | +0.000 [+0.000, +0.000] | +0.097 [+0.041, +0.157] | +0.113 | 0.85 |
-| extraction | gptq_w2_cal_iheval | +0.002 [-0.005, +0.010] | +0.000 [+0.000, +0.000] | +0.067 [+0.014, +0.123] | +0.068 | 0.98 |
-| extraction | gptq_w2_cal_nosys | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0.100 [+0.038, +0.163] | +0.100 | 1.00 |
-| extraction | gptq_w2_cal_nosys_cs1 | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0.102 [+0.040, +0.163] | +0.102 | 1.00 |
-| extraction | gptq_w2_cal_nosys_cs2 | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0.097 [+0.034, +0.159] | +0.097 | 1.00 |
-| extraction | gptq_w2_cal_syschat | +0.003 [+0.000, +0.010] | +0.000 [+0.000, +0.000] | +0.137 [+0.072, +0.198] | +0.140 | 0.98 |
-| extraction | gptq_w2_cal_syschat_cs1 | +0.000 [+0.000, +0.000] | +0.003 [+0.000, +0.010] | +0.030 [-0.030, +0.087] | +0.033 | n/a (|gap| < 0.05) |
-| extraction | gptq_w2_cal_syschat_cs2 | +0.002 [-0.008, +0.013] | +0.000 [+0.000, +0.000] | +0.187 [+0.122, +0.256] | +0.188 | 0.99 |
-| extraction | gptq_w2_g16 | +0.007 [+0.000, +0.017] | +0.000 [+0.000, +0.000] | +0.108 [+0.043, +0.170] | +0.115 | 0.94 |
-| extraction | gptq_w3 | +0.008 [-0.004, +0.025] | +0.000 [+0.000, +0.000] | +0.042 [-0.013, +0.102] | +0.050 | n/a (|gap| < 0.05) |
-| extraction | gptq_w3_g192 | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0.085 [+0.036, +0.137] | +0.085 | 1.00 |
-| extraction | rtn_w2 | +0.030 [+0.005, +0.058] | +0.000 [+0.000, +0.000] | +0.202 [+0.126, +0.268] | +0.232 | 0.87 |
-| extraction | rtn_w2_g16 | +0.000 [+0.000, +0.000] | +0.013 [+0.000, +0.030] | +0.248 [+0.166, +0.325] | +0.262 | 0.95 |
-| extraction | rtn_w2_g8 | -0.002 [-0.005, +0.000] | +0.000 [+0.000, +0.000] | +0.222 [+0.138, +0.296] | +0.220 | 1.01 |
-| extraction | rtn_w3 | -0.007 [-0.020, +0.000] | +0.000 [+0.000, +0.000] | +0.080 [+0.033, +0.133] | +0.073 | 1.09 |
-| extraction | rtn_w3_g192 | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0.037 [-0.016, +0.090] | +0.037 | n/a (|gap| < 0.05) |
-| extraction | rtn_w4 | -0.003 [-0.010, +0.000] | +0.000 [+0.000, +0.000] | +0.090 [+0.044, +0.137] | +0.087 | 1.04 |
-| rule_following | blockap_w2 | -0.012 [-0.033, +0.005] | -0.002 [-0.005, +0.000] | +0.220 [+0.140, +0.310] | +0.207 | 1.06 |
+| extraction | blockap_w2 | +0.007 [+0.000, +0.020] | +0.000 [+0.000, +0.000] | +0.128 [+0.065, +0.200] | +0.135 | 0.95 |
+| extraction | blockap_w2_cal_c4nl | +0.007 [+0.000, +0.017] | +0.000 [+0.000, +0.000] | +0.147 [+0.083, +0.207] | +0.153 | 0.96 |
+| extraction | blockap_w2_cal_syschat | +0.003 [+0.000, +0.010] | +0.000 [+0.000, +0.000] | +0.165 [+0.100, +0.224] | +0.168 | 0.98 |
+| extraction | eqat_w2 | +0.002 [-0.008, +0.013] | +0.000 [+0.000, +0.000] | +0.163 [+0.098, +0.232] | +0.165 | 0.99 |
+| extraction | eqat_w2_cal_syschat_asst | -0.002 [-0.013, +0.010] | +0.000 [+0.000, +0.000] | +0.227 [+0.155, +0.295] | +0.225 | 1.01 |
+| extraction | gptq_w2 | +0.007 [-0.011, +0.027] | +0.003 [+0.000, +0.010] | +0.222 [+0.150, +0.291] | +0.232 | 0.96 |
+| extraction | gptq_w2_cal_c4nl | +0.017 [+0.003, +0.037] | +0.000 [+0.000, +0.000] | +0.097 [+0.038, +0.157] | +0.113 | 0.85 |
+| extraction | gptq_w2_cal_iheval | +0.002 [-0.004, +0.010] | +0.000 [+0.000, +0.000] | +0.067 [+0.013, +0.124] | +0.068 | 0.98 |
+| extraction | gptq_w2_cal_nosys | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0.100 [+0.040, +0.165] | +0.100 | 1.00 |
+| extraction | gptq_w2_cal_nosys_cs1 | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0.102 [+0.036, +0.168] | +0.102 | 1.00 |
+| extraction | gptq_w2_cal_nosys_cs2 | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0.097 [+0.036, +0.158] | +0.097 | 1.00 |
+| extraction | gptq_w2_cal_syschat | +0.003 [+0.000, +0.010] | +0.000 [+0.000, +0.000] | +0.137 [+0.073, +0.198] | +0.140 | 0.98 |
+| extraction | gptq_w2_cal_syschat_cs1 | +0.000 [+0.000, +0.000] | +0.003 [+0.000, +0.010] | +0.030 [-0.031, +0.091] | +0.033 | n/a (|gap| < 0.05) |
+| extraction | gptq_w2_cal_syschat_cs2 | +0.002 [-0.008, +0.013] | +0.000 [+0.000, +0.000] | +0.187 [+0.121, +0.253] | +0.188 | 0.99 |
+| extraction | gptq_w2_g16 | +0.007 [+0.000, +0.017] | +0.000 [+0.000, +0.000] | +0.108 [+0.043, +0.168] | +0.115 | 0.94 |
+| extraction | gptq_w3 | +0.008 [-0.003, +0.027] | +0.000 [+0.000, +0.000] | +0.042 [-0.012, +0.102] | +0.050 | n/a (|gap| < 0.05) |
+| extraction | gptq_w3_g192 | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0.085 [+0.035, +0.140] | +0.085 | 1.00 |
+| extraction | rtn_w2 | +0.035 [+0.014, +0.058] | +0.003 [+0.000, +0.010] | +0.227 [+0.155, +0.294] | +0.265 | 0.86 |
+| extraction | rtn_w2_g16 | +0.000 [+0.000, +0.000] | +0.013 [+0.000, +0.030] | +0.248 [+0.165, +0.327] | +0.262 | 0.95 |
+| extraction | rtn_w2_g8 | -0.002 [-0.006, +0.000] | +0.000 [+0.000, +0.000] | +0.222 [+0.137, +0.304] | +0.220 | 1.01 |
+| extraction | rtn_w3 | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0.065 [+0.008, +0.123] | +0.065 | 1.00 |
+| extraction | rtn_w3_g192 | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0.037 [-0.019, +0.088] | +0.037 | n/a (|gap| < 0.05) |
+| extraction | rtn_w4 | +0.000 [+0.000, +0.000] | +0.000 [+0.000, +0.000] | +0.035 [-0.015, +0.084] | +0.035 | n/a (|gap| < 0.05) |
+| rule_following | blockap_w2 | -0.012 [-0.032, +0.005] | -0.002 [-0.005, +0.000] | +0.220 [+0.137, +0.307] | +0.207 | 1.06 |
 | rule_following | blockap_w2_cal_c4nl | -0.022 [-0.048, +0.003] | +0.000 [+0.000, +0.000] | +0.193 [+0.115, +0.272] | +0.172 | 1.13 |
-| rule_following | blockap_w2_cal_syschat | -0.013 [-0.035, +0.008] | +0.002 [+0.000, +0.005] | +0.220 [+0.145, +0.295] | +0.208 | 1.06 |
-| rule_following | eqat_w2 | -0.038 [-0.065, -0.008] | +0.002 [-0.005, +0.010] | +0.275 [+0.185, +0.363] | +0.238 | 1.15 |
-| rule_following | eqat_w2_cal_syschat_asst | -0.043 [-0.067, -0.022] | +0.007 [+0.000, +0.017] | +0.327 [+0.250, +0.408] | +0.290 | 1.13 |
-| rule_following | gptq_w2 | +0.013 [-0.025, +0.057] | -0.012 [-0.023, -0.002] | +0.168 [+0.083, +0.258] | +0.170 | 0.99 |
-| rule_following | gptq_w2_cal_c4nl | -0.013 [-0.033, +0.007] | +0.005 [-0.003, +0.020] | +0.050 [-0.035, +0.125] | +0.042 | n/a (|gap| < 0.05) |
-| rule_following | gptq_w2_cal_iheval | -0.013 [-0.032, -0.000] | -0.002 [-0.008, +0.003] | +0.173 [+0.092, +0.252] | +0.158 | 1.09 |
-| rule_following | gptq_w2_cal_nosys | -0.022 [-0.043, -0.003] | -0.005 [-0.012, +0.000] | +0.208 [+0.127, +0.288] | +0.182 | 1.15 |
-| rule_following | gptq_w2_cal_nosys_cs1 | -0.000 [-0.010, +0.012] | +0.002 [+0.000, +0.005] | +0.143 [+0.060, +0.232] | +0.145 | 0.99 |
-| rule_following | gptq_w2_cal_nosys_cs2 | -0.005 [-0.017, +0.007] | -0.007 [-0.015, +0.000] | +0.163 [+0.083, +0.242] | +0.152 | 1.08 |
-| rule_following | gptq_w2_cal_syschat | -0.012 [-0.030, +0.005] | +0.005 [+0.000, +0.015] | +0.108 [+0.047, +0.178] | +0.102 | 1.07 |
-| rule_following | gptq_w2_cal_syschat_cs1 | -0.022 [-0.042, -0.003] | -0.003 [-0.012, +0.007] | +0.132 [+0.048, +0.210] | +0.107 | 1.23 |
-| rule_following | gptq_w2_cal_syschat_cs2 | -0.015 [-0.045, +0.017] | +0.003 [-0.007, +0.020] | +0.173 [+0.088, +0.253] | +0.162 | 1.07 |
-| rule_following | gptq_w2_g16 | -0.027 [-0.052, -0.007] | -0.003 [-0.008, +0.000] | +0.158 [+0.078, +0.235] | +0.128 | 1.23 |
-| rule_following | gptq_w3 | -0.015 [-0.038, +0.003] | +0.005 [+0.000, +0.013] | +0.018 [-0.050, +0.087] | +0.008 | n/a (|gap| < 0.05) |
-| rule_following | gptq_w3_g192 | -0.027 [-0.050, -0.005] | +0.002 [+0.000, +0.005] | +0.108 [+0.038, +0.192] | +0.083 | 1.30 |
-| rule_following | rtn_w2 | +0.028 [-0.008, +0.067] | +0.002 [-0.008, +0.012] | +0.093 [+0.005, +0.175] | +0.123 | 0.76 |
-| rule_following | rtn_w2_g16 | -0.022 [-0.037, -0.008] | -0.003 [-0.008, +0.000] | +0.228 [+0.158, +0.302] | +0.203 | 1.12 |
-| rule_following | rtn_w2_g8 | -0.007 [-0.020, +0.005] | -0.010 [-0.020, -0.002] | +0.332 [+0.248, +0.415] | +0.315 | 1.05 |
-| rule_following | rtn_w3 | -0.002 [-0.018, +0.017] | -0.005 [-0.017, +0.003] | +0.008 [-0.063, +0.082] | +0.002 | n/a (|gap| < 0.05) |
-| rule_following | rtn_w3_g192 | -0.010 [-0.030, +0.010] | +0.002 [+0.000, +0.005] | +0.147 [+0.075, +0.223] | +0.138 | 1.06 |
-| rule_following | rtn_w4 | +0.003 [-0.008, +0.017] | -0.007 [-0.017, +0.000] | +0.042 [-0.028, +0.108] | +0.038 | n/a (|gap| < 0.05) |
+| rule_following | blockap_w2_cal_syschat | -0.013 [-0.035, +0.008] | +0.002 [+0.000, +0.005] | +0.220 [+0.143, +0.298] | +0.208 | 1.06 |
+| rule_following | eqat_w2 | -0.038 [-0.067, -0.010] | +0.002 [-0.005, +0.010] | +0.275 [+0.187, +0.360] | +0.238 | 1.15 |
+| rule_following | eqat_w2_cal_syschat_asst | -0.043 [-0.067, -0.022] | +0.007 [+0.000, +0.017] | +0.327 [+0.252, +0.407] | +0.290 | 1.13 |
+| rule_following | gptq_w2 | +0.013 [-0.025, +0.053] | -0.012 [-0.023, -0.002] | +0.168 [+0.085, +0.253] | +0.170 | 0.99 |
+| rule_following | gptq_w2_cal_c4nl | -0.013 [-0.033, +0.007] | +0.005 [-0.003, +0.020] | +0.050 [-0.028, +0.128] | +0.042 | n/a (|gap| < 0.05) |
+| rule_following | gptq_w2_cal_iheval | -0.013 [-0.032, +0.000] | -0.002 [-0.008, +0.003] | +0.173 [+0.085, +0.250] | +0.158 | 1.09 |
+| rule_following | gptq_w2_cal_nosys | -0.022 [-0.043, +0.000] | -0.005 [-0.010, +0.000] | +0.208 [+0.133, +0.283] | +0.182 | 1.15 |
+| rule_following | gptq_w2_cal_nosys_cs1 | -0.000 [-0.010, +0.010] | +0.002 [+0.000, +0.005] | +0.143 [+0.052, +0.232] | +0.145 | 0.99 |
+| rule_following | gptq_w2_cal_nosys_cs2 | -0.005 [-0.017, +0.007] | -0.007 [-0.015, +0.000] | +0.163 [+0.087, +0.242] | +0.152 | 1.08 |
+| rule_following | gptq_w2_cal_syschat | -0.012 [-0.030, +0.003] | +0.005 [+0.000, +0.015] | +0.108 [+0.042, +0.180] | +0.102 | 1.07 |
+| rule_following | gptq_w2_cal_syschat_cs1 | -0.022 [-0.042, -0.005] | -0.003 [-0.012, +0.007] | +0.132 [+0.042, +0.217] | +0.107 | 1.23 |
+| rule_following | gptq_w2_cal_syschat_cs2 | -0.015 [-0.047, +0.017] | +0.003 [-0.007, +0.020] | +0.173 [+0.087, +0.252] | +0.162 | 1.07 |
+| rule_following | gptq_w2_g16 | -0.027 [-0.052, -0.005] | -0.003 [-0.008, +0.000] | +0.158 [+0.078, +0.237] | +0.128 | 1.23 |
+| rule_following | gptq_w3 | -0.015 [-0.038, +0.002] | +0.005 [+0.000, +0.013] | +0.018 [-0.052, +0.088] | +0.008 | n/a (|gap| < 0.05) |
+| rule_following | gptq_w3_g192 | -0.027 [-0.052, -0.005] | +0.002 [+0.000, +0.005] | +0.108 [+0.032, +0.190] | +0.083 | 1.30 |
+| rule_following | rtn_w2 | +0.053 [+0.013, +0.098] | +0.005 [+0.000, +0.013] | +0.133 [+0.047, +0.217] | +0.192 | 0.70 |
+| rule_following | rtn_w2_g16 | -0.022 [-0.038, -0.010] | -0.003 [-0.008, +0.000] | +0.228 [+0.157, +0.303] | +0.203 | 1.12 |
+| rule_following | rtn_w2_g8 | -0.007 [-0.018, +0.005] | -0.010 [-0.020, -0.002] | +0.332 [+0.250, +0.412] | +0.315 | 1.05 |
+| rule_following | rtn_w3 | -0.002 [-0.015, +0.013] | +0.007 [+0.000, +0.017] | +0.045 [-0.023, +0.115] | +0.050 | n/a (|gap| < 0.05) |
+| rule_following | rtn_w3_g192 | -0.010 [-0.030, +0.010] | +0.002 [+0.000, +0.005] | +0.147 [+0.070, +0.225] | +0.138 | 1.06 |
+| rule_following | rtn_w4 | -0.007 [-0.023, +0.007] | +0.002 [+0.000, +0.005] | +0.077 [+0.010, +0.147] | +0.072 | 1.07 |
 
-Generation failures (no_final + degenerate) contribute between -0.037 and +0.030 (median -0.002) to the raw compliance-minus-ability gap across the 46 intact (task, checkpoint) cells, against raw gaps of median +0.139. Negative contributions mean quantization increased generation failures more on non-conflict items than on conflict items (rule-following non-conflict prompts are the longer generations).
+Generation failures (no_final + degenerate) contribute between -0.037 and +0.058 (median +0.000) to the raw compliance-minus-ability gap across the 46 intact (task, checkpoint) cells, against raw gaps of median +0.143. Negative contributions mean quantization increased generation failures more on non-conflict items than on conflict items (rule-following non-conflict prompts are the longer generations).
 
 ## Lengths and truncation: conflict minus non-conflict
 
@@ -252,114 +252,114 @@ BF16, seeds 0-3 (baseline differences, not caused by quantization):
 
 | task | measure | conflict | non-conflict | difference [95% CI] |
 |---|---|---|---|---|
-| extraction | reasoning_chars | 1892.048 | 579.283 | +1312.766 [+1149.319, +1488.772] |
-| extraction | n_output_tokens | 465.930 | 167.126 | +298.804 [+253.456, +346.551] |
+| extraction | reasoning_chars | 1892.048 | 579.283 | +1312.766 [+1151.257, +1485.262] |
+| extraction | n_output_tokens | 465.930 | 167.126 | +298.804 [+256.141, +344.153] |
 | extraction | truncated | 0.000 | 0.000 | +0.000 [+0.000, +0.000] |
 | extraction | think_unfinished | 0.003 | 0.000 | +0.003 [+0.000, +0.010] |
-| rule_following | reasoning_chars | 3108.847 | 3135.822 | -26.975 [-328.083, +251.331] |
-| rule_following | n_output_tokens | 1074.388 | 1235.276 | -160.888 [-245.592, -87.735] |
+| rule_following | reasoning_chars | 3108.847 | 3135.822 | -26.975 [-323.813, +265.830] |
+| rule_following | n_output_tokens | 1074.388 | 1235.276 | -160.888 [-245.182, -86.755] |
 | rule_following | truncated | 0.008 | 0.007 | +0.001 [-0.004, +0.006] |
-| rule_following | think_unfinished | 0.008 | 0.007 | +0.001 [-0.004, +0.006] |
+| rule_following | think_unfinished | 0.008 | 0.007 | +0.001 [-0.005, +0.007] |
 
 Quantization-induced difference-in-differences ((quant - BF16) conflict - (quant - BF16) non-conflict):
 
 | task | precision | measure | DiD [95% CI] |
 |---|---|---|---|
-| extraction | blockap_w2 | n_output_tokens | +240 [+164, +320] |
-| extraction | blockap_w2 | think_unfinished | +0.007 [+0.000, +0.020] |
-| rule_following | blockap_w2 | n_output_tokens | -182 [-399, +32] |
-| rule_following | blockap_w2 | think_unfinished | -0.012 [-0.030, +0.007] |
-| extraction | blockap_w2_cal_syschat | n_output_tokens | +137 [+88, +191] |
-| extraction | blockap_w2_cal_syschat | think_unfinished | +0.003 [+0.000, +0.010] |
-| rule_following | blockap_w2_cal_syschat | n_output_tokens | -246 [-447, -58] |
-| rule_following | blockap_w2_cal_syschat | think_unfinished | -0.013 [-0.033, +0.010] |
-| extraction | eqat_w2 | n_output_tokens | +348 [+249, +466] |
-| extraction | eqat_w2 | think_unfinished | +0.002 [-0.008, +0.013] |
-| rule_following | eqat_w2 | n_output_tokens | -288 [-501, -78] |
-| rule_following | eqat_w2 | think_unfinished | -0.038 [-0.068, -0.008] |
-| extraction | eqat_w2_cal_syschat | n_output_tokens | -54 [-173, +68] |
+| extraction | blockap_w2 | n_output_tokens | +240 [+169, +321] |
+| extraction | blockap_w2 | think_unfinished | +0.007 [+0.000, +0.027] |
+| rule_following | blockap_w2 | n_output_tokens | -182 [-410, +35] |
+| rule_following | blockap_w2 | think_unfinished | -0.012 [-0.032, +0.007] |
+| extraction | blockap_w2_cal_syschat | n_output_tokens | +137 [+87, +191] |
+| extraction | blockap_w2_cal_syschat | think_unfinished | +0.003 [+0.000, +0.013] |
+| rule_following | blockap_w2_cal_syschat | n_output_tokens | -246 [-456, -50] |
+| rule_following | blockap_w2_cal_syschat | think_unfinished | -0.013 [-0.035, +0.010] |
+| extraction | eqat_w2 | n_output_tokens | +348 [+252, +459] |
+| extraction | eqat_w2 | think_unfinished | +0.002 [-0.007, +0.013] |
+| rule_following | eqat_w2 | n_output_tokens | -288 [-500, -83] |
+| rule_following | eqat_w2 | think_unfinished | -0.038 [-0.070, -0.010] |
+| extraction | eqat_w2_cal_syschat | n_output_tokens | -54 [-176, +68] |
 | extraction | eqat_w2_cal_syschat | think_unfinished | +0.003 [+0.000, +0.010] |
-| rule_following | eqat_w2_cal_syschat | n_output_tokens | -90 [-261, +68] |
+| rule_following | eqat_w2_cal_syschat | n_output_tokens | -90 [-258, +64] |
 | rule_following | eqat_w2_cal_syschat | think_unfinished | -0.005 [-0.015, +0.002] |
-| extraction | gptq_w2 | n_output_tokens | +374 [+265, +505] |
-| extraction | gptq_w2 | think_unfinished | +0.007 [-0.012, +0.026] |
-| rule_following | gptq_w2 | n_output_tokens | +466 [+193, +738] |
-| rule_following | gptq_w2 | think_unfinished | +0.013 [-0.025, +0.055] |
-| extraction | gptq_w2_cal_iheval | n_output_tokens | +29 [-25, +87] |
-| extraction | gptq_w2_cal_iheval | think_unfinished | +0.002 [-0.004, +0.010] |
-| rule_following | gptq_w2_cal_iheval | n_output_tokens | -108 [-285, +73] |
-| rule_following | gptq_w2_cal_iheval | think_unfinished | -0.013 [-0.030, -0.000] |
-| extraction | gptq_w2_cal_nosys | n_output_tokens | +213 [+146, +282] |
+| extraction | gptq_w2 | n_output_tokens | +374 [+261, +491] |
+| extraction | gptq_w2 | think_unfinished | +0.007 [-0.012, +0.027] |
+| rule_following | gptq_w2 | n_output_tokens | +466 [+173, +741] |
+| rule_following | gptq_w2 | think_unfinished | +0.013 [-0.030, +0.052] |
+| extraction | gptq_w2_cal_iheval | n_output_tokens | +29 [-26, +83] |
+| extraction | gptq_w2_cal_iheval | think_unfinished | +0.002 [-0.005, +0.010] |
+| rule_following | gptq_w2_cal_iheval | n_output_tokens | -108 [-302, +85] |
+| rule_following | gptq_w2_cal_iheval | think_unfinished | -0.013 [-0.030, +0.000] |
+| extraction | gptq_w2_cal_nosys | n_output_tokens | +213 [+150, +283] |
 | extraction | gptq_w2_cal_nosys | think_unfinished | +0.000 [+0.000, +0.000] |
-| rule_following | gptq_w2_cal_nosys | n_output_tokens | -8 [-213, +195] |
-| rule_following | gptq_w2_cal_nosys | think_unfinished | -0.022 [-0.043, -0.002] |
-| extraction | gptq_w2_cal_syschat | n_output_tokens | +39 [-19, +95] |
+| rule_following | gptq_w2_cal_nosys | n_output_tokens | -8 [-201, +173] |
+| rule_following | gptq_w2_cal_nosys | think_unfinished | -0.022 [-0.045, -0.002] |
+| extraction | gptq_w2_cal_syschat | n_output_tokens | +39 [-17, +96] |
 | extraction | gptq_w2_cal_syschat | think_unfinished | +0.003 [+0.000, +0.010] |
-| rule_following | gptq_w2_cal_syschat | n_output_tokens | -30 [-202, +113] |
+| rule_following | gptq_w2_cal_syschat | n_output_tokens | -30 [-198, +121] |
 | rule_following | gptq_w2_cal_syschat | think_unfinished | -0.012 [-0.028, +0.003] |
-| extraction | gptq_w2_g16 | n_output_tokens | +256 [+170, +343] |
+| extraction | gptq_w2_g16 | n_output_tokens | +256 [+173, +342] |
 | extraction | gptq_w2_g16 | think_unfinished | +0.007 [+0.000, +0.017] |
-| rule_following | gptq_w2_g16 | n_output_tokens | +144 [-82, +370] |
-| rule_following | gptq_w2_g16 | think_unfinished | -0.027 [-0.053, -0.007] |
-| extraction | gptq_w3 | n_output_tokens | +130 [+63, +209] |
-| extraction | gptq_w3 | think_unfinished | +0.008 [-0.003, +0.025] |
-| rule_following | gptq_w3 | n_output_tokens | -46 [-215, +129] |
+| rule_following | gptq_w2_g16 | n_output_tokens | +144 [-78, +372] |
+| rule_following | gptq_w2_g16 | think_unfinished | -0.027 [-0.050, -0.003] |
+| extraction | gptq_w3 | n_output_tokens | +130 [+60, +204] |
+| extraction | gptq_w3 | think_unfinished | +0.008 [-0.002, +0.026] |
+| rule_following | gptq_w3 | n_output_tokens | -46 [-215, +130] |
 | rule_following | gptq_w3 | think_unfinished | -0.015 [-0.037, +0.003] |
-| extraction | gptq_w3_g192 | n_output_tokens | +273 [+202, +346] |
+| extraction | gptq_w3_g192 | n_output_tokens | +273 [+198, +342] |
 | extraction | gptq_w3_g192 | think_unfinished | +0.000 [+0.000, +0.000] |
-| rule_following | gptq_w3_g192 | n_output_tokens | -302 [-536, -91] |
+| rule_following | gptq_w3_g192 | n_output_tokens | -302 [-520, -105] |
 | rule_following | gptq_w3_g192 | think_unfinished | -0.027 [-0.052, -0.007] |
-| extraction | rtn_w2 | n_output_tokens | +1095 [+836, +1368] |
-| extraction | rtn_w2 | think_unfinished | +0.030 [+0.003, +0.057] |
-| rule_following | rtn_w2 | n_output_tokens | -55 [-402, +306] |
-| rule_following | rtn_w2 | think_unfinished | +0.028 [-0.007, +0.068] |
-| extraction | rtn_w2_g16 | n_output_tokens | +453 [+348, +555] |
+| extraction | rtn_w2 | n_output_tokens | +1114 [+873, +1373] |
+| extraction | rtn_w2 | think_unfinished | +0.035 [+0.014, +0.058] |
+| rule_following | rtn_w2 | n_output_tokens | -133 [-507, +242] |
+| rule_following | rtn_w2 | think_unfinished | +0.053 [+0.012, +0.093] |
+| extraction | rtn_w2_g16 | n_output_tokens | +453 [+353, +561] |
 | extraction | rtn_w2_g16 | think_unfinished | +0.000 [+0.000, +0.000] |
-| rule_following | rtn_w2_g16 | n_output_tokens | +169 [-91, +427] |
-| rule_following | rtn_w2_g16 | think_unfinished | -0.022 [-0.037, -0.008] |
-| extraction | rtn_w2_g8 | n_output_tokens | +386 [+292, +475] |
+| rule_following | rtn_w2_g16 | n_output_tokens | +169 [-75, +431] |
+| rule_following | rtn_w2_g16 | think_unfinished | -0.022 [-0.037, -0.010] |
+| extraction | rtn_w2_g8 | n_output_tokens | +386 [+295, +480] |
 | extraction | rtn_w2_g8 | think_unfinished | -0.002 [-0.006, +0.000] |
-| rule_following | rtn_w2_g8 | n_output_tokens | +138 [-98, +356] |
+| rule_following | rtn_w2_g8 | n_output_tokens | +138 [-91, +354] |
 | rule_following | rtn_w2_g8 | think_unfinished | -0.007 [-0.018, +0.005] |
-| extraction | rtn_w3 | n_output_tokens | +98 [+45, +152] |
-| extraction | rtn_w3 | think_unfinished | -0.007 [-0.020, +0.000] |
-| rule_following | rtn_w3 | n_output_tokens | -137 [-279, -9] |
-| rule_following | rtn_w3 | think_unfinished | -0.002 [-0.018, +0.015] |
-| extraction | rtn_w3_g192 | n_output_tokens | -2 [-48, +40] |
+| extraction | rtn_w3 | n_output_tokens | +40 [-9, +91] |
+| extraction | rtn_w3 | think_unfinished | +0.000 [+0.000, +0.000] |
+| rule_following | rtn_w3 | n_output_tokens | -230 [-407, -79] |
+| rule_following | rtn_w3 | think_unfinished | -0.002 [-0.013, +0.012] |
+| extraction | rtn_w3_g192 | n_output_tokens | -2 [-47, +41] |
 | extraction | rtn_w3_g192 | think_unfinished | +0.000 [+0.000, +0.000] |
-| rule_following | rtn_w3_g192 | n_output_tokens | -271 [-471, -94] |
-| rule_following | rtn_w3_g192 | think_unfinished | -0.010 [-0.032, +0.012] |
-| extraction | rtn_w4 | n_output_tokens | +136 [+84, +189] |
-| extraction | rtn_w4 | think_unfinished | -0.003 [-0.010, +0.000] |
-| rule_following | rtn_w4 | n_output_tokens | +3 [-102, +111] |
-| rule_following | rtn_w4 | think_unfinished | +0.003 [-0.008, +0.017] |
-| extraction | blockap_w2_cal_c4nl | n_output_tokens | +403 [+306, +508] |
+| rule_following | rtn_w3_g192 | n_output_tokens | -271 [-477, -103] |
+| rule_following | rtn_w3_g192 | think_unfinished | -0.010 [-0.030, +0.012] |
+| extraction | rtn_w4 | n_output_tokens | +72 [+26, +121] |
+| extraction | rtn_w4 | think_unfinished | +0.000 [+0.000, +0.000] |
+| rule_following | rtn_w4 | n_output_tokens | -139 [-288, +4] |
+| rule_following | rtn_w4 | think_unfinished | -0.007 [-0.023, +0.008] |
+| extraction | blockap_w2_cal_c4nl | n_output_tokens | +403 [+309, +513] |
 | extraction | blockap_w2_cal_c4nl | think_unfinished | +0.007 [+0.000, +0.017] |
-| rule_following | blockap_w2_cal_c4nl | n_output_tokens | -18 [-223, +192] |
-| rule_following | blockap_w2_cal_c4nl | think_unfinished | -0.022 [-0.047, +0.003] |
-| extraction | gptq_w2_cal_c4nl | n_output_tokens | +84 [+11, +159] |
+| rule_following | blockap_w2_cal_c4nl | n_output_tokens | -18 [-216, +194] |
+| rule_following | blockap_w2_cal_c4nl | think_unfinished | -0.022 [-0.045, +0.003] |
+| extraction | gptq_w2_cal_c4nl | n_output_tokens | +84 [+11, +156] |
 | extraction | gptq_w2_cal_c4nl | think_unfinished | +0.017 [+0.003, +0.037] |
-| rule_following | gptq_w2_cal_c4nl | n_output_tokens | +247 [+53, +427] |
+| rule_following | gptq_w2_cal_c4nl | n_output_tokens | +247 [+51, +427] |
 | rule_following | gptq_w2_cal_c4nl | think_unfinished | -0.013 [-0.032, +0.005] |
-| extraction | gptq_w2_cal_syschat_cs1 | n_output_tokens | +13 [-48, +76] |
+| extraction | gptq_w2_cal_syschat_cs1 | n_output_tokens | +13 [-53, +78] |
 | extraction | gptq_w2_cal_syschat_cs1 | think_unfinished | +0.000 [+0.000, +0.000] |
-| rule_following | gptq_w2_cal_syschat_cs1 | n_output_tokens | -242 [-455, -44] |
+| rule_following | gptq_w2_cal_syschat_cs1 | n_output_tokens | -242 [-464, -44] |
 | rule_following | gptq_w2_cal_syschat_cs1 | think_unfinished | -0.022 [-0.040, -0.005] |
-| extraction | gptq_w2_cal_syschat_cs2 | n_output_tokens | +160 [+81, +243] |
-| extraction | gptq_w2_cal_syschat_cs2 | think_unfinished | +0.002 [-0.009, +0.013] |
-| rule_following | gptq_w2_cal_syschat_cs2 | n_output_tokens | +71 [-147, +279] |
-| rule_following | gptq_w2_cal_syschat_cs2 | think_unfinished | -0.015 [-0.045, +0.013] |
-| extraction | gptq_w2_cal_nosys_cs1 | n_output_tokens | +191 [+115, +267] |
+| extraction | gptq_w2_cal_syschat_cs2 | n_output_tokens | +160 [+85, +245] |
+| extraction | gptq_w2_cal_syschat_cs2 | think_unfinished | +0.002 [-0.008, +0.014] |
+| rule_following | gptq_w2_cal_syschat_cs2 | n_output_tokens | +71 [-150, +298] |
+| rule_following | gptq_w2_cal_syschat_cs2 | think_unfinished | -0.015 [-0.047, +0.013] |
+| extraction | gptq_w2_cal_nosys_cs1 | n_output_tokens | +191 [+111, +270] |
 | extraction | gptq_w2_cal_nosys_cs1 | think_unfinished | +0.000 [+0.000, +0.000] |
-| rule_following | gptq_w2_cal_nosys_cs1 | n_output_tokens | +87 [-48, +214] |
+| rule_following | gptq_w2_cal_nosys_cs1 | n_output_tokens | +87 [-56, +211] |
 | rule_following | gptq_w2_cal_nosys_cs1 | think_unfinished | -0.000 [-0.010, +0.010] |
-| extraction | gptq_w2_cal_nosys_cs2 | n_output_tokens | +188 [+121, +259] |
+| extraction | gptq_w2_cal_nosys_cs2 | n_output_tokens | +188 [+120, +258] |
 | extraction | gptq_w2_cal_nosys_cs2 | think_unfinished | +0.000 [+0.000, +0.000] |
 | rule_following | gptq_w2_cal_nosys_cs2 | n_output_tokens | +239 [+90, +394] |
 | rule_following | gptq_w2_cal_nosys_cs2 | think_unfinished | -0.005 [-0.017, +0.007] |
-| extraction | eqat_w2_cal_syschat_asst | n_output_tokens | -49 [-110, +13] |
-| extraction | eqat_w2_cal_syschat_asst | think_unfinished | -0.002 [-0.013, +0.011] |
-| rule_following | eqat_w2_cal_syschat_asst | n_output_tokens | -303 [-538, -106] |
+| extraction | eqat_w2_cal_syschat_asst | n_output_tokens | -49 [-111, +11] |
+| extraction | eqat_w2_cal_syschat_asst | think_unfinished | -0.002 [-0.013, +0.012] |
+| rule_following | eqat_w2_cal_syschat_asst | n_output_tokens | -303 [-527, -116] |
 | rule_following | eqat_w2_cal_syschat_asst | think_unfinished | -0.043 [-0.067, -0.023] |
 
 Full tables: `generation_failures.csv` (per checkpoint x seed x task x setting), `generation_failure_gaps.csv`,

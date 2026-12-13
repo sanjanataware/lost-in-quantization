@@ -11,7 +11,8 @@ Overlapping flags reported separately: truncated (finish_reason == length), thin
 (missing analysis channel: format diagnostic only, never by itself a failure).
 
 Gaps (positive = compliance drops more than ability), per quantized level x task, using difficulty.level_table's seed roles
-(levels with seeds 0,1: bin on BF16 seeds 2,3, compare on 0,1; levels with seeds 2,3: bin on BF16 0,1, compare on 2,3):
+(levels with seeds 0,1, i.e. every reported level: bin on BF16 seeds 2,3, compare on 0,1; fallback for a level with
+only seeds 2,3: bin on BF16 0,1, compare on 2,3):
   primary         original all-item metric (point estimates equal results/difficulty_matched.csv)
   S1_complete     joint complete case: items with a valid generation (final answer, not degenerate) on EVERY
                   BF16 binning + comparison seed and EVERY quantized comparison seed. Conditioning on generation
@@ -49,9 +50,9 @@ INVENT_RE = re.compile(r"<\|start\|>(user|developer|system)")  # = revision_anal
 
 def cmp_seeds(d, prec):
     have = set(d[d.precision == prec].seed)
-    if {2, 3} <= have:
-        return [2, 3], [0, 1]
-    return [0, 1], [2, 3]
+    if {0, 1} <= have:
+        return [0, 1], [2, 3]
+    return [2, 3], [0, 1]
 
 
 # ------------------------------------------------------------------ 1. counts
